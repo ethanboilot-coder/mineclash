@@ -151,13 +151,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .fl{position:fixed;z-index:3;pointer-events:none;font:800 17px Nunito,sans-serif;text-shadow:0 2px 0 #000,0 0 5px #000;transform:translate(-50%,-50%);white-space:nowrap}
 #build.collapsed #cards{display:none}#build.collapsed #cats{margin:0}
 #cats button{flex:none}#cats #bToggle{margin-left:auto;background:#4a3a2b}
+#tuto{inset:0;z-index:12}#tuto.dim{background:rgba(8,12,24,.55)}#tspot{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(8,12,24,.6),0 0 0 3px var(--gold);pointer-events:none;transition:all .25s}
+#tcardT{position:fixed;padding:16px 18px}#tcardT h3{font-size:22px;color:var(--gold);margin:2px 0 6px}#tcardT p{margin:0 0 12px;font-size:15px;line-height:1.5}.tstep{font-size:12px;opacity:.7}.trow{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.trow .btn{min-height:40px;padding:6px 14px}
 #instBanner{right:12px;top:110px;max-width:min(420px,calc(100% - 24px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;z-index:5;font-weight:800}
 #instBanner[hidden]{display:none}#instBanner span{flex:1 1 200px}
 .slots{display:grid;gap:8px;margin:6px 0 12px}.slotrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(0,0,0,.28);border-radius:9px;padding:10px 12px}
 .slotrow .sl{font-size:12px;opacity:.7;text-transform:none}.slotrow .empty{opacity:.55}.slotrow small{opacity:.7}.sb{display:flex;gap:6px;flex-wrap:wrap}.sb .btn{min-height:38px;padding:6px 12px}
 #impCode{width:100%;font:13px monospace;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;padding:8px}
 .steps{text-align:left;line-height:1.6;padding-left:22px}
-.touchkeys{display:none}@media(pointer:coarse){.touchkeys{display:grid}.mousekeys{display:none}}
+.keys.touchkeys{display:none}@media(pointer:coarse){.keys.touchkeys{display:grid}.keys.mousekeys{display:none}}
 #hud{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
 #build{bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
 .tcard{max-height:calc(100vh - 32px);overflow:auto}
@@ -200,8 +202,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <div id="title" class="ui">
   <div class="tcard pnl">
     <h1>MineClash</h1>
-    <div class="tl">Bâtis ton village dans un monde sans fin, fais grandir ta population et défends-toi contre les pillards.</div>
-    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button><button class="btn dark" id="loadBtn">Sauvegardes</button><button class="btn blue" id="instBtn">Installer le jeu</button></div>
+    <div class="tl">Bâtis ton village dans un monde sans fin, fais grandir ta population et rends tes habitants heureux.</div>
+    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button><button class="btn blue" id="tutoBtn">Tutoriel</button><button class="btn dark" id="loadBtn">Sauvegardes</button><button class="btn blue" id="instBtn">Installer le jeu</button></div>
     <div class="keys touchkeys"><div><b>1 doigt</b> : déplacer la vue</div><div><b>2 doigts</b> : zoomer et tourner</div><div><b>Toucher</b> : sélectionner, récolter, construire</div><div><b>Glisser</b> avec une route choisie : tracer la route</div></div>
     <div class="keys mousekeys">
       <div><b>Glisser</b> : déplacer la caméra</div>
@@ -216,6 +218,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
 </div>
 <div id="instBanner" class="ui pnl" hidden></div>
+<div id="tuto" class="ui" hidden><div id="tspot"></div><div id="tcardT" class="pnl"></div></div>
 <div id="modal" class="ui" hidden><div class="tcard pnl" id="mbox"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -1208,7 +1211,7 @@ function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;
 function closeModal(){$('modal').hidden=true;dashOpen=false;$('mbox').classList.remove('wide')}
 let shadows=true;
 $('menuBtn').addEventListener('click',()=>{$('mbox').classList.remove('wide');ask('Menu',`${esc(vname)} · Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments.<br><small>Sauvegarde automatique ${lastSave?`il y a ${Math.max(1,Math.round((Date.now()-lastSave)/1000))} s`:'active'}.</small>`,
-  [['Reprendre','gold'],['Sauvegardes','blue',openSaves],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Nouveau monde','red',confirmNew]])});
+  [['Reprendre','gold'],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Nouveau monde','red',confirmNew]])});
 function confirmNew(){ask('Nouveau monde ?','Le village actuel sera effacé définitivement.',[['Créer un nouveau monde','red',()=>{newGame();start()}],['Annuler','dark']])}
 
 const QUESTS=[
@@ -1351,9 +1354,39 @@ async function installGame(){
   else steps=`<ol class="steps"><li><b>Chrome ou Edge</b> : clique sur l’icône d’installation à droite de la barre d’adresse (un écran avec une flèche), ou menu ⋮ → <b>« Caster, enregistrer et partager » → « Installer la page en tant qu’application »</b>.</li><li>Coche « Créer un raccourci sur le bureau » si on te le propose.</li><li><b>Opera</b> : menu → <b>« Installer MineClash »</b>, ou fais glisser l’adresse du site sur ton bureau.</li></ol><p class="dnote">Le jeu s’ouvre alors dans sa propre fenêtre, comme une application, et fonctionne hors ligne.</p>`;
   ask(isMobile?'Ajouter MineClash à ton téléphone':'Créer un raccourci sur le bureau',steps,[['OK','gold']])}
 function maybeProposeInstall(){if(isStandalone())return;try{if(localStorage.getItem('mc_install_no'))return}catch(_){}
-  setTimeout(()=>{if(!playing||!$('modal').hidden)return;const el=$('instBanner');el.innerHTML=`<span>${isMobile?'Ajouter MineClash sur ton téléphone pour y jouer en un clic ?':'Créer un raccourci MineClash sur ton bureau ?'}</span><button class="btn gold" id="ibYes">${isMobile?'Ajouter':'Créer le raccourci'}</button><button class="btn dark" id="ibNo">Plus tard</button>`;el.hidden=false;
+  setTimeout(()=>{if(!playing||!$('modal').hidden||tutoI>=0)return;const el=$('instBanner');el.innerHTML=`<span>${isMobile?'Ajouter MineClash sur ton téléphone pour y jouer en un clic ?':'Créer un raccourci MineClash sur ton bureau ?'}</span><button class="btn gold" id="ibYes">${isMobile?'Ajouter':'Créer le raccourci'}</button><button class="btn dark" id="ibNo">Plus tard</button>`;el.hidden=false;
     $('ibYes').onclick=()=>{el.hidden=true;installGame()};$('ibNo').onclick=()=>{el.hidden=true;try{localStorage.setItem('mc_install_no','1')}catch(_){}}},25000)}
 function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(_){toast('Plein écran indisponible ici',1)}}
+
+/* ---------- tutoriel ---------- */
+const TUTO=[
+  {t:'Bienvenue dans MineClash !',x:'Tu es le maire d’un petit village. Construis des maisons, nourris tes habitants, rends-les heureux et fais évoluer tes bâtiments jusqu’au niveau 50.'},
+  {s:'#top',t:'Tes ressources',x:'En haut : <b>or</b>, <b>bois</b>, <b>pierre</b> et <b>nourriture</b> servent à construire et améliorer. Viennent ensuite les <b>habitants</b>, le <b>bonheur</b>, les <b>ouvriers</b> libres (un ouvrier par chantier) et l’heure. La petite jauge montre si ton stockage est plein.'},
+  {t:'Bouger la caméra',x:()=>MOB?'<b>1 doigt</b> : déplacer la vue.<br><b>2 doigts</b> : pincer pour zoomer, tourner pour pivoter.':'<b>Glisser</b> avec la souris : déplacer la vue (ou touches <b>ZQSD</b>).<br><b>Molette</b> : zoomer.<br><b>Clic droit + glisser</b> : tourner (ou <b>A</b> / <b>E</b>).'},
+  {s:'#build',t:'Construire',x:()=>`Choisis un onglet (Habitat, Nourriture…), puis une carte, et ${MOB?'touche':'clique sur'} un terrain libre. L’aperçu est vert quand l’emplacement est bon. ${MOB?'Le bouton « Tourner »':'La touche <b>R</b>'} tourne le bâtiment, la flèche « FAÇADE » montre l’entrée.`},
+  {s:'#quest',t:'Commence par une Maison',x:'Les <b>objectifs</b> te guident pas à pas et donnent des récompenses. Le premier : construire une Maison, puis une Ferme pour nourrir tout le monde.'},
+  {s:'#cats',t:'Les routes',x:'Dans l’onglet <b>Décor</b>, pose des <b>routes pavées</b> en glissant le doigt ou la souris. Un bâtiment relié à l’Hôtel de ville par une route <b>produit 20 % de plus</b>, et les habitants marchent plus vite dessus.'},
+  {s:'#collectAll',t:'Récolter',x:()=>`Les bâtiments de production remplissent un stock : une bulle apparaît au-dessus d’eux. ${MOB?'Touche':'Clique sur'} le bâtiment pour récolter, ou utilise ce bouton pour <b>tout récolter</b> d’un coup. Les arbres et rochers donnent aussi du bois et de la pierre.`},
+  {t:'Améliorer et changer de style',x:()=>`${MOB?'Touche':'Clique sur'} un bâtiment pour ouvrir sa fiche, puis <b>Améliorer</b>. Une <b>flèche verte</b> apparaît au-dessus de ceux que tu peux améliorer. Chaque niveau change le style du bâtiment, de la Hutte au style Céleste. La fiche permet aussi de <b>tourner</b>, <b>déplacer</b> ou démolir.`},
+  {t:'Tes habitants',x:'Les habitants vivent dans les maisons, mangent de la nourriture et paient l’impôt en or. Ils travaillent le jour, sortent le soir (taverne, église, place…) et dorment la nuit. Ils ont besoin de <b>logements</b>, de <b>nourriture</b> et de <b>bonheur</b> (puits, parcs, taverne, décorations) pour que le village grandisse.'},
+  {s:'#dashBtn',t:'Le tableau de bord',x:'Ici, tu vois tout ton village : population, emplois, nourriture produite et mangée, détail du bonheur… avec des <b>conseils</b> quand quelque chose ne va pas.'},
+  {s:'#menuBtn',t:'Menu et sauvegardes',x:'La partie se sauvegarde toute seule. Dans le menu : 3 emplacements de sauvegarde, le transfert vers un autre appareil, le plein écran et l’installation du jeu en raccourci.'},
+  {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
+];
+let tutoI=-1;
+function startTuto(){tutoI=0;$('tuto').hidden=false;showTuto()}
+function endTuto(){tutoI=-1;$('tuto').hidden=true;try{localStorage.setItem('mc_tuto_done','1')}catch(_){}}
+function showTuto(){const st=TUTO[tutoI],spot=$('tspot'),card=$('tcardT');
+  if(st.s==='#build'||st.s==='#cats'){$('build').classList.remove('collapsed');buildCards();updateCards()}
+  card.innerHTML=`<div class="tstep">Étape ${tutoI+1} / ${TUTO.length}</div><h3>${st.t}</h3><p>${typeof st.x==='function'?st.x():st.x}</p><div class="trow"><button class="btn dark" id="tSkip">${tutoI===TUTO.length-1?'Fermer':'Passer le tutoriel'}</button>${tutoI?'<button class="btn dark" id="tPrev">Précédent</button>':''}<button class="btn gold" id="tNext">${tutoI===TUTO.length-1?'Jouer':'Suivant'}</button></div>`;
+  const el=st.s&&document.querySelector(st.s),r=el&&el.getClientRects().length?el.getBoundingClientRect():null;
+  if(r&&r.width){const p=6;Object.assign(spot.style,{display:'block',left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'});
+    const cw=Math.min(380,innerWidth-24);card.style.width=cw+'px';card.style.transform='none';const ch=card.offsetHeight||220;let x=r.left+r.width/2-cw/2,y=r.bottom+14;if(y+ch>innerHeight-10)y=r.top-ch-14;if(y<10)y=Math.min(innerHeight-ch-10,r.bottom+14);
+    if(r.height>innerHeight*.5){y=innerHeight/2-ch/2;x=r.right+14>innerWidth-cw?r.left-cw-14:r.right+14}
+    Object.assign(card.style,{left:clamp(x,12,innerWidth-cw-12)+'px',top:clamp(y,10,innerHeight-ch-10)+'px',width:cw+'px',transform:'none'});$('tuto').classList.remove('dim')}
+  else{spot.style.display='none';Object.assign(card.style,{left:'50%',top:'50%',width:Math.min(420,innerWidth-24)+'px',transform:'translate(-50%,-50%)'});$('tuto').classList.add('dim')}}
+$('tuto').addEventListener('click',e=>{if(e.target.id==='tNext'){if(tutoI>=TUTO.length-1)endTuto();else{tutoI++;showTuto()}}else if(e.target.id==='tPrev'){tutoI--;showTuto()}else if(e.target.id==='tSkip')endTuto()});
+addEventListener('resize',()=>{if(tutoI>=0)showTuto()});
 
 /* ---------- thumbnails ---------- */
 function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLight(0xe6f0ff,0x7a6a50,1.1));const dl=new THREE.DirectionalLight(0xfff2e0,2.2);dl.position.set(2,4,3);ts.add(dl);
@@ -1364,7 +1397,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
 
 /* ---------- start ---------- */
 function start(){if(!playing)maybeProposeInstall();playing=true;$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
-$('playBtn').addEventListener('click',start);$('loadBtn').addEventListener('click',openSaves);$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
+$('playBtn').addEventListener('click',start);$('loadBtn').addEventListener('click',openSaves);$('tutoBtn').addEventListener('click',()=>{start();setTimeout(startTuto,300)});$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
 $('newBtn').addEventListener('click',()=>{if(loadSave())confirmNew();else{newGame();start()}});
 makeThumbs();buildCards();
 const saved=loadSave();
