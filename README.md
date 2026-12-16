@@ -4,9 +4,9 @@ Jeu de construction de village en 3D jouable dans le navigateur, qui mélange Mi
 
 ## Jouer
 
-Ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari). Il n'y a rien à installer : le jeu tient en un seul fichier et charge Three.js depuis un CDN.
+**▶ Jouer en ligne : https://ethanboilot-coder.github.io/mineclash/**
 
-Pour le publier en ligne avec GitHub Pages : **Settings → Pages → Branch : `main` / dossier racine**. Le jeu sera ensuite accessible à l'adresse `https://<ton-pseudo>.github.io/<nom-du-depot>/`.
+Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari). Il n'y a rien à installer : le jeu tient en un seul fichier et charge Three.js depuis un CDN.
 
 ## Le jeu
 
