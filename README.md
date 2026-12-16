@@ -29,7 +29,8 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
   - Artisanat : Scierie, Carrière, Mine d'or, Forge, Marché (échanges de ressources), Entrepôt
   - Services : École, Dispensaire, Caserne de pompiers, Bibliothèque
   - Décor : Routes pavées, Place du village, Parc, Lampadaires, Bancs, Massifs de fleurs, Statues, Clôtures
-- **50 niveaux par bâtiment**, avec un style différent à chaque niveau, de la Hutte au style Céleste, en passant par les styles Normand, Cyclades, Norvège, Cathédrale, Pagode et Byzantin.
+- **5 styles de village** au choix (Européen classique, Méditerranée, Nordique, Orient, Fantastique), modifiables à tout moment.
+- **50 niveaux par bâtiment**, limités à 5 niveaux par niveau d'Hôtel de ville,, avec un style différent à chaque niveau, de la Hutte au style Céleste, en passant par les styles Normand, Cyclades, Norvège, Cathédrale, Pagode et Byzantin.
 - **Économie** : or, bois, pierre et nourriture. Les habitants paient l'impôt, travaillent dans les bâtiments de production et ont besoin de nourriture et de bonheur.
 - **Habitants avec une maison et un métier** : ils vont travailler le jour, sortent le soir (taverne, église, marché, place…) et rentrent dormir la nuit, en suivant les routes.
 - **Réseau de routes** : un bâtiment relié à l'Hôtel de ville par une route produit 20 % de plus. Les routes et les clôtures se tracent en glissant la souris.
@@ -58,3 +59,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Un seul fichier `index.html` (HTML, CSS et JavaScript).
 - Rendu 3D avec [Three.js](https://threejs.org/) r128.
 - Textures et icônes générées par le code, sans aucune image externe.
+
+## Mises à jour
+
+À chaque nouvelle version, le numéro dans `version.json` augmente (en même temps que `GAME_VERSION` dans `index.html`). Les joueurs, y compris ceux qui ont installé le raccourci, voient alors un écran « Nouvelle version » et doivent mettre à jour pour continuer. Leur partie est conservée.
