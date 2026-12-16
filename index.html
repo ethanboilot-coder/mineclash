@@ -863,7 +863,11 @@ function model(t,l,ghost,v){
 function disposeGroup(g){g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})}
 
 /* ---------- definitions ---------- */
-const sc=(base,l)=>{const f=1+(l-1)*.6+Math.pow(l-1,2)*.09,o={};for(const k in base)o[k]=Math.round(base[k]*f/5)*5;return o};
+const costF=l=>1+(l-1)*.5+Math.pow(l-1,2)*.04,lvlMul=l=>l*(1+.02*l);
+/* coût : courbe adoucie + matériaux nobles (pierre dès le niv. 11, or dès le niv. 26) */
+const sc=(base,l)=>{const f=costF(l),o={};let tot=0;for(const k in base){o[k]=base[k]*f;tot+=base[k]}const g=tot*f;
+  if(l>10)o.pierre=(o.pierre||0)+g*.15*Math.min(1,(l-10)/15);if(l>25)o.or=(o.or||0)+g*.12*Math.min(1,(l-25)/15);
+  for(const k in o)o[k]=Math.max(5,Math.round(o[k]/5)*5);return o};
 const DEF={
   hall:{n:"Hôtel de ville",d:"Le cœur du village. L'améliorer débloque de nouveaux bâtiments, permet d'en construire davantage et ajoute des ouvriers.",cost:l=>sc({or:180,bois:170,pierre:140,nourriture:80},l),time:l=>8+5*l,count:()=>1,unlock:99},
   maison:{n:"Maison",d:"Loge des habitants. Ils paient l'impôt en or et travaillent dans les bâtiments de production.",cost:l=>sc({bois:40,pierre:10,nourriture:10},l),time:l=>4+3*l,count:h=>2+2*h,unlock:1},
@@ -910,7 +914,7 @@ const CATS0=[['Habitat',['maison','immeuble','puits','taverne','eglise']],['Nour
 let CATS=CATS0;const refreshCats=()=>{CATS=settings.raids?[...CATS0,['Défense',['tour','rempart']]]:CATS0;if(cat>=CATS.length)cat=0};
 let cat=0;
 const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1),prodMult=()=>1+Math.min(.5,.02*sumL('ecole'));
-for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round(t0(l)*timeMult()))}
+for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round((t0(l)+(DEF[t].instant||DEF[t].wonder?0:.04*l*l))*timeMult()))}
 const maxOf=t=>DEF[t].maxl||MAXL;
 const LV_PER_HALL=5;const capOf=t=>t==='hall'?MAXL:(DEF[t].maxl||Math.min(MAXL,hallL()*LV_PER_HALL));
 const jobsOf=b=>DEF[b.t].workers+Math.floor(b.l/3);
@@ -930,13 +934,13 @@ const builders=()=>2+(hallL()>=4)+(hallL()>=7)+(hallL()>=12)+(hallL()>=20)+(hall
 const hCap=()=>Math.min(hallL(),12);
 const busy=()=>blds.filter(b=>b.state!=='ok').length;
 const sumL=t=>blds.reduce((s,b)=>s+(b.t===t?b.l:0),0);
-const capRes=()=>800+200*hallL()+700*sumL('entrepot');
+const capRes=()=>{let c=800+200*hallL();for(const b of blds)if(b.t==='entrepot'&&b.l>=1)c+=700*lvlMul(b.l)/(1+.02);return Math.round(c)};
 const eatRate=()=>{let n=0,l=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1){n++;l+=b.l}return .09+.0025*(n?l/n:1)};
 const GROW_FOOD=8;const wellFed=()=>R.nourriture>=capRes()*.5;
 const popCap=()=>{let c=3;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1)c+=b.l*(b.t==='maison'?4:10)*(1+.1*(b.met||0));return Math.floor(c)};
 function treesNear(i){const x=kx(i),z=kz(i);let n=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const d=decorAt(key(x+dx,z+dz));if(d===1||d===2)n++}return n}
 function hasBonus(t,i){const d=DEF[t];if(!d.bonus)return false;return d.bonus.includes(bioK(i))||(t==='scierie'&&treesNear(i)>=2)}
-const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*b.l*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
+const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*lvlMul(b.l)*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
 const bufCap=b=>Math.max(40,prodRate(b)*150);
 function happiness(){return clamp(Math.round(happyParts().reduce((a,p)=>a+p[1],0)),0,100)}
 const canPay=c=>Object.keys(c).every(k=>R[k]>=c[k]);
@@ -1346,10 +1350,10 @@ function select(b){sel=b;panelSig='';if(b||selV){selV=null;follow=false}selBox.s
   if(b&&b.t==='tour'){const r=4+.4*Math.max(1,b.l);ring=new THREE.Mesh(new THREE.RingGeometry(r-.06,r,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,depthTest:false,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=6;ring.position.set(wx(b.i),tileH(b.i)+.15,wz(b.i));scene.add(ring)}
   renderPanel()}
 function statLines(t,l,i){const d=DEF[t],a=[];
-  if(d.prod){a.push(['Production',fmt(d.rate*l*(hasBonus(t,i)?1.5:1)*60)+' '+RN[d.prod]+'/min']);a.push(['Emplois',String(d.workers+Math.floor(l/3))])}
+  if(d.prod){a.push(['Production',fmt(d.rate*lvlMul(l)*(hasBonus(t,i)?1.5:1)*60)+' '+RN[d.prod]+'/min']);a.push(['Emplois',String(d.workers+Math.floor(l/3))])}
   if(t==='maison')a.push(['Habitants','+'+4*l]);
   if(t==='hall'){a.push(['Niveau max des bâtiments',String(Math.min(MAXL,l*LV_PER_HALL))]);a.push(['Stockage','+'+200*l]);a.push(['Ouvriers',String(2+(l>=4)+(l>=7)+(l>=12)+(l>=20))])}
-  if(t==='entrepot')a.push(['Stockage','+'+700*l+' par ressource']);
+  if(t==='entrepot')a.push(['Stockage','+'+fmt(700*lvlMul(l)/1.02)+' par ressource']);
   if(HAP[t])a.push(['Bonheur','+'+(DEF[t].maxl===1?HAP[t]:HAP[t]*l)]);
   if(t==='immeuble')a.push(['Habitants','+'+10*l]);
   if(t==='forge')a.push(['Réduction des coûts','-'+Math.min(30,l)+' %']);
@@ -1823,7 +1827,7 @@ const TUTO=[
   {s:'#cats',t:'Les routes',x:'Dans l’onglet <b>Décor</b>, pose des <b>routes pavées</b> en glissant le doigt ou la souris. Un bâtiment relié à l’Hôtel de ville par une route <b>produit 20 % de plus</b>, et les habitants marchent plus vite dessus.'},
   {s:'#collectAll',t:'Récolter',x:()=>`Les bâtiments de production remplissent un stock : une bulle apparaît au-dessus d’eux. ${MOB?'Touche':'Clique sur'} le bâtiment pour récolter, ou utilise ce bouton pour <b>tout récolter</b> d’un coup. Les arbres et rochers donnent aussi du bois et de la pierre.`},
   {s:'#cards',t:'Limites de construction',x:'Chaque bâtiment a un nombre maximum, affiché en haut de sa carte (par exemple 2/2). Quand la limite est atteinte, la carte indique en jaune le <b>niveau d’Hôtel de ville</b> qui en débloque d’autres. La fiche de l’Hôtel de ville montre aussi ce que débloque le niveau suivant.'},
-  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste, ou avec « Voir » pour aller dessus. Chaque niveau change le style du bâtiment, jusqu’au niveau 50. L’Hôtel de ville limite le niveau des autres bâtiments (5 niveaux par niveau d’HDV).`},
+  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste, ou avec « Voir » pour aller dessus. Chaque niveau change le style du bâtiment, jusqu’au niveau 50. L’Hôtel de ville limite le niveau des autres bâtiments (5 niveaux par niveau d’HDV). Les styles plus nobles demandent des matériaux plus nobles : <b>pierre</b> à partir du niveau 11 et <b>or</b> à partir du niveau 26.`},
   {s:'#r-nourriture',t:'La nourriture',x:'Les habitants mangent en continu, et chaque <b>naissance</b> coûte de la nourriture. Plusieurs bâtiments en demandent aussi pour être construits. Au-dessus de <b>50 % de réserves</b>, ton village est <b>bien nourri</b> : +10 % de production, plus de bonheur et une population qui grandit plus vite. À 0, c’est la famine !'},
   {t:'Banquets',x:()=>`${MOB?'Touche':'Clique sur'} une <b>Taverne</b> ou une <b>Place du village</b> pour organiser un <b>banquet</b> : tu dépenses de la nourriture et un peu d’or pour <b>+15 % de bonheur</b> pendant 3 minutes.`},
   {t:'Tes habitants',x:()=>`Les habitants vivent dans les maisons, travaillent le jour, sortent le soir et dorment la nuit. ${MOB?'Touche':'Clique sur'} un habitant pour voir son <b>nom</b>, son métier, son logement et son humeur, et le <b>suivre</b> avec la caméra.`},
@@ -1860,7 +1864,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=20;let updShown=false;
+const GAME_VERSION=21;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
