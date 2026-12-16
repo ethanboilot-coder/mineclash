@@ -865,8 +865,8 @@ function disposeGroup(g){g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispo
 /* ---------- definitions ---------- */
 const sc=(base,l)=>{const f=1+(l-1)*.6+Math.pow(l-1,2)*.09,o={};for(const k in base)o[k]=Math.round(base[k]*f/5)*5;return o};
 const DEF={
-  hall:{n:"Hôtel de ville",d:"Le cœur du village. L'améliorer débloque de nouveaux bâtiments, permet d'en construire davantage et ajoute des ouvriers.",cost:l=>sc({or:180,bois:170,pierre:140},l),time:l=>8+5*l,count:()=>1,unlock:99},
-  maison:{n:"Maison",d:"Loge des habitants. Ils paient l'impôt en or et travaillent dans les bâtiments de production.",cost:l=>sc({bois:40,pierre:10},l),time:l=>4+3*l,count:h=>2+2*h,unlock:1},
+  hall:{n:"Hôtel de ville",d:"Le cœur du village. L'améliorer débloque de nouveaux bâtiments, permet d'en construire davantage et ajoute des ouvriers.",cost:l=>sc({or:180,bois:170,pierre:140,nourriture:80},l),time:l=>8+5*l,count:()=>1,unlock:99},
+  maison:{n:"Maison",d:"Loge des habitants. Ils paient l'impôt en or et travaillent dans les bâtiments de production.",cost:l=>sc({bois:40,pierre:10,nourriture:10},l),time:l=>4+3*l,count:h=>2+2*h,unlock:1},
   ferme:{n:"Ferme",d:"Produit la nourriture qui fait vivre les habitants. Bonus en Plaine.",prod:'nourriture',rate:.8,workers:2,bonus:['plaine'],cost:l=>sc({bois:50,or:20},l),time:l=>5+3*l,count:h=>1+h,unlock:1},
   scierie:{n:"Scierie",d:"Produit du bois. Bonus en Forêt, en Toundra ou près des arbres.",prod:'bois',rate:.6,workers:2,bonus:['foret','neige'],cost:l=>sc({or:40,pierre:20},l),time:l=>5+3*l,count:h=>1+Math.ceil(h/2),unlock:1},
   carriere:{n:"Carrière",d:"Extrait de la pierre. Bonus sur Plateau rocheux.",prod:'pierre',rate:.5,workers:3,bonus:['montagne'],cost:l=>sc({or:50,bois:40},l),time:l=>6+3*l,count:h=>1+Math.ceil(h/2),unlock:1},
@@ -876,10 +876,10 @@ const DEF={
   tour:{n:"Tour d'archers",d:"Tire sur les pillards qui attaquent le village.",cost:l=>sc({or:120,pierre:100},l),time:l=>8+3*l,count:h=>Math.max(0,h-1),unlock:2},
 };
 Object.assign(DEF,{
-  immeuble:{n:'Maisons en rangée',d:"Trois maisons serrées sur une seule case : beaucoup d'habitants, mais un peu moins de bonheur.",cost:l=>sc({bois:90,pierre:60},l),time:l=>6+3*l,count:h=>Math.floor(h/2),unlock:4},
+  immeuble:{n:'Maisons en rangée',d:"Trois maisons serrées sur une seule case : beaucoup d'habitants, mais un peu moins de bonheur.",cost:l=>sc({bois:90,pierre:60,nourriture:40},l),time:l=>6+3*l,count:h=>Math.floor(h/2),unlock:4},
   puits:{n:'Puits / fontaine',d:"L'eau du village. Devient une grande fontaine en style Pierre. Ajoute du bonheur.",cost:l=>sc({pierre:40,bois:10},l),time:l=>3+2*l,count:h=>h+1,unlock:1},
-  taverne:{n:'Taverne',d:"On s'y retrouve le soir : beaucoup de bonheur et un peu d'or.",prod:'or',rate:.35,workers:2,cost:l=>sc({bois:80,pierre:40},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:2},
-  eglise:{n:'Église',d:"Son clocher domine le village. Gros bonus de bonheur.",cost:l=>sc({pierre:120,or:60},l),time:l=>8+3*l,count:h=>1+(h>=8),unlock:3},
+  taverne:{n:'Taverne',d:"On s'y retrouve le soir : beaucoup de bonheur et un peu d'or.",prod:'or',rate:.35,workers:2,cost:l=>sc({bois:80,pierre:40,nourriture:40},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:2},
+  eglise:{n:'Église',d:"Son clocher domine le village. Gros bonus de bonheur.",cost:l=>sc({pierre:120,or:60,nourriture:50},l),time:l=>8+3*l,count:h=>1+(h>=8),unlock:3},
   boulangerie:{n:'Boulangerie',d:"Four à pain : produit beaucoup de nourriture.",prod:'nourriture',rate:1.0,workers:2,cost:l=>sc({bois:60,pierre:30},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:1},
   moulin:{n:'Moulin à vent',d:"Moud le grain. Produit de la nourriture, bonus en Plaine.",prod:'nourriture',rate:.6,workers:1,bonus:['plaine'],cost:l=>sc({bois:80,pierre:20},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:3},
   boucherie:{n:'Boucherie',d:"Étal de viandes : produit de la nourriture.",prod:'nourriture',rate:.9,workers:2,cost:l=>sc({bois:60,or:30},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:3},
@@ -888,10 +888,10 @@ Object.assign(DEF,{
   jardin:{n:'Jardin et verger',d:"Potager, arbres fruitiers et ruches : un peu de nourriture et de bonheur.",prod:'nourriture',rate:.4,workers:1,cost:l=>sc({bois:30,or:10},l),time:l=>3+2*l,count:h=>h+1,unlock:1},
   marche:{n:'Marché',d:"Étals colorés : rapporte de l'or et permet d'échanger tes ressources.",prod:'or',rate:.3,workers:2,cost:l=>sc({bois:100,or:50},l),time:l=>6+3*l,count:()=>1,unlock:2},
   forge:{n:'Forge',d:"Réduit le coût de toutes les constructions et améliorations (-1 % par niveau, max -30 %).",cost:l=>sc({pierre:100,bois:60},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:3},
-  ecole:{n:'École',d:"Habitants mieux formés : +2 % de production par niveau (max +50 %).",cost:l=>sc({bois:100,pierre:80},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:3},
-  dispensaire:{n:'Dispensaire',d:"Soigne les habitants : la population grandit plus vite (+5 % par niveau).",cost:l=>sc({pierre:90,or:60},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:4},
-  pompiers:{n:'Caserne de pompiers',d:"Rassure les habitants : bonus de bonheur.",cost:l=>sc({bois:90,pierre:70},l),time:l=>6+3*l,count:()=>1,unlock:4},
-  bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80},l),time:l=>7+3*l,count:()=>1,unlock:5},
+  ecole:{n:'École',d:"Habitants mieux formés : +2 % de production par niveau (max +50 %).",cost:l=>sc({bois:100,pierre:80,nourriture:50},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:3},
+  dispensaire:{n:'Dispensaire',d:"Soigne les habitants : la population grandit plus vite (+5 % par niveau).",cost:l=>sc({pierre:90,or:60,nourriture:60},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:4},
+  pompiers:{n:'Caserne de pompiers',d:"Rassure les habitants : bonus de bonheur.",cost:l=>sc({bois:90,pierre:70,nourriture:40},l),time:l=>6+3*l,count:()=>1,unlock:4},
+  bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80,nourriture:50},l),time:l=>7+3*l,count:()=>1,unlock:5},
   route:{n:'Route pavée',d:"Les habitants marchent plus vite dessus. Pose-en autant que tu veux.",cost:()=>({pierre:2}),time:()=>0,count:()=>999,unlock:1,instant:1,maxl:1},
   place:{n:'Place du village',d:"Pavés, statue, bancs et lampadaires. Bonus de bonheur.",cost:l=>sc({pierre:80,or:40},l),time:l=>5+2*l,count:h=>1+(h>=6),unlock:2},
   lampadaire:{n:'Lampadaire',d:"S'allume la nuit.",cost:()=>({pierre:5,or:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
@@ -899,10 +899,10 @@ Object.assign(DEF,{
   fleurs:{n:'Massif de fleurs',d:"Égaye les rues.",cost:()=>({bois:5,nourriture:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
   statue:{n:'Statue',d:"Un héros du village.",cost:()=>({pierre:30}),time:()=>0,count:()=>40,unlock:1,instant:1,maxl:1},
   rempart:{n:'Rempart',d:"Mur de pierre : ralentit les pillards et réduit le pillage (-1 % par segment, max -40 %). Tourne-le avec R.",cost:()=>({pierre:8}),time:()=>0,count:()=>400,unlock:2,instant:1,maxl:1,def:1},
-  cathedrale:{n:'Cathédrale',d:"Merveille (3×3). Immense bonus de bonheur (+25) et compte comme lieu de culte pour tout le quartier.",cost:()=>({or:2200,pierre:2600,bois:1000}),time:()=>180,count:()=>1,unlock:6,maxl:1,wonder:1},
-  colisee:{n:'Colisée',d:"Merveille (3×3). Spectacles : +15 de bonheur et +25 % d'impôts.",cost:()=>({or:2600,pierre:3000}),time:()=>200,count:()=>1,unlock:7,maxl:1,wonder:1},
-  phare:{n:'Grand phare',d:"Merveille (3×3). Guide les marchands : +10 % de production partout et caravanes plus fréquentes.",cost:()=>({or:1500,pierre:1800,bois:800}),time:()=>160,count:()=>1,unlock:5,maxl:1,wonder:1},
-  horloge:{n:"Tour de l'horloge",d:"Merveille (3×3). Rythme le village : constructions et améliorations 20 % plus rapides.",cost:()=>({or:2400,pierre:2000,bois:1500}),time:()=>200,count:()=>1,unlock:8,maxl:1,wonder:1},
+  cathedrale:{n:'Cathédrale',d:"Merveille (3×3). Immense bonus de bonheur (+25) et compte comme lieu de culte pour tout le quartier.",cost:()=>({or:2200,pierre:2600,bois:1000,nourriture:1200}),time:()=>180,count:()=>1,unlock:6,maxl:1,wonder:1},
+  colisee:{n:'Colisée',d:"Merveille (3×3). Spectacles : +15 de bonheur et +25 % d'impôts.",cost:()=>({or:2600,pierre:3000,nourriture:1500}),time:()=>200,count:()=>1,unlock:7,maxl:1,wonder:1},
+  phare:{n:'Grand phare',d:"Merveille (3×3). Guide les marchands : +10 % de production partout et caravanes plus fréquentes.",cost:()=>({or:1500,pierre:1800,bois:800,nourriture:800}),time:()=>160,count:()=>1,unlock:5,maxl:1,wonder:1},
+  horloge:{n:"Tour de l'horloge",d:"Merveille (3×3). Rythme le village : constructions et améliorations 20 % plus rapides.",cost:()=>({or:2400,pierre:2000,bois:1500,nourriture:1000}),time:()=>200,count:()=>1,unlock:8,maxl:1,wonder:1},
   cloture:{n:'Clôture',d:"Délimite les jardins. Tourne-la avec R.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
 const HAP={parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,phare:3,horloge:4};
@@ -931,10 +931,12 @@ const hCap=()=>Math.min(hallL(),12);
 const busy=()=>blds.filter(b=>b.state!=='ok').length;
 const sumL=t=>blds.reduce((s,b)=>s+(b.t===t?b.l:0),0);
 const capRes=()=>800+200*hallL()+700*sumL('entrepot');
+const eatRate=()=>{let n=0,l=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1){n++;l+=b.l}return .09+.0025*(n?l/n:1)};
+const GROW_FOOD=8;const wellFed=()=>R.nourriture>=capRes()*.5;
 const popCap=()=>{let c=3;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1)c+=b.l*(b.t==='maison'?4:10)*(1+.1*(b.met||0));return Math.floor(c)};
 function treesNear(i){const x=kx(i),z=kz(i);let n=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const d=decorAt(key(x+dx,z+dz));if(d===1||d===2)n++}return n}
 function hasBonus(t,i){const d=DEF[t];if(!d.bonus)return false;return d.bonus.includes(bioK(i))||(t==='scierie'&&treesNear(i)>=2)}
-const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*b.l*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
+const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*b.l*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
 const bufCap=b=>Math.max(40,prodRate(b)*150);
 function happiness(){return clamp(Math.round(happyParts().reduce((a,p)=>a+p[1],0)),0,100)}
 const canPay=c=>Object.keys(c).every(k=>R[k]>=c[k]);
@@ -1143,15 +1145,16 @@ function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(TT.some(k=>bioK(k)==
 let speed=1,vname='Mon village',dashOpen=false;
 function setSpeed(){speed=1}
 function happyParts(){const hl=hallL();let bn=0,conn=0;for(const b of blds){const v=HAP[b.t];if(v&&b.l>=1)bn+=v*(DEF[b.t].maxl===1?1:b.l);if((b.t==='maison'||b.t==='immeuble')&&isConn(b))conn++}
-  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête au village',feteT>0?15:0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
+  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
 function qBonus(){let n=0,m=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1){n++;m+=b.met||0}return n?Math.round(m/n*2.5):0}
 function chainHint(t,i){const c=chainInfo(t,i).filter(x=>x.ok);return c.length?` · <span class="tag">Chaîne +${Math.round(c.reduce((a,x)=>a+x.bn,0)*100)} %</span>`:''}
 function villageStats(){let jobs=0;const prod={or:0,bois:0,pierre:0,nourriture:0};let nb=0,nc=0;
   for(const b of blds){const d=DEF[b.t];if(d.prod&&b.l>=1&&b.state==='ok'){jobs+=jobsOf(b);prod[d.prod]+=prodRate(b)}if(needsRoad(b.t)&&b.l>=1){nb++;if(isConn(b))nc++}}
   const eff=jobs?Math.min(1,pop/jobs):1;for(const k in prod)prod[k]*=eff*60;const hap=happiness();
-  return{jobs,workers:Math.min(Math.floor(pop),jobs),idle:Math.max(0,Math.floor(pop)-jobs),eff,prod,taxes:pop*.06*(.5+hap/100)*60,cons:pop*.04*60,nb,nc,hap}}
+  return{jobs,workers:Math.min(Math.floor(pop),jobs),idle:Math.max(0,Math.floor(pop)-jobs),eff,prod,taxes:pop*.06*(.5+hap/100)*60,cons:pop*eatRate()*60+(pop<popCap()&&R.nourriture>GROW_FOOD&&hap>25?.25*(.5+hap/100)*(1+.05*sumL('dispensaire'))*(wellFed()?1.3:1)*GROW_FOOD*60:0),nb,nc,hap}}
 function dashHTML(){const S=villageStats(),pc=popCap(),food=S.prod.nourriture-S.cons,tips=[];
-  if(food<0)tips.push('La nourriture baisse : construis une Ferme, une Boulangerie ou un Élevage.');
+  if(food<0)tips.push('La nourriture baisse : construis ou améliore une Ferme, une Boulangerie ou un Élevage.');
+  if(!wellFed())tips.push('Remplis tes réserves de nourriture à plus de 50 % : le village bien nourri produit +10 %, grandit plus vite et gagne du bonheur.');
   if(pop>=pc-.5)tips.push('Tous les logements sont pleins : construis des Maisons ou des Maisons en rangée.');
   if(S.idle>2)tips.push(`${S.idle} habitants sont sans travail : construis des bâtiments de production.`);
   if(S.jobs>pop+1)tips.push('Il manque des travailleurs : la production tourne au ralenti. Construis des logements.');
@@ -1161,7 +1164,7 @@ function dashHTML(){const S=villageStats(),pc=popCap(),food=S.prod.nourriture-S.
   const row=(l,v,c='')=>`<div class="drow"><span>${l}</span><b class="${c}">${v}</b></div>`;const pm=v=>(v>=0?'+':'-')+fmt(Math.abs(v));
   return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>${vname.replace(/[<>&]/g,'')}</h2><p class="dsub">Jour ${Math.floor(time/DAY)+1} · ${blds.filter(b=>b.t!=='route').length} bâtiments · ${countOf('route')} routes</p>
   <div class="dgrid"><section><h3>Population</h3>${row('Habitants',`${Math.floor(pop)} / ${pc}`)}${row('Emplois',S.jobs)}${row('Travailleurs',S.workers)}${row('Sans emploi',S.idle,S.idle>2?'neg':'')}${row('Efficacité',Math.round(S.eff*100)+' %',S.eff<1?'neg':'')}</section>
-  <section><h3>Par minute</h3>${row('Nourriture produite',pm(S.prod.nourriture))}${row('Nourriture mangée','-'+fmt(S.cons))}${row('Bilan nourriture',pm(food),food<0?'neg':'pos')}${row('Or (impôts + commerce)',pm(S.taxes+S.prod.or),'pos')}${row('Bois',pm(S.prod.bois))}${row('Pierre',pm(S.prod.pierre))}</section>
+  <section><h3>Par minute</h3>${row('Nourriture produite',pm(S.prod.nourriture))}${row('Mangée + naissances','-'+fmt(S.cons))}${row('Bilan nourriture',pm(food),food<0?'neg':'pos')}${row('Réserves',Math.round(R.nourriture/capRes()*100)+' %'+(wellFed()?' · bien nourri':''),wellFed()?'pos':'')}${row('Or (impôts + commerce)',pm(S.taxes+S.prod.or),'pos')}${row('Bois',pm(S.prod.bois))}${row('Pierre',pm(S.prod.pierre))}</section>
   <section><h3>Bonheur ${S.hap} %</h3>${happyParts().map(([l,v])=>row(l,(v>0?'+':'')+Math.round(v),v<0?'neg':'')).join('')}</section>
   <section><h3>Routes</h3>${row('Bâtiments raccordés',`${S.nc} / ${S.nb}`,S.nc<S.nb?'neg':'pos')}<p class="dnote">Pose des routes pavées qui partent de l'Hôtel de ville et passent devant tes bâtiments.</p></section></div>
   <h3>Conseils</h3><ul class="tips">${tips.map(t=>`<li>${t}</li>`).join('')}</ul>
@@ -1358,7 +1361,7 @@ function statLines(t,l,i){const d=DEF[t],a=[];
 function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager();
   if(!sel||!blds.includes(sel)){el.hidden=true;selBox.visible=false;if(ring){scene.remove(ring);ring=null}sel=null;return}
   const b=sel,d=DEF[b.t],max=maxOf(b.t);selBox.visible=true;selBox.position.set(wx(b.i),tileH(b.i)+.06,wz(b.i));
-  const sig=[b.id,b.l,b.state,hallL(),isConn(b),theme,!!b.fire,!!b.broken,b.chainB,b.met,terrR()].join('|');
+  const sig=[b.id,b.l,b.state,hallL(),feteT>0,isConn(b),theme,!!b.fire,!!b.broken,b.chainB,b.met,terrR()].join('|');
   if(sig!==panelSig){panelSig=sig;el.hidden=false;
     const cur=b.l?statLines(b.t,b.l,b.i):[],nxt=b.l<max?statLines(b.t,b.l+1,b.i):null;
     const dl=cur.map((s,k)=>`<dt>${s[0]}</dt><dd>${s[1]}${nxt&&b.state==='ok'&&nxt[k][1]!==s[1]?` <i>→ ${nxt[k][1]}</i>`:''}</dd>`).join('');
@@ -1368,6 +1371,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
     const hz=b.fire?`<p><span class="tag bad">En feu !</span> ${b.fireFight!=null?'Les pompiers arrivent.':''}</p><div class="row"><button class="btn blue" data-act="fire">Éteindre l'incendie</button></div>`:b.broken?`<p><span class="tag bad">Endommagé</span> Ne produit plus rien tant qu'il n'est pas réparé.</p><div class="row"><button class="btn gold" data-act="repair">Réparer ${costHtml(repairCost(b))}</button></div>`:'';
     const nxH=b.t==='hall'&&b.l<12?(()=>{const h=b.l,a=[],nw=[];for(const t in DEF){const d=DEF[t];if(t==='hall'||d.instant||(t==='tour'&&!settings.raids))continue;if(d.unlock===h+1)nw.push(d.n);else if(d.unlock<=h+1&&d.count(h+1)>d.count(h))a.push(`${d.n} ${d.count(h+1)}`)}
       return `<p style="margin:10px 0 4px"><b>Au niveau ${h+1}</b></p><p style="font-size:13px">${nw.length?`Nouveaux : ${nw.join(', ')}.<br>`:''}${a.length?`Plus de bâtiments : ${a.join(' · ')}.`:''}</p>`})():'';
+    const banq=(b.t==='taverne'||b.t==='place')&&b.l>=1&&b.state==='ok'?`<p style="margin:10px 0 4px"><b>Banquet</b> : +15 % de bonheur pendant 3 minutes</p><div class="row"><button class="btn dark" data-act="banq" ${feteT>0?'disabled':''}>${feteT>0?'Fête en cours':'Organiser '+costHtml(banqCost())}</button></div>`:'';
     const terr=b.t==='hall'?`<p style="margin:10px 0 4px"><b>Territoire</b> : ${terrR()*2+1}×${terrR()*2+1} cases</p><div class="row"><button class="btn dark" data-act="expand">Agrandir ${costHtml(expandCost())}</button></div>`:'';
     const bonus=d.bonus?`<p>${hasBonus(b.t,b.i)?'<span class="tag">Bonus +50 %</span> ':''}Terrain : ${BION[bioK(b.i)]}</p>`:'';
     let act='';
@@ -1377,7 +1381,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
       ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${Math.floor(b.l/LV_PER_HALL)+1} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
       ${b.t==='marche'?`<p style="margin:10px 0 4px"><b>Échanges</b> (100 unités)</p>${['bois','pierre','nourriture'].map(r=>`<div class="row"><button class="btn dark" data-act="sell" data-r="${r}">Vendre ${costHtml({[r]:100})} → ${costHtml({or:mkSell(b)})}</button><button class="btn dark" data-act="buy" data-r="${r}">Acheter ← ${costHtml({or:mkBuy(b)})}</button></div>`).join('')}`:''}
       <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
-    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${nxH}${terr}`}
+    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${banq}${nxH}${terr}`}
   if(b.state!=='ok'){const p=1-b.tl/b.tt;const s=$('pBar');if(s)s.style.width=(p*100).toFixed(1)+'%';const tt=$('pTime');if(tt)tt.textContent=`Encore ${Math.ceil(b.tl)} s`;const r=$('pRush');if(r){r.innerHTML=`Accélérer ${costHtml({or:rushCost(b)})}`;r.disabled=R.or<rushCost(b)}}
   else{if(d.prod){$('pSt').textContent=`${Math.floor(b.st)} / ${Math.floor(bufCap(b))}`;$('pStBar').style.width=(b.st/bufCap(b)*100).toFixed(1)+'%'}
     const u=$('pUp');if(u)u.disabled=!canPay(d.cost(b.l+1))||busy()>=builders();
@@ -1386,6 +1390,7 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-act]');i
   if(selV&&!sel){if(a.dataset.act==='close'){selV=null;follow=false;$('panel').hidden=true;selBox.visible=false;selBox.scale.set(1,1,1)}else if(a.dataset.act==='follow'){follow=!follow;panelSig=''}return}
   if(!sel)return;const b=sel;
   if(a.dataset.act==='close')select(null);
+  else if(a.dataset.act==='banq'){if(feteT>0)return;const c=banqCost();if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);feteT=180;stats.banq=(stats.banq||0)+1;panelSig='';sfx('done');showEvt('Banquet au village !','Tables dressées et musique : +15 % de bonheur pendant 3 minutes.',[],8);logEvt('Banquet organisé')}
   else if(a.dataset.act==='fire'){if(b.fire)extinguish(b)}
   else if(a.dataset.act==='repair'){const c=repairCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.broken=false;panelSig='';sfx('build');toast(`${DEF[b.t].n} réparé(e)`)}
   else if(a.dataset.act==='expand'){const c=expandCost();if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);stats.terr=terrR()+4;stats.exp=(stats.exp||0)+1;panelSig='';sfx('done');toast(`Territoire agrandi : ${terrR()*2+1}×${terrR()*2+1} cases`);logEvt('Territoire agrandi')}
@@ -1412,7 +1417,7 @@ function confirmNew(){ask('Nouveau monde ?','Le village actuel sera effacé déf
 
 const QUESTS=[
   {t:'Construis une Maison',ok:()=>cnt('maison')>=1,r:{or:80}},
-  {t:'Construis une Ferme',ok:()=>cnt('ferme')>=1,r:{bois:80}},
+  {t:'Construis une Ferme',ok:()=>cnt('ferme')>=1,r:{bois:80,nourriture:80}},
   {t:'Coupe 3 arbres (clic sur un arbre)',ok:()=>stats.trees>=3,r:{pierre:60}},
   {t:'Construis un Puits (onglet Habitat)',ok:()=>cnt('puits')>=1,r:{or:60}},
   {t:'Pose 10 routes pavées (onglet Décor)',ok:()=>countOf('route')>=10,r:{pierre:60}},
@@ -1421,6 +1426,7 @@ const QUESTS=[
   {t:"Améliore l'Hôtel de ville au niveau 2",ok:()=>hallL()>=2,r:{or:150}},
   {t:'Construis un Élevage',ok:()=>cnt('elevage')>=1,r:{or:120}},
   {t:'Construis une Taverne et un Marché',ok:()=>cnt('taverne')>=1&&cnt('marche')>=1,r:{bois:200}},
+  {t:'Organise un banquet (fiche de la Taverne)',ok:()=>(stats.banq||0)>=1,r:{or:250}},
   {t:'Atteins 20 habitants',ok:()=>pop>=20,r:{or:200}},
   {t:"Construis une Église",ok:()=>cnt('eglise')>=1,r:{pierre:250}},
   {t:'Pose 5 lampadaires et 3 bancs',ok:()=>countOf('lampadaire')>=5&&countOf('banc')>=3,r:{or:200}},
@@ -1537,7 +1543,7 @@ function evtTick(dt){if($('evt').hidden)return;evtTimer-=dt;const et=$('evt').qu
 const focusOn=b=>{target.x=wx(b.i);target.z=wz(b.i)};
 
 /* ---------- événements aléatoires ---------- */
-let evT=240,feteT=0,caravan=null;
+let evT=240,feteT=0,caravan=null;const banqCost=()=>({nourriture:Math.round((150+pop*8)/10)*10,or:Math.round((30+pop*2)/10)*10});
 const fireable=()=>blds.filter(b=>b.state==='ok'&&b.l>=1&&!b.fire&&!b.broken&&!DEF[b.t].instant&&!DEF[b.t].wonder&&b.t!=='hall'&&b.t!=='puits');
 function eventTick(dt){if(feteT>0){feteT-=dt;if(Math.random()<dt*1.5){const h=blds.find(b=>b.t==='place')||hall();if(h)burst(wx(h.i)+(Math.random()-.5),1.2,wz(h.i)+(Math.random()-.5),['#ff5a7a','#ffd23f','#5ad0ff','#8ee06a'][Math.floor(Math.random()*4)],6)}}
   evT-=dt;if(evT>0||!playing)return;if(!$('evt').hidden&&evtCb&&evtCb.length){evT=20;return}evT=(200+Math.random()*220)*(cnt('phare')?.8:1);
@@ -1657,9 +1663,9 @@ function gameTick(dt){
   for(const b of blds){if(b.state==='ok'&&DEF[b.t].prod)b.st=Math.min(bufCap(b),b.st+prodRate(b)*eff*dt);
     if(b.state!=='ok'){b.tl-=dt;if(b.tl<=0)finish(b)}}
   const cap=capRes();R.or=Math.min(cap,R.or+pop*.06*(.5+hap/100)*(cnt('colisee')?1.25:1)*dt);
-  R.nourriture=Math.max(0,R.nourriture-pop*.04*dt);
+  R.nourriture=Math.max(0,R.nourriture-pop*eatRate()*dt);
   const pc=popCap();
-  if(R.nourriture>0&&hap>25&&pop<pc)pop=Math.min(pc,pop+.25*dt*(.5+hap/100)*(1+.05*sumL('dispensaire')));
+  if(R.nourriture>GROW_FOOD&&hap>25&&pop<pc){const p0=pop;pop=Math.min(pc,pop+.25*dt*(.5+hap/100)*(1+.05*sumL('dispensaire'))*(wellFed()?1.3:1));R.nourriture=Math.max(0,R.nourriture-(pop-p0)*GROW_FOOD)}
   else if(R.nourriture<=0)pop=Math.max(1,pop-.12*dt);
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
   for(const k of RES)R[k]=Math.min(cap,R[k]);
@@ -1698,7 +1704,7 @@ function clearWorld(){if(caravan){scene.remove(caravan.g);caravan=null}for(const
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
-  R={or:250,bois:300,pierre:150,nourriture:120};pop=3;vname='Mon village';time=DAY*.06;raidT=240;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;
+  R={or:250,bois:300,pierre:150,nourriture:200};pop=3;vname='Mon village';time=DAY*.06;raidT=240;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;
   let best=key(0,0);
   search:for(let r=0;r<60;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(bioAt(dx,dz)!=='plaine')continue;
     let ok=true;for(let a=-4;a<=4&&ok;a++)for(let b=-4;b<=4;b++)if(bioAt(dx+a,dz+b)==='eau'){ok=false;break}if(ok){best=key(dx,dz);break search}}
@@ -1798,7 +1804,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=18;let updShown=false;
+const GAME_VERSION=19;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}

@@ -49,6 +49,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - **Territoire** à agrandir depuis l'Hôtel de ville, et **ressources rares** au loin : chênes millénaires, filons d'or et cristaux.
 - **26 succès** récompensés, visibles dans le tableau de bord, avec le journal du village.
 - **Pillards en option** (Menu → Options), avec tours d'archers et remparts.
+- **Nourriture** : les habitants mangent (davantage dans les beaux logements), chaque naissance en coûte, plusieurs bâtiments en demandent pour leur construction, les banquets (Taverne, Place) donnent +15 % de bonheur, et un village bien nourri (réserves à plus de 50 %) produit +10 % et grandit plus vite.
 - **Sons et musique** générés par le jeu (désactivables), **mode photo** et bouton **Annuler** (Ctrl+Z).
 
 ## Commandes
