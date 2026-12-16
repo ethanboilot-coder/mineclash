@@ -2,7 +2,13 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a2119">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="MineClash">
 <title>MineClash</title>
 <meta name="claude:search" content="Jeu de construction de village en 3D au rendu réaliste, dans le navigateur. On bâtit et améliore des bâtiments, on récolte bois, pierre, or et nourriture, on fait grandir une population d'habitants et on repousse des raids de pillards avec des tours. Monde plat et infini généré autour de la caméra, avec plaines, forêts, lacs, désert, toundra et plateaux rocheux, cycle jour-nuit et bâtiments orientables. Mélange de Minecraft, Clash of Clans et SimCity.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -135,23 +141,41 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .card.lock{filter:grayscale(1) brightness(.6)}
 .card.on{background:var(--gold);color:#3a2600}
 .card .why{font-size:11px;color:#ffb3a8}
-#hint{bottom:184px;left:50%;transform:translateX(-50%);padding:6px 8px 6px 12px;display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100% - 16px)}
+#hint{bottom:var(--bh,184px);left:50%;transform:translateX(-50%);padding:6px 8px 6px 12px;display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100% - 16px)}
 #hint[hidden]{display:none}
 #hint .btn{min-height:36px;padding:4px 10px}
-#bio{left:8px;bottom:184px;padding:3px 10px;font-size:13px;pointer-events:none}
+#bio{left:8px;bottom:var(--bh,184px);padding:3px 10px;font-size:13px;pointer-events:none}
 #toasts{top:120px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;z-index:4}
 .toast{padding:7px 14px;font-weight:800;animation:tin .25s ease-out}
 .toast.bad{background:linear-gradient(#8a2a22,#5a1814)}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}
 .fl{position:fixed;z-index:3;pointer-events:none;font:800 17px Nunito,sans-serif;text-shadow:0 2px 0 #000,0 0 5px #000;transform:translate(-50%,-50%);white-space:nowrap}
+#build.collapsed #cards{display:none}#build.collapsed #cats{margin:0}
+#cats button{flex:none}#cats #bToggle{margin-left:auto;background:#4a3a2b}
+#instBanner{right:12px;top:110px;max-width:min(420px,calc(100% - 24px));display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;z-index:5;font-weight:800}
+#instBanner[hidden]{display:none}#instBanner span{flex:1 1 200px}
+.slots{display:grid;gap:8px;margin:6px 0 12px}.slotrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:rgba(0,0,0,.28);border-radius:9px;padding:10px 12px}
+.slotrow .sl{font-size:12px;opacity:.7;text-transform:none}.slotrow .empty{opacity:.55}.slotrow small{opacity:.7}.sb{display:flex;gap:6px;flex-wrap:wrap}.sb .btn{min-height:38px;padding:6px 12px}
+#impCode{width:100%;font:13px monospace;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;padding:8px}
+.steps{text-align:left;line-height:1.6;padding-left:22px}
+.touchkeys{display:none}@media(pointer:coarse){.touchkeys{display:grid}.mousekeys{display:none}}
+#hud{top:max(8px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+#build{bottom:max(8px,env(safe-area-inset-bottom));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+.tcard{max-height:calc(100vh - 32px);overflow:auto}
 @media(max-width:700px){
-  #panel{left:8px;right:8px;width:auto;top:auto;bottom:182px;max-height:45%}
+  #panel{left:8px;right:8px;width:auto;top:auto;bottom:var(--bh,182px);max-height:48vh;padding:12px}
+  #top{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.slot{flex:none}#tools{padding:4px;gap:4px}#tools button{width:40px!important;height:40px!important}#top::-webkit-scrollbar{display:none}
+  #sub{gap:4px}#vname{font-size:13px;padding:4px 8px}#speed button{min-height:30px;padding:2px 7px;font-size:12px}#quest{max-width:62vw;padding:4px 8px}
+  .card{width:94px;padding:3px 4px 5px}.card img{width:46px;height:46px}.card b{font-size:11.5px}.card .costs{font-size:11px}
+  #cats button{padding:4px 9px;font-size:12px;min-height:30px}
+  .tcard{padding:16px}#title .tl{font-size:15px;margin:8px 0 12px}.tbtns .btn{font-size:15px;padding:8px 14px}
+  #instBanner{top:auto;bottom:var(--bh,190px);right:8px;left:8px;max-width:none}
   .slot{padding:2px 7px 2px 3px}.slot img{width:26px;height:26px}.slot b{font-size:13px}.slot small{display:none}.gauge{width:44px}#top{padding:4px 10px;gap:3px}
   #quest{font-size:12px}
-  #tools{top:auto;bottom:188px;transform:none}
+  #tools{top:auto;bottom:var(--bh,188px);transform:none}
   #tools button{width:44px;height:44px}
   #blocks{top:auto;bottom:146px;transform:none;left:66px}
-  #hint{bottom:auto;top:50%;}
+  #hint{bottom:calc(var(--bh,184px) + 0px);left:66px;right:8px;transform:none;flex-wrap:wrap;font-size:13px}
   #bio{display:none}
 }
 </style>
@@ -178,8 +202,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="tcard pnl">
     <h1>MineClash</h1>
     <div class="tl">Bâtis ton village dans un monde sans fin, fais grandir ta population et défends-toi contre les pillards.</div>
-    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button></div>
-    <div class="keys">
+    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button><button class="btn dark" id="loadBtn">Sauvegardes</button><button class="btn blue" id="instBtn">Installer le jeu</button></div>
+    <div class="keys touchkeys"><div><b>1 doigt</b> : déplacer la vue</div><div><b>2 doigts</b> : zoomer et tourner</div><div><b>Toucher</b> : sélectionner, récolter, construire</div><div><b>Glisser</b> avec une route choisie : tracer la route</div></div>
+    <div class="keys mousekeys">
       <div><b>Glisser</b> : déplacer la caméra</div>
       <div><b>Clic droit / 2 doigts</b> : tourner</div>
       <div><b>Molette / pincer</b> : zoomer</div>
@@ -191,6 +216,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     </div>
   </div>
 </div>
+<div id="instBanner" class="ui pnl" hidden></div>
 <div id="modal" class="ui" hidden><div class="tcard pnl" id="mbox"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -219,16 +245,17 @@ const h3=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-
 /* ---------- renderer ---------- */
 const cv=$('cv');
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const MOB=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,MOB?1.5:2));
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const ANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xbfe0f5,24,56);
+scene.fog=new THREE.Fog(0xbfe0f5,MOB?16:24,MOB?40:56);
 const camera=new THREE.PerspectiveCamera(45,1,.1,900);
 const hemi=new THREE.HemisphereLight(0xd6ebff,0x6b5a3e,.75);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0d8,1.7);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+const sun=new THREE.DirectionalLight(0xfff0d8,1.7);sun.castShadow=true;sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048);
 {const s=sun.shadow.camera;s.left=-26;s.right=26;s.top=26;s.bottom=-26;s.near=1;s.far=260}
 sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 scene.add(sun);scene.add(sun.target);
@@ -322,7 +349,7 @@ const GEO={
 };
 
 /* ---------- world (infini, plat, par chunks) ---------- */
-const KO=32768,CS=16,VIEW=3;
+const KO=32768,CS=16,VIEW=MOB?2:3;
 const key=(x,z)=>(x+KO)*65536+(z+KO),kx=k=>Math.floor(k/65536)-KO,kz=k=>(k%65536)-KO;
 const wx=k=>kx(k)+.5,wz=k=>kz(k)+.5,kAt=(x,z)=>key(Math.floor(x),Math.floor(z));
 const hk=(k,n)=>hash2(kx(k)*73+n,kz(k)*91-n*7,seed);
@@ -1079,7 +1106,7 @@ function up(e){const had=P.has(e.pointerId);P.delete(e.pointerId);if(!had)return
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),4,34)},{passive:false});
 const keys=new Set();
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();keys.add(k);if(k==='r'&&playing&&e.target===document.body)rotate();if(k==='u'&&playing&&sel&&e.target===document.body)upgrade(sel);if(k===' '&&playing&&e.target===document.body){e.preventDefault();setSpeed(speed?0:1)}if(k==='escape'){if(!$('modal').hidden)closeModal();else{setMode('select');select(null)}}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(playing){save();toast('Partie sauvegardée')}return}keys.add(k);if(k==='r'&&playing&&e.target===document.body)rotate();if(k==='u'&&playing&&sel&&e.target===document.body)upgrade(sel);if(k===' '&&playing&&e.target===document.body){e.preventDefault();setSpeed(speed?0:1)}if(k==='escape'){if(!$('modal').hidden)closeModal();else{setMode('select');select(null)}}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function keysTick(dt){const s=500*dt;let dx=0,dy=0;
@@ -1089,10 +1116,11 @@ function keysTick(dt){const s=500*dt;let dx=0,dy=0;
   if(keys.has('+')||keys.has('='))dist=clamp(dist*(1-dt),4,34);if(keys.has('-'))dist=clamp(dist*(1+dt),4,34)}
 
 /* ---------- UI ---------- */
-function setHint(h,rot){const el=$('hint');if(h==null){el.hidden=true;return}el.hidden=false;el.innerHTML=`<span>${h}</span>${rot?'<button class="btn blue" id="rotMode">Tourner (R)</button>':''}<button class="btn dark" id="cancelMode">Annuler</button>`}
+function setHint(h,rot){const el=$('hint');if(h==null){el.hidden=true;return}el.hidden=false;el.innerHTML=`<span>${h}</span>${rot?`<button class="btn blue" id="rotMode">Tourner${MOB?'':' (R)'}</button>`:''}<button class="btn dark" id="cancelMode">Annuler</button>`}
 $('hint').addEventListener('click',e=>{if(e.target.closest('#cancelMode'))setMode('select');else if(e.target.closest('#rotMode'))rotate()});
 function setMode(m,t){mode=m;buildType=m==='build'?t:null;if(m!=='move')moving=null;if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost=null;ghostOkState=null}hl.visible=false;
   if(m==='build'||m==='move')makeGhost(true);
+  if(MOB){const bb=$('build');if(m==='build'||m==='move'){if(!bb.classList.contains('collapsed')){bb.classList.add('collapsed');bb.dataset.auto='1';buildCards();updateCards()}}else if(bb.dataset.auto){delete bb.dataset.auto;bb.classList.remove('collapsed');buildCards();updateCards()}}
   document.querySelectorAll('#tools [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m||(m==='build'&&b.dataset.mode==='select')));
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t===buildType));
   setHint(m==='build'?`Placer : <b>${DEF[t].n}</b> — clique sur un terrain libre`:m==='move'?`Déplacer : <b>${DEF[moving.t].n}</b> — clique sur la nouvelle case`:null,m==='build'||m==='move');
@@ -1102,8 +1130,9 @@ $('dashBtn').addEventListener('click',openDash);$('vname').addEventListener('cli
 $('speed').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSpeed(+b.dataset.s)});
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
 $('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
-function buildCards(){$('cats').innerHTML=CATS.map((c,k)=>`<button data-c="${k}" class="${k===cat?'on':''}">${c[0]}</button>`).join('');$('cards').innerHTML=CATS[cat][1].map(t=>`<button class="card" data-t="${t}"><em></em><img alt="" src="${DEF[t].img||''}"><b>${DEF[t].n}</b>${costHtml(DEF[t].cost(1))}<span class="why"></span></button>`).join('')}
-$('cats').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=+b.dataset.c;buildCards();updateCards()});
+function buildCards(){$('cats').innerHTML=CATS.map((c,k)=>`<button data-c="${k}" class="${k===cat&&!$('build').classList.contains('collapsed')?'on':''}">${c[0]}</button>`).join('')+`<button id="bToggle" data-t="1">${$('build').classList.contains('collapsed')?'▴ Ouvrir':'▾ Réduire'}</button>`;$('cards').innerHTML=CATS[cat][1].map(t=>`<button class="card" data-t="${t}"><em></em><img alt="" src="${DEF[t].img||''}"><b>${DEF[t].n}</b>${costHtml(DEF[t].cost(1))}<span class="why"></span></button>`).join('')}
+$('cats').addEventListener('click',e=>{if(e.target.closest('#bToggle')){$('build').classList.toggle('collapsed');buildCards();updateCards();return}const b=e.target.closest('[data-c]');if(!b)return;cat=+b.dataset.c;$('build').classList.remove('collapsed');buildCards();updateCards()});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',($('build').offsetHeight+14)+'px')).observe($('build'));
 $('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const t=c.dataset.t,d=DEF[t];
   if(hallL()<d.unlock)return toast(`Débloqué au niveau ${d.unlock} de l'Hôtel de ville`,1);
   if(countOf(t)>=d.count(hCap()))return toast(`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : améliore l'Hôtel de ville`,1);
@@ -1163,12 +1192,12 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-act]');i
   else if(a.dataset.act==='demo'){const c=DEF[b.t].cost(Math.max(1,b.l));const back={};for(const k in c)back[k]=Math.floor(c[k]*.5);
     ask(`Démolir ${DEF[b.t].n} ?`,`Tu récupères la moitié du coût : ${Object.keys(back).map(k=>back[k]+' '+RN[k]).join(', ')}.`,[['Démolir','red',()=>{gain(back);burst(wx(b.i),tileH(b.i)+.5,wz(b.i),'#9a8a7a',18);removeBuilding(b)}],['Garder','dark']])}
   renderPanel()});
-function ask(title,text,btns){$('mbox').innerHTML=`<h2>${title}</h2><p>${text}</p><div class="tbtns">${btns.map((b,k)=>`<button class="btn ${b[1]}" data-k="${k}">${b[0]}</button>`).join('')}</div>`;$('modal').hidden=false;
+function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>${title}</h2><p>${text}</p><div class="tbtns">${btns.map((b,k)=>`<button class="btn ${b[1]}" data-k="${k}">${b[0]}</button>`).join('')}</div>`;$('modal').hidden=false;
   $('mbox').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;const f=btns[+x.dataset.k][2];closeModal();if(f)f()}}
 function closeModal(){$('modal').hidden=true;dashOpen=false;$('mbox').classList.remove('wide')}
 let shadows=true;
-$('menuBtn').addEventListener('click',()=>ask('Menu',`Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments. La partie est sauvegardée automatiquement dans ce navigateur.`,
-  [['Reprendre','gold'],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Nouveau monde','red',confirmNew]]));
+$('menuBtn').addEventListener('click',()=>{$('mbox').classList.remove('wide');ask('Menu',`${esc(vname)} · Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments.<br><small>Sauvegarde automatique ${lastSave?`il y a ${Math.max(1,Math.round((Date.now()-lastSave)/1000))} s`:'active'}.</small>`,
+  [['Reprendre','gold'],['Sauvegardes','blue',openSaves],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Nouveau monde','red',confirmNew]])});
 function confirmNew(){ask('Nouveau monde ?','Le village actuel sera effacé définitivement.',[['Créer un nouveau monde','red',()=>{newGame();start()}],['Annuler','dark']])}
 
 const QUESTS=[
@@ -1249,8 +1278,7 @@ function updateSprites(t,dt){for(const b of blds){const x=wx(b.i),y=tileH(b.i)+b
   for(const m of b.spin){if(m.userData.spin==='bob'){if(m.userData.y0==null)m.userData.y0=m.position.y;m.position.y=m.userData.y0+Math.sin(t*2+b.id)*.012;m.rotation.z=Math.sin(t*1.6+b.id)*.06}else m.rotateY(dt*14)}}}
 
 /* ---------- save / load ---------- */
-function save(){if(!playing)return;try{
-  localStorage.setItem(KEY,JSON.stringify({v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot})),R,pop,time,raidT,wave,qi,stats,name:vname}))}catch(_){}}
+function save(){if(!playing)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
 function clearWorld(){for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
@@ -1269,6 +1297,53 @@ function loadGame(s){clearWorld();seed=s.seed;dov=new Map(s.dov||[]);
 addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 addEventListener('pagehide',save);
 
+/* ---------- sauvegardes, installation ---------- */
+const SLOTK=n=>'mineclash_slot'+n;let lastSave=0,deferredPrompt=null;
+function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot})),R,pop,time,raidT,wave,qi,stats,name:vname,saved:Date.now()}}
+function readSlot(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&s.v===3?s:null}catch(_){return null}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function slotInfo(s){if(!s)return'<span class="empty">Vide</span>';const d=s.saved?new Date(s.saved):null;
+  return`<b>${esc(s.name||'Mon village')}</b> · Jour ${Math.floor(s.time/DAY)+1} · ${Math.floor(s.pop)} habitants · ${(s.blds||[]).filter(b=>b.t!=='route').length} bâtiments${d?`<br><small>${d.toLocaleDateString('fr-FR')} à ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</small>`:''}`}
+const toCode=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),fromCode=c=>{const o=JSON.parse(decodeURIComponent(escape(atob(c.trim()))));if(!o||o.v!==3)throw 0;return o};
+function applySave(s,msg){loadGame(s);save();start();closeModal();toast(msg||'Partie chargée')}
+function confirmLoad(s){ask('Charger cette partie ?','La partie actuelle sera remplacée. Pense à la sauvegarder dans un emplacement si tu veux la garder.',[['Charger','gold',()=>applySave(s)],['Annuler','dark',openSaves]])}
+function openSaves(){dashOpen=false;const m=$('mbox');m.classList.add('wide');
+  const rows=[['auto','Sauvegarde automatique',readSlot(KEY)],...[1,2,3].map(n=>[n,'Emplacement '+n,readSlot(SLOTK(n))])];
+  m.innerHTML=`<button class="x" data-a="close" aria-label="Fermer">×</button><h2>Sauvegardes</h2><p class="dsub">Ta partie est aussi enregistrée automatiquement toutes les 10 secondes dans ce navigateur.</p>
+  <div class="slots">${rows.map(([n,l,s])=>`<div class="slotrow"><div><span class="sl">${l}</span><div>${slotInfo(s)}</div></div><div class="sb">${n==='auto'?'':`<button class="btn" data-a="save" data-n="${n}">${s?'Écraser':'Sauvegarder ici'}</button>`}${s?`<button class="btn blue" data-a="load" data-n="${n}">Charger</button>`:''}${s&&n!=='auto'?`<button class="btn red" data-a="del" data-n="${n}">Supprimer</button>`:''}</div></div>`).join('')}</div>
+  <h3>Transférer ta partie</h3><p class="dnote">Pour la garder en sécurité ou la reprendre sur un autre appareil (téléphone, autre ordinateur).</p>
+  <div class="row"><button class="btn gold" data-a="file">Télécharger le fichier</button><button class="btn dark" data-a="copy">Copier le code</button><label class="btn dark" style="cursor:pointer">Importer un fichier<input type="file" id="impFile" accept=".json,application/json" hidden></label></div>
+  <p style="margin:12px 0 6px"><b>Coller un code de sauvegarde</b></p><textarea id="impCode" rows="3" placeholder="Colle ici le code copié sur un autre appareil"></textarea><div class="row"><button class="btn blue" data-a="code">Charger ce code</button></div>`;
+  $('modal').hidden=false;
+  $('impFile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const o=JSON.parse(t);if(!o||o.v!==3)throw 0;confirmLoad(o)}catch(_){toast('Ce fichier n’est pas une sauvegarde MineClash',1)}})};
+  m.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,n=b.dataset.n,k=n==='auto'?KEY:SLOTK(n);
+    if(a==='close')closeModal();
+    else if(a==='save'){try{localStorage.setItem(k,JSON.stringify(snapshot()));toast(`Partie sauvegardée dans l’emplacement ${n}`);openSaves()}catch(_){toast('Impossible de sauvegarder dans ce navigateur',1)}}
+    else if(a==='load'){const s=readSlot(k);if(s)confirmLoad(s)}
+    else if(a==='del')ask('Supprimer cette sauvegarde ?','Elle sera effacée définitivement.',[['Supprimer','red',()=>{try{localStorage.removeItem(k)}catch(_){}openSaves()}],['Annuler','dark',openSaves]]);
+    else if(a==='file'){try{const url=URL.createObjectURL(new Blob([JSON.stringify(snapshot())],{type:'application/json'})),l=document.createElement('a');l.href=url;l.download=`MineClash-${vname.replace(/[^\w\-àâäéèêëîïôöùûüç ]/gi,'').trim().replace(/\s+/g,'-')||'village'}.json`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);toast('Fichier de sauvegarde téléchargé')}catch(_){toast('Téléchargement impossible ici : utilise « Copier le code »',1)}}
+    else if(a==='copy'){const c=toCode(snapshot());navigator.clipboard.writeText(c).then(()=>toast('Code copié : colle-le dans « Coller un code » sur l’autre appareil'),()=>{$('impCode').value=c;$('impCode').select();toast('Copie bloquée : sélectionne le code affiché et copie-le',1)})}
+    else if(a==='code'){try{confirmLoad(fromCode($('impCode').value))}catch(_){toast('Code de sauvegarde invalide',1)}}}}
+const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone===true;
+const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
+const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
+const SITE='https://ethanboilot-coder.github.io/mineclash/',onSite=location.href.startsWith(SITE);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.querySelectorAll('.installBtn').forEach(b=>b.hidden=false)});
+addEventListener('appinstalled',()=>{deferredPrompt=null;toast('MineClash est installé !');document.querySelectorAll('.installBtn').forEach(b=>b.hidden=true)});
+if('serviceWorker'in navigator&&location.protocol==='https:'&&onSite)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function installGame(){
+  if(deferredPrompt){deferredPrompt.prompt();const r=await deferredPrompt.userChoice.catch(()=>null);deferredPrompt=null;if(r&&r.outcome==='accepted')toast('Installation en cours…');return}
+  let steps;
+  if(!onSite)steps=`<p>Pour créer un raccourci, ouvre d’abord le jeu sur son site :</p><p><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">${SITE}</a></p><p class="dnote">Puis reviens dans ce menu et touche « Installer le jeu ».</p>`;
+  else if(isIOS)steps=`<ol class="steps"><li>Ouvre le jeu dans <b>Safari</b>.</li><li>Touche le bouton <b>Partager</b> (le carré avec une flèche vers le haut).</li><li>Choisis <b>« Sur l’écran d’accueil »</b>, puis <b>Ajouter</b>.</li></ol><p class="dnote">L’icône MineClash apparaît sur ton écran d’accueil et le jeu s’ouvre en plein écran.</p>`;
+  else if(isAndroid)steps=`<ol class="steps"><li>Ouvre le menu du navigateur (les <b>trois points</b> en haut à droite).</li><li>Touche <b>« Installer l’application »</b> ou <b>« Ajouter à l’écran d’accueil »</b>.</li><li>Confirme avec <b>Installer</b>.</li></ol>`;
+  else steps=`<ol class="steps"><li><b>Chrome ou Edge</b> : clique sur l’icône d’installation à droite de la barre d’adresse (un écran avec une flèche), ou menu ⋮ → <b>« Caster, enregistrer et partager » → « Installer la page en tant qu’application »</b>.</li><li>Coche « Créer un raccourci sur le bureau » si on te le propose.</li><li><b>Opera</b> : menu → <b>« Installer MineClash »</b>, ou fais glisser l’adresse du site sur ton bureau.</li></ol><p class="dnote">Le jeu s’ouvre alors dans sa propre fenêtre, comme une application, et fonctionne hors ligne.</p>`;
+  ask(isMobile?'Ajouter MineClash à ton téléphone':'Créer un raccourci sur le bureau',steps,[['OK','gold']])}
+function maybeProposeInstall(){if(isStandalone())return;try{if(localStorage.getItem('mc_install_no'))return}catch(_){}
+  setTimeout(()=>{if(!playing||!$('modal').hidden)return;const el=$('instBanner');el.innerHTML=`<span>${isMobile?'Ajouter MineClash sur ton téléphone pour y jouer en un clic ?':'Créer un raccourci MineClash sur ton bureau ?'}</span><button class="btn gold" id="ibYes">${isMobile?'Ajouter':'Créer le raccourci'}</button><button class="btn dark" id="ibNo">Plus tard</button>`;el.hidden=false;
+    $('ibYes').onclick=()=>{el.hidden=true;installGame()};$('ibNo').onclick=()=>{el.hidden=true;try{localStorage.setItem('mc_install_no','1')}catch(_){}}},25000)}
+function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen()}catch(_){toast('Plein écran indisponible ici',1)}}
+
 /* ---------- thumbnails ---------- */
 function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLight(0xe6f0ff,0x7a6a50,1.1));const dl=new THREE.DirectionalLight(0xfff2e0,2.2);dl.position.set(2,4,3);ts.add(dl);
   const tc=new THREE.PerspectiveCamera(30,1,.1,20);tc.position.set(2.1,1.7,2.5);tc.lookAt(0,.42,0);
@@ -1277,8 +1352,8 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- start ---------- */
-function start(){playing=true;$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
-$('playBtn').addEventListener('click',start);
+function start(){if(!playing)maybeProposeInstall();playing=true;$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
+$('playBtn').addEventListener('click',start);$('loadBtn').addEventListener('click',openSaves);$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
 $('newBtn').addEventListener('click',()=>{if(loadSave())confirmNew();else{newGame();start()}});
 makeThumbs();buildCards();
 const saved=loadSave();

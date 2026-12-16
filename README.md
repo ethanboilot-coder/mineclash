@@ -6,6 +6,18 @@ Jeu de construction de village en 3D jouable dans le navigateur, qui mélange Mi
 
 **▶ Jouer en ligne : https://ethanboilot-coder.github.io/mineclash/**
 
+### Installer le jeu (raccourci)
+
+- **Ordinateur (Chrome, Edge, Opera)** : ouvre le lien ci-dessus, puis clique sur « Raccourci sur le bureau » dans le jeu, ou sur l'icône d'installation dans la barre d'adresse.
+- **Android** : menu ⋮ du navigateur → « Installer l'application » ou « Ajouter à l'écran d'accueil ».
+- **iPhone / iPad** : dans Safari, bouton Partager → « Sur l'écran d'accueil ».
+
+Une fois installé, le jeu s'ouvre en plein écran et fonctionne hors ligne.
+
+### Sauvegardes
+
+La partie est enregistrée automatiquement toutes les 10 secondes. Dans **Menu → Sauvegardes** : 3 emplacements, téléchargement de la sauvegarde dans un fichier, et un code à copier pour continuer la partie sur un autre appareil. **Ctrl+S** sauvegarde tout de suite.
+
 Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari). Il n'y a rien à installer : le jeu tient en un seul fichier et charge Three.js depuis un CDN.
 
 ## Le jeu
