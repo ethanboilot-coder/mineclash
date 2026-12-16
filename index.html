@@ -154,9 +154,9 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
 .card .costs{font-size:12px;gap:5px;justify-content:center}
 .card .ic{width:12px;height:12px;border-width:1.5px}
 .card em{position:absolute;top:3px;right:5px;font-style:normal;font-size:11px;opacity:.75}
-.card.lock{filter:grayscale(1) brightness(.6)}
+.card.lock{filter:grayscale(1) brightness(.6)}.card.full img,.card.full b,.card.full .cost{filter:grayscale(1) brightness(.6)}
 .card.on{background:var(--gold);color:#3a2600}
-.card .why{font-size:11px;color:#ffb3a8}
+.card .why{font-size:11px;color:#ffb3a8}.card .why.lim{color:#ffd35a;font-weight:800}
 #hint{bottom:var(--bh,184px);left:50%;transform:translateX(-50%);padding:6px 8px 6px 12px;display:flex;gap:10px;align-items:center;font-size:14px;max-width:calc(100% - 16px)}
 #hint[hidden]{display:none}
 #hint .btn{min-height:36px;padding:4px 10px}
@@ -1012,7 +1012,7 @@ function tryPlace(i,quiet){
   if(TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
   if(TT.some(k=>occ.has(k)))return quiet?0:toast(d.wonder?'Une merveille a besoin de 3×3 cases libres':'Cet emplacement est déjà occupé',1);
   if(!inTerr(t,i))return quiet?0:toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
-  if(countOf(t)>=d.count(hCap()))return toast(`Limite atteinte pour ${d.n} (améliore l'Hôtel de ville)`,1);
+  if(countOf(t)>=d.count(hCap())){const x=nextHall(t);return toast(x?`Limite atteinte pour ${d.n} : HDV niveau ${x.h} pour en avoir ${x.n}`:`Limite atteinte pour ${d.n} : c'est le maximum`,1)}
   let rot=ghostRot;if(d.water){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!d.instant&&busy()>=builders())return toast('Tous les ouvriers sont occupés',1);
   const c=d.cost(1);if(!canPay(c))return toast('Il manque : '+missing(c),1);
@@ -1304,10 +1304,12 @@ $('cats').addEventListener('click',e=>{if(e.target.closest('#bToggle')){$('build
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',($('build').offsetHeight+14)+'px')).observe($('build'));
 $('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const t=c.dataset.t,d=DEF[t];
   if(hallL()<d.unlock)return toast(`Débloqué au niveau ${d.unlock} de l'Hôtel de ville`,1);
-  if(countOf(t)>=d.count(hCap()))return toast(`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : améliore l'Hôtel de ville`,1);
+  if(countOf(t)>=d.count(hCap())){const x=nextHall(t);return toast(x?`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : passe l'Hôtel de ville au niveau ${x.h} pour en avoir ${x.n}`:`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : c'est le maximum pour ce bâtiment`,1)}
   if(mode==='build'&&buildType===t)return setMode('select');select(null);setMode('build',t)});
+function nextHall(t){const d=DEF[t],h=hallL(),now=d.count(Math.min(h,12));for(let k=h+1;k<=12;k++){const c=d.count(k);if(c>now)return{h:k,n:c}}return null}
+const limTxt=t=>{const x=nextHall(t);return x?`HDV niv. ${x.h} → ${x.n}`:'Maximum atteint'};
 function updateCards(){const h=hallL();document.querySelectorAll('.card').forEach(c=>{const d=DEF[c.dataset.t];const lim=d.count(Math.min(h,12)),n=countOf(c.dataset.t);
-  const lock=h<d.unlock;c.classList.toggle('lock',lock||n>=lim);c.querySelector('em').textContent=lock?'':`${n}/${lim}`;c.querySelector('.why').textContent=lock?`HDV niv. ${d.unlock}`:'';
+  const lock=h<d.unlock;c.classList.toggle('lock',lock);c.classList.toggle('full',!lock&&n>=lim);c.querySelector('em').textContent=lock?'':`${n}/${lim}`;const w=c.querySelector('.why');w.textContent=lock?`HDV niv. ${d.unlock}`:n>=lim?limTxt(c.dataset.t):'';w.classList.toggle('lim',!lock&&n>=lim);
   c.querySelectorAll('.cost').forEach(x=>x.classList.toggle('no',R[x.dataset.r]<+x.dataset.n))})}
 
 let sel=null,panelSig='';
@@ -1339,6 +1341,8 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
     const ch=chainInfo(b.t,b.i),chain=ch.length?`<p style="margin-bottom:6px"><b>Production en chaîne</b></p><ul class="chk">${ch.map(c=>`<li class="${c.ok?'ok':''}">${DEF[c.o].n} proche · +${Math.round(c.bn*100)} %</li>`).join('')}</ul>`:'';
     const nds=(b.t==='maison'||b.t==='immeuble')&&b.l?`<p style="margin-bottom:6px"><b>Besoins du quartier</b> · +10 % d'habitants chacun</p><ul class="chk">${needsInfo(b.i).map(n=>`<li class="${n.ok?'ok':''}">${n.n}</li>`).join('')}</ul>`:'';
     const hz=b.fire?`<p><span class="tag bad">En feu !</span> ${b.fireFight!=null?'Les pompiers arrivent.':''}</p><div class="row"><button class="btn blue" data-act="fire">Éteindre l'incendie</button></div>`:b.broken?`<p><span class="tag bad">Endommagé</span> Ne produit plus rien tant qu'il n'est pas réparé.</p><div class="row"><button class="btn gold" data-act="repair">Réparer ${costHtml(repairCost(b))}</button></div>`:'';
+    const nxH=b.t==='hall'&&b.l<12?(()=>{const h=b.l,a=[],nw=[];for(const t in DEF){const d=DEF[t];if(t==='hall'||d.instant||(t==='tour'&&!settings.raids))continue;if(d.unlock===h+1)nw.push(d.n);else if(d.unlock<=h+1&&d.count(h+1)>d.count(h))a.push(`${d.n} ${d.count(h+1)}`)}
+      return `<p style="margin:10px 0 4px"><b>Au niveau ${h+1}</b></p><p style="font-size:13px">${nw.length?`Nouveaux : ${nw.join(', ')}.<br>`:''}${a.length?`Plus de bâtiments : ${a.join(' · ')}.`:''}</p>`})():'';
     const terr=b.t==='hall'?`<p style="margin:10px 0 4px"><b>Territoire</b> : ${terrR()*2+1}×${terrR()*2+1} cases</p><div class="row"><button class="btn dark" data-act="expand">Agrandir ${costHtml(expandCost())}</button></div>`:'';
     const bonus=d.bonus?`<p>${hasBonus(b.t,b.i)?'<span class="tag">Bonus +50 %</span> ':''}Terrain : ${BION[bioK(b.i)]}</p>`:'';
     let act='';
@@ -1348,7 +1352,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
       ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${Math.floor(b.l/LV_PER_HALL)+1} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
       ${b.t==='marche'?`<p style="margin:10px 0 4px"><b>Échanges</b> (100 unités)</p>${['bois','pierre','nourriture'].map(r=>`<div class="row"><button class="btn dark" data-act="sell" data-r="${r}">Vendre ${costHtml({[r]:100})} → ${costHtml({or:mkSell(b)})}</button><button class="btn dark" data-act="buy" data-r="${r}">Acheter ← ${costHtml({or:mkBuy(b)})}</button></div>`).join('')}`:''}
       <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
-    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${terr}`}
+    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${nxH}${terr}`}
   if(b.state!=='ok'){const p=1-b.tl/b.tt;const s=$('pBar');if(s)s.style.width=(p*100).toFixed(1)+'%';const tt=$('pTime');if(tt)tt.textContent=`Encore ${Math.ceil(b.tl)} s`;const r=$('pRush');if(r){r.innerHTML=`Accélérer ${costHtml({or:rushCost(b)})}`;r.disabled=R.or<rushCost(b)}}
   else{if(d.prod){$('pSt').textContent=`${Math.floor(b.st)} / ${Math.floor(bufCap(b))}`;$('pStBar').style.width=(b.st/bufCap(b)*100).toFixed(1)+'%'}
     const u=$('pUp');if(u)u.disabled=!canPay(d.cost(b.l+1))||busy()>=builders();
@@ -1768,7 +1772,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=16;let updShown=false;
+const GAME_VERSION=17;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
