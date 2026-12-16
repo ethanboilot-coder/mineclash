@@ -106,8 +106,12 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
 </div>
 
 <style>
-#tools{left:8px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px}
-#tools button{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;background:#4a3a2b;border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
+#tools{left:8px;top:max(150px,calc((100% - var(--bh,190px))/2 + 40px));transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;padding:6px}
+#upgBtn{position:relative}#upgN{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#4caf3a;color:#fff;font:800 12px/19px Nunito,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.6)}#upgN[hidden]{display:none}
+.ulist{display:flex;flex-direction:column;gap:5px;margin-top:8px}.urow{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.25);border-radius:9px;padding:6px 8px}.urow.ok{box-shadow:inset 0 0 0 2px rgba(110,210,80,.55)}
+.urow img{width:40px;height:40px;flex:none}.urow .ui1{flex:1;min-width:0;font-size:13px;line-height:1.3}.urow .ui1 b{font-size:15px;color:var(--gold)}.urow .st{opacity:.8}.urow .st.bad{color:#ffb3a8;opacity:1}.urow .st.good{color:#8ee06a;opacity:1}
+.urow .btn{min-height:36px;padding:4px 10px;font-size:13px;flex:none}@media (max-width:560px){.urow{flex-wrap:wrap}.urow .ui1{flex-basis:calc(100% - 52px)}.urow .btn{flex:1}}.ufil{display:flex;gap:6px;flex-wrap:wrap}.ufil .btn{font-size:13px;padding:5px 12px;min-height:34px}
+#tools button{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:#4a3a2b;border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
 #tools button.on{background:var(--gold);color:#3a2600}
 #tools svg{width:26px;height:26px}
 #blocks{left:72px;top:50%;transform:translateY(-50%);padding:6px;display:grid;gap:6px}
@@ -122,6 +126,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
   <button id="collectAll" title="Tout récolter"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5" fill="#3a2600" opacity=".35"/></svg></button>
   <button id="undoBtn" title="Annuler la dernière action (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5L3 10.5 9 16v-4h5a4 4 0 010 8h-3v3h3a7 7 0 000-14H9z"/></svg></button>
   <button id="photoBtn" title="Mode photo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l1.6-2h4.8L16 5h3a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zm4 3.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zm0 2.3a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4z"/></svg></button>
+  <button id="upgBtn" title="Liste des bâtiments et améliorations"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 7h-4.5v5h-5v-5H5z"/><rect x="5" y="17" width="14" height="3" rx="1"/></svg><span id="upgN" hidden></span></button>
   <button id="dashBtn" title="Tableau de bord du village"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg></button>
   <button id="menuBtn" title="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="16" height="3" rx="1"/><rect x="4" y="10.5" width="16" height="3" rx="1"/><rect x="4" y="16" width="16" height="3" rx="1"/></svg></button>
 </nav>
@@ -1163,6 +1168,26 @@ function dashHTML(){const S=villageStats(),pc=popCap(),food=S.prod.nourriture-S.
   <div class="dgrid" style="margin-top:12px"><section><h3>Saison et météo</h3>${row('Saison',SEASONS[seasonIdx()].n)}${row('Production de nourriture',Math.round(SEASONS[seasonIdx()].food*100)+' %',seasonIdx()===3?'neg':'')}${row('Météo',WN[weather.kind]||'Beau temps')}${row('Prochaine saison dans',Math.ceil((1-seasonT())*SEASON_LEN/60)+' min')}<p class="dnote">La pluie arrose les champs (+20 %). En hiver, prévois des réserves de nourriture.</p></section>
   <section><h3>Journal du village</h3>${evlog.length?evlog.map(e=>row(e.m,'J'+e.d)).join(''):'<p class="dnote">Rien de spécial pour le moment.</p>'}</section></div>
   <h3>Succès (${(stats.ach||[]).length} / ${ACH.length})</h3><div class="ach">${ACH.map(([id,n,dsc,,r])=>`<div class="${(stats.ach||[]).includes(id)?'ok':''}"><b>${n}</b>${dsc} · ${r} or</div>`).join('')}</div>`}
+let upgFil='ok';
+function upgInfo(b){const d=DEF[b.t],max=maxOf(b.t),cap=capOf(b.t);
+  if(b.state!=='ok')return{k:1,t:b.state==='build'?`En construction · ${Math.ceil(b.tl)} s`:`Amélioration en cours · ${Math.ceil(b.tl)} s`,c:''};
+  if(b.l>=max)return{k:4,t:'Niveau maximum',c:''};
+  if(b.l>=cap)return{k:3,t:`HDV niveau ${Math.floor(b.l/LV_PER_HALL)+1} requis`,c:'bad'};
+  const c=d.cost(b.l+1);if(!canPay(c))return{k:2,t:'Il manque : '+missing(c),c:'bad'};
+  if(busy()>=builders())return{k:2,t:'Tous les ouvriers sont occupés',c:'bad'};
+  return{k:0,t:'Prêt à améliorer',c:'good'}}
+const upgReady=()=>blds.filter(b=>!DEF[b.t].instant&&upgInfo(b).k===0).length;
+function upgHTML(){const L=blds.filter(b=>!DEF[b.t].instant).map(b=>({b,u:upgInfo(b)})).sort((x,y)=>x.u.k-y.u.k||(x.b.t===y.b.t?x.b.l-y.b.l:DEF[x.b.t].n.localeCompare(DEF[y.b.t].n)));
+  const nOk=L.filter(x=>x.u.k===0).length,F=upgFil==='ok'?L.filter(x=>x.u.k===0):L;
+  const fb=(k,l)=>`<button class="btn ${upgFil===k?'gold':'dark'}" data-f="${k}">${l}</button>`;
+  return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>Bâtiments</h2><p class="dsub">${L.length} bâtiments · ${nOk} améliorable(s) maintenant · ouvriers libres : ${builders()-busy()}/${builders()}</p>
+  <div class="ufil">${fb('ok',`Améliorables (${nOk})`)}${fb('all',`Tous (${L.length})`)}</div>
+  <div class="ulist">${F.length?F.map(({b,u})=>{const d=DEF[b.t],cap=Math.min(maxOf(b.t),capOf(b.t));return `<div class="urow ${u.k===0?'ok':''}"><img alt="" src="${d.img||''}"><div class="ui1"><b>${d.n}</b> · niveau ${b.l}${d.maxl?'':` / ${cap}`}<br><span class="st ${u.c}">${u.t}</span></div>
+    ${u.k===0?`<button class="btn" data-u="${b.id}">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:''}<button class="btn dark" data-v="${b.id}">Voir</button></div>`}).join(''):`<p class="dnote">${upgFil==='ok'?'Aucun bâtiment ne peut être amélioré pour le moment (ressources, ouvriers ou niveau de l’Hôtel de ville).':'Aucun bâtiment.'}</p>`}</div>`}
+function openUpg(){dashOpen='upg';const m=$('mbox');m.classList.add('wide');m.innerHTML=upgHTML();$('modal').hidden=false;
+  m.onclick=e=>{if(e.target.closest('#dashX'))return closeModal();const f=e.target.closest('[data-f]');if(f){upgFil=f.dataset.f;m.innerHTML=upgHTML();return}
+    const u=e.target.closest('[data-u]');if(u){const b=blds.find(x=>x.id===+u.dataset.u);if(b){upgrade(b);m.innerHTML=upgHTML()}return}
+    const v=e.target.closest('[data-v]');if(v){const b=blds.find(x=>x.id===+v.dataset.v);if(b){closeModal();focusOn(b);select(b)}}}}
 function openDash(){dashOpen=true;$('mbox').innerHTML=dashHTML();$('mbox').classList.add('wide');$('modal').hidden=false;$('mbox').onclick=e=>{if(e.target.closest('#dashX'))closeModal()}}
 function renameVillage(){$('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Nom du village</h2><p><input id="vnIn" maxlength="28" value="${vname.replace(/"/g,'&quot;')}" style="width:100%;font:700 18px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e"></p><div class="tbtns"><button class="btn gold" id="vnOk">Valider</button><button class="btn dark" id="vnNo">Annuler</button></div>`;
   $('modal').hidden=false;const inp=$('vnIn');inp.focus();inp.select();const ok=()=>{const n=inp.value.trim();if(n){vname=n;$('vname').textContent=vname;save()}closeModal()};
@@ -1295,7 +1320,7 @@ function setMode(m,t){mode=m;buildType=m==='build'?t:null;if(m!=='move')moving=n
   setHint(m==='build'?`Placer : <b>${DEF[t].n}</b> — clique sur un terrain libre`:m==='move'?`Déplacer : <b>${DEF[moving.t].n}</b> — clique sur la nouvelle case`:null,m==='build'||m==='move');
   hoverDirty=true}
 document.querySelectorAll('#tools [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('dashBtn').addEventListener('click',openDash);$('undoBtn').addEventListener('click',doUndo);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
+$('dashBtn').addEventListener('click',openDash);$('upgBtn').addEventListener('click',openUpg);$('undoBtn').addEventListener('click',doUndo);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
 $('phSave').addEventListener('click',()=>{snapReq=true});$('phQuit').addEventListener('click',()=>setPhoto(false));$('vname').addEventListener('click',renameVillage);
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
 $('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
@@ -1419,6 +1444,7 @@ function updateHUD(){const cap=capRes();for(const k of RES){$('v-'+k).textConten
   $('raid').classList.toggle('on',raidActive);
   if(raidActive){$('raidTxt').textContent=`Raid en cours : ${enemies.length} pillard(s)`;$('raidGo').hidden=true}
   else{const s=Math.max(0,Math.ceil(raidT));$('raidTxt').textContent=`Prochain raid dans ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('raidGo').hidden=false}
+  {const n=upgReady(),e=$('upgN');e.hidden=!n;e.textContent=n}
   updateCards();renderPanel();updateQuest()}
 
 /* ===================== GRANDE MISE À JOUR ===================== */
@@ -1772,7 +1798,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=17;let updShown=false;
+const GAME_VERSION=18;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -1814,7 +1840,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   borderTick();evtTick(dt);audioTick(dt);
   cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
-  hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0)$('mbox').innerHTML=dashHTML()}}
+  hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;m.innerHTML=dashOpen==='upg'?upgHTML():dashHTML();m.scrollTop=st}}}
 let dashT=0;
 requestAnimationFrame(loop);
 }
