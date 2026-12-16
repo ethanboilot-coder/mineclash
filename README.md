@@ -52,6 +52,10 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - **Pillards en option** (Menu → Options), avec tours d'archers et remparts.
 - **Nourriture** : les habitants mangent (davantage dans les beaux logements), chaque naissance en coûte, plusieurs bâtiments en demandent pour leur construction, les banquets (Taverne, Place) donnent +15 % de bonheur, et un village bien nourri (réserves à plus de 50 %) produit +10 % et grandit plus vite.
 - **Compte** (e-mail et mot de passe) pour retrouver sa partie sur tous ses appareils, et **liste des bâtiments** pour voir et lancer les améliorations.
+- **Mode Aventure** : chaque merveille ouvre une région ; le héros part en expédition, gagne de l'expérience et rapporte des reliques qui renforcent le village.
+- **Familles et générations** (enfants à l'école, adultes au travail, anciens à la retraite), **chevaux, oiseaux, poissons et chats**.
+- **Routes et chemins** au style au choix (pavés, terre, gravier, dalles, briques, marbre), **ponts**, **canaux**, fontaines, arches, haies, parterres et statues dorées.
+- **Copier un bâtiment** à son niveau, **score du village** et classement (avec les comptes).
 - **Sons et musique** générés par le jeu (désactivables), **mode photo** et bouton **Annuler** (Ctrl+Z).
 
 ## Commandes

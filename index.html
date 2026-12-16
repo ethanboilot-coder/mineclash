@@ -112,7 +112,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
 .urow img{width:40px;height:40px;flex:none}.urow .ui1{flex:1;min-width:0;font-size:13px;line-height:1.3}.urow .ui1 b{font-size:15px;color:var(--gold)}.urow .st{opacity:.8}.urow .st.bad{color:#ffb3a8;opacity:1}.urow .st.good{color:#8ee06a;opacity:1}
 .urow .btn{min-height:36px;padding:4px 10px;font-size:13px;flex:none}@media (max-width:560px){.urow{flex-wrap:wrap}.urow .ui1{flex-basis:calc(100% - 52px)}.urow .btn{flex:1}}.ufil{display:flex;gap:6px;flex-wrap:wrap}.ufil .btn{font-size:13px;padding:5px 12px;min-height:34px}
 #tools button{width:46px;height:46px;border-radius:8px;display:grid;place-items:center;background:#4a3a2b;border:2px solid var(--edge);box-shadow:inset 0 -3px 0 rgba(0,0,0,.3)}
-#tools button.on{background:var(--gold);color:#3a2600}
+#tools button[hidden]{display:none}#tools button.on{background:var(--gold);color:#3a2600}
 #tools svg{width:26px;height:26px}
 #blocks{left:72px;top:50%;transform:translateY(-50%);padding:6px;display:grid;gap:6px}
 #blocks[hidden]{display:none}
@@ -127,6 +127,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
   <button id="undoBtn" title="Annuler la dernière action (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 5L3 10.5 9 16v-4h5a4 4 0 010 8h-3v3h3a7 7 0 000-14H9z"/></svg></button>
   <button id="photoBtn" title="Mode photo"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5l1.6-2h4.8L16 5h3a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zm4 3.5a4.5 4.5 0 100 9 4.5 4.5 0 000-9zm0 2.3a2.2 2.2 0 110 4.4 2.2 2.2 0 010-4.4z"/></svg></button>
   <button id="upgBtn" title="Liste des bâtiments et améliorations"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l7 7h-4.5v5h-5v-5H5z"/><rect x="5" y="17" width="14" height="3" rx="1"/></svg><span id="upgN" hidden></span></button>
+  <button id="advBtn" title="Aventure" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3l6.5.5.5 6.5-9.2 9.2 1.4 1.4-1.4 1.4-2.8-2.8-3 3-1.4-1.4 3-3-2.8-2.8 1.4-1.4 1.4 1.4zm4.4 2.1l-1.9-.2-8.4 8.4 2.1 2.1 8.4-8.4z"/></svg></button>
   <button id="dashBtn" title="Tableau de bord du village"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/></svg></button>
   <button id="menuBtn" title="Menu"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="5" width="16" height="3" rx="1"/><rect x="4" y="10.5" width="16" height="3" rx="1"/><rect x="4" y="16" width="16" height="3" rx="1"/></svg></button>
 </nav>
@@ -406,7 +407,7 @@ const decorAt=k=>dov.has(k)?dov.get(k):natDecor(k);
 function setDecor(k,v){dov.set(k,v);dirtyCh.add(chunkId(k))}
 const tileH=k=>0;
 const hAt=(x,z)=>bioAt(Math.floor(x),Math.floor(z))==='eau'?-.2:0;
-const groundY=(x,z)=>bioAt(Math.floor(x),Math.floor(z))==='eau'?-.1:0;
+const groundY=(x,z)=>{if(bioAt(Math.floor(x),Math.floor(z))!=='eau')return 0;const b=typeof occ!=='undefined'&&occ.get(kAt(x,z));return b&&b.t==='pont'?.05:-.1};
 const terrMat=new THREE.MeshLambertMaterial({vertexColors:true,map:T.detail});terrMat.envMapIntensity=.3;T.detail.repeat.set(1,1);
 const BC={plaine:'#5f8a34',foret:'#466b2a',neige:'#d5dcd9',desert:'#c9ab70',plage:'#cdb98a',montagne:'#7a756a',eau:'#5e5644'};
 const BCL={};for(const k in BC)BCL[k]=new THREE.Color(BC[k]);
@@ -573,6 +574,11 @@ function styleOf(l){l=clamp(l|0,1,MAXL);if(STC[l])return STC[l];const TH=l>50?{n
 const WALL=['logs','plaster','stone','marble'],ROOFT=['thatch','roofR','roofB','roofBlue'],BASE=['stone','stone','stone','marble'],TRIM=['beam','frame','frame','gold'];
 function bladesGeo(n,len,w){const a=[];for(let k=0;k<n;k++){const g=boxUV(w,.012,len);g.translate(0,0,len/2+.03);g.rotateY(k*Math.PI*2/n);a.push(g)}a.push(new THREE.CylinderGeometry(.035,.035,.04,10));return mergeGeos(a)}
 function wheelGeo(r){const a=[new THREE.CylinderGeometry(.03,.03,.1,8)];for(let k=0;k<8;k++){const g=boxUV(.02,.1,r);g.translate(0,0,r/2);g.rotateY(k*Math.PI/4);a.push(g);const p=boxUV(.1,.1,.02);p.translate(0,0,r);p.rotateY(k*Math.PI/4);a.push(p)}return mergeGeos(a)}
+/* styles de routes et chemins (décoratifs) */
+const RSTY=[{n:'Pavés',m:MAT.cobble,c:{pierre:2},sw:'#6a655c'},{n:'Chemin de terre',m:SM({map:T.path||null,color:lin('#9a7a52'),roughness:1}),c:{bois:1},sw:'#9a7a52'},
+  {n:'Gravier',m:SM({map:T.path||null,color:lin('#c8c2b4'),roughness:1}),c:{pierre:1},sw:'#c8c2b4'},{n:'Dalles',m:SM({map:T.stone,bumpMap:T.stone,bumpScale:.02,color:lin('#d8d2c4'),roughness:.8}),c:{pierre:4},sw:'#bdb6a8',edge:MAT.stone},
+  {n:'Briques',m:SM({map:T.brick||null,color:lin('#c06848'),roughness:.85}),c:{pierre:3,bois:1},sw:'#b0583c',edge:MAT.stone},{n:'Marbre',m:SM({map:T.marble||null,color:lin('#f4f0e8'),roughness:.3}),c:{pierre:6,or:4},sw:'#eeeae0',edge:MAT.gold}];
+let roadStyle=0,ROADV=0;
 const BEAMMAT=new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.1,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,toneMapped:false,fog:false});
 function model(t,l,ghost,v){
   const parts=[],spins=[];const q=new THREE.Quaternion(),e=new THREE.Euler();
@@ -818,7 +824,15 @@ function model(t,l,ghost,v){
     for(const sx of[-1,1]){win(sx*.39,.2,-.05,sx>0?'x+':'x-',TM,.07,.16);win(sx*.22,.2,.19,'z+',TM,.07,.16)}B(tr===3?'gold':'beam',.12,.22,.02,0,.05,.195);
     if(tr>=2){Cy(W,.13,.13,.08,0,.05+h+.16,-.05,16);Dome(tr===3?'gold':RF,.13,0,.05+h+.24,-.05)}
     break}
-  case 'route':{B('cobble',1,.03,1,0,-.012,0);break}
+  case 'route':{const st=RSTY[ROADV]||RSTY[0];B(st.m,1,.03,1,0,-.012,0);if(st.edge)for(const k of[-1,1])B(st.edge,1,.035,.06,0,-.01,k*.47);break}
+  case 'pont':{const W2=.62;for(const k of[-1,1]){Cy('beam',.03,.03,.7,k*.36,-.62,-.4,6);Cy('beam',.03,.03,.7,k*.36,-.62,.4,6);B('wood',.05,.05,1,k*.34,.2,0);for(const z of[-.45,0,.45])Cy('beam',.015,.015,.18,k*.34,.04,z,5)}
+    for(let k=0;k<8;k++)B('wood',W2,.04,.12,0,.0,-.44+k*.126);B('beam',.7,.05,1.02,0,-.06,0);break}
+  case 'canal':{B('dark',1,.03,.64,0,0,0);B('water',1,.03,.62,0,.04,0);for(const k of[-1,1]){B('stone',1,.12,.18,0,0,k*.41);B('stone',1.0,.02,.22,0,.12,k*.41)}break}
+  case 'fontaine':{Cy('stone',.34,.36,.1,0,0,0,20);Cy('water',.3,.3,.08,0,.03,0,20);Cy('stone',.05,.06,.3,0,.05,0,10);Cy('stone',.15,.12,.05,0,.33,0,16);Cy('water',.12,.12,.03,0,.36,0,16);S('water',.04,0,.44,0,1,1.6,1);break}
+  case 'arche':{for(const k of[-1,1]){B('stone',.14,.62,.16,k*.38,0,0);B('stone',.18,.05,.2,k*.38,.62,0)}add(new THREE.TorusGeometry(.38,.07,8,18,Math.PI),'stone',0,.62,0);B('stone',.9,.08,.18,0,.98,0);break}
+  case 'haie':{B('#3f6b27',1,.32,.26,0,0,0);for(let k=0;k<5;k++)S('#4a7a2e',.12,-.4+k*.2,.3,0,1,.5,1);break}
+  case 'parterre':{B('path',.98,.02,.98,0,-.005,0);for(const[x,z]of[[-.25,-.25],[.25,-.25],[-.25,.25],[.25,.25]]){B('#3f6b27',.34,.1,.34,x,0,z);B('path',.2,.105,.2,x,0,z);S(['#ff5a7a','#ffd23f','#ffffff','#8a6bff'][(x>0)+(z>0)*2],.05,x,.12,z)}Cy('stone',.06,.07,.18,0,0,0,10);S('#3f6b27',.07,0,.24,0);break}
+  case 'statueor':{B('marble',.28,.2,.28,0,0,0);B('marble',.32,.03,.32,0,.2,0);Cy('gold',.06,.07,.22,0,.23,0,10);S('gold',.05,0,.5,0);add(boxUV(.24,.03,.03),'gold',.06,.4,0,0,0,.6);B('gold',.03,.14,.03,.16,.44,0);break}
   case 'place':{B('cobble',.98,.03,.98,0,-.012,0);Cy(BS,.16,.18,.1,0,0,0,10);Cy(BS,.06,.07,.18,0,.1,0,8);const sm=tr===3?'gold':tr===2?'metal':BS;Cy(sm,.03,.04,.16,0,.28,0,8);S(sm,.035,0,.48,0);
     for(const z of[-.36,.36]){B('wood',.24,.02,.07,0,.1,z);for(const x of[-.1,.1])B('metal',.02,.1,.06,x,0,z)}
     for(const[x,z]of[[-.38,-.38],[.38,.38]]){Cy('metal',.01,.014,.38,x,0,z,6);B('lamp',.05,.06,.05,x,.38,z);Co('metal',.045,.04,x,.44,z,4,Math.PI/4)}
@@ -946,7 +960,7 @@ Object.assign(DEF,{
   dispensaire:{n:'Dispensaire',d:"Soigne les habitants : la population grandit plus vite (+5 % par niveau).",cost:l=>sc({pierre:90,or:60,nourriture:60},l),time:l=>6+3*l,count:h=>1+(h>=8)+(h>=18),unlock:4},
   pompiers:{n:'Caserne de pompiers',d:"Rassure les habitants : bonus de bonheur.",cost:l=>sc({bois:90,pierre:70,nourriture:40},l),time:l=>6+3*l,count:h=>1+(h>=12)+(h>=22),unlock:4},
   bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80,nourriture:50},l),time:l=>7+3*l,count:h=>1+(h>=15),unlock:5},
-  route:{n:'Route pavée',d:"Les habitants marchent plus vite dessus. Pose-en autant que tu veux.",cost:()=>({pierre:2}),time:()=>0,count:()=>999,unlock:1,instant:1,maxl:1},
+  route:{n:'Route et chemin',d:"Les habitants marchent plus vite dessus. Choisis le style (pavés, terre, gravier, dalles, briques, marbre) et glisse pour en poser plusieurs. Repasse sur une route pour changer son style.",cost:()=>RSTY[roadStyle].c,time:()=>0,count:()=>999,unlock:1,instant:1,maxl:1},
   place:{n:'Place du village',d:"Pavés, statue, bancs et lampadaires. Bonus de bonheur.",cost:l=>sc({pierre:80,or:40},l),time:l=>5+2*l,count:h=>1+(h>=6)+(h>=16),unlock:2},
   lampadaire:{n:'Lampadaire',d:"S'allume la nuit.",cost:()=>({pierre:5,or:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
   banc:{n:'Banc',d:"Pour se reposer.",cost:()=>({bois:8}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
@@ -968,13 +982,20 @@ Object.assign(DEF,{
   cathedrale:{n:'Cathédrale',d:"3e merveille (3×3). Immense bonus de bonheur (+25) et lieu de culte pour tout le quartier.",cost:()=>({or:200000,pierre:220000,bois:120000,nourriture:120000}),time:()=>1200,count:()=>1,unlock:30,maxl:1,wonder:1,wn:3},
   colisee:{n:'Colisée',d:"4e merveille (3×3). Grands spectacles : +15 de bonheur et +25 % d'impôts.",cost:()=>({or:450000,pierre:500000,bois:250000,nourriture:300000}),time:()=>1500,count:()=>1,unlock:40,maxl:1,wonder:1,wn:4},
   chateau:{n:'Château royal',d:"5e et dernière merveille (3×3). Le sommet de ton royaume : +20 de bonheur et +15 % de production partout.",cost:()=>({or:1200000,pierre:1200000,bois:800000,nourriture:800000}),time:()=>1800,count:()=>1,unlock:50,maxl:1,wonder:1,wn:5},
+  pont:{n:'Pont',d:"Se pose sur l'eau (lac ou canal) : relie les deux rives, les habitants et les routes passent dessus.",cost:()=>({bois:20,pierre:10}),time:()=>0,count:()=>300,unlock:2,instant:1,maxl:1,onWater:1},
+  canal:{n:'Canal',d:"Petit cours d'eau bordé de pierre : compte comme point d'eau pour les maisons, aide les fermes voisines et peut accueillir un port ou un pont.",cost:()=>({pierre:15}),time:()=>0,count:()=>400,unlock:3,instant:1,maxl:1},
+  fontaine:{n:'Fontaine',d:"Bassin et jet d'eau : du bonheur et de l'eau pour le quartier.",cost:()=>({pierre:60,or:20}),time:()=>0,count:()=>60,unlock:2,instant:1,maxl:1},
+  arche:{n:'Arche',d:"Une arche de pierre pour marquer l'entrée d'une rue.",cost:()=>({pierre:40}),time:()=>0,count:()=>60,unlock:3,instant:1,maxl:1},
+  haie:{n:'Haie',d:"Haie taillée. Tourne-la avec R.",cost:()=>({bois:6}),time:()=>0,count:()=>300,unlock:1,instant:1,maxl:1},
+  parterre:{n:'Parterre à la française',d:"Buis taillés et allées de gravier.",cost:()=>({bois:20,nourriture:15}),time:()=>0,count:()=>80,unlock:4,instant:1,maxl:1},
+  statueor:{n:'Statue dorée',d:"Une statue d'or massif sur un socle de marbre.",cost:()=>({or:250,pierre:40}),time:()=>0,count:()=>30,unlock:6,instant:1,maxl:1},
   cloture:{n:'Clôture',d:"Délimite les jardins. Tourne-la avec R.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
-const HAP={thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
-const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','cloture']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
+const HAP={fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
+const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
 let CATS=CATS0;const refreshCats=()=>{CATS=settings.raids?[...CATS0,['Défense',['tour','rempart']]]:CATS0;if(cat>=CATS.length)cat=0};
 let cat=0;
-const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')));
+const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1)*(relic(1)?.9:1),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')));
 for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round((t0(l)+(DEF[t].instant||DEF[t].wonder?0:.04*l*l))*timeMult()))}
 const maxOf=t=>t==='hall'?HALLMAX:(DEF[t].maxl||MAXL);
 const WONDERS=['phare','horloge','cathedrale','colisee','chateau'];
@@ -1002,14 +1023,14 @@ const builders=()=>2+(hallL()>=4)+(hallL()>=7)+(hallL()>=12)+(hallL()>=20)+(hall
 const hCap=()=>Math.min(hallL(),HCAPMAX);
 const busy=()=>blds.filter(b=>b.state!=='ok').length;
 const sumL=t=>blds.reduce((s,b)=>s+(b.t===t?b.l:0),0);
-const capRes=()=>{let c=800+200*hallL();for(const b of blds)if(b.t==='entrepot'&&b.l>=1)c+=700*lvlMul(b.l)/(1+.02);return Math.round(c)};
+const capRes=()=>{let c=800+200*hallL();for(const b of blds)if(b.t==='entrepot'&&b.l>=1)c+=700*lvlMul(b.l)/(1+.02);return Math.round(c*(relic(4)?1.25:1))};
 const capOr=()=>capRes()+blds.reduce((a,b)=>a+(b.t==='banque'&&b.l>=1?Math.round(400*lvlMul(b.l)):0),0),capK=k=>k==='or'?capOr():capRes();
 const eatRate=()=>{let n=0,l=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l>=1){n++;l+=b.l}return .09+.0025*(n?l/n:1)};
 const GROW_FOOD=8;const wellFed=()=>R.nourriture>=capRes()*.5;
 const popCap=()=>{let c=3;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1)c+=b.l*(b.t==='maison'?4:10)*(1+.1*(b.met||0));else if(b.t==='manoir'&&b.l>=1)c+=b.l*16*(1+.1*(b.met||0));return Math.floor(c)};
 function treesNear(i){const x=kx(i),z=kz(i);let n=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const d=decorAt(key(x+dx,z+dz));if(d===1||d===2)n++}return n}
 function hasBonus(t,i){const d=DEF[t];if(!d.bonus)return false;return d.bonus.includes(bioK(i))||(t==='scierie'&&treesNear(i)>=2)}
-const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*lvlMul(b.l)*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(cnt('chateau')?1.15:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
+const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*lvlMul(b.l)*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(cnt('chateau')?1.15:1)*(relic(3)?1.15:1)*(relic(0)&&b.t&&DEF[b.t].prod==='or'?1.1:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
 const bufCap=b=>Math.max(40,prodRate(b)*150);
 function happiness(){return clamp(Math.round(happyParts().reduce((a,p)=>a+p[1],0)),0,100)}
 const canPay=c=>Object.keys(c).every(k=>R[k]>=c[k]);
@@ -1060,7 +1081,7 @@ function drawBar(s,p){const q=Math.round(p*60);if(s.userData.p===q)return;s.user
 /* ---------- buildings ---------- */
 function makeVisual(b){
   if(b.g){bGroup.remove(b.g);disposeGroup(b.g)}
-  const g=model(b.t,b.state==='build'?0:b.l,null,b.i);g.position.set(wx(b.i),tileH(b.i),wz(b.i));g.rotation.y=b.rot||0;g.userData.b=b;bGroup.add(g);b.g=g;
+  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;g.position.set(wx(b.i),tileH(b.i),wz(b.i));g.rotation.y=b.rot||0;g.userData.b=b;bGroup.add(g);b.g=g;
   b.spin=[];g.traverse(o=>{if(o.userData.spin)b.spin.push(o)});
   b.h=new THREE.Box3().setFromObject(g).max.y-g.position.y;
   if(DEF[b.t].instant){}else{if(!b.bar){b.bar=barSprite();fx.add(b.bar)}
@@ -1102,23 +1123,27 @@ function updateLife(dt,t){
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
 function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);return b}
 function removeBuilding(b){netDirty=true;markB(b);bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
-function finish(b){const wasBuild=b.state==='build';sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?1:b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
+function finish(b){const wasBuild=b.state==='build';if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);panelSig=''}
-function waterDir(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[0,1],[1,0],[0,-1],[-1,0]])if(bioAt(x+dx,z+dz)==='eau')return Math.atan2(dx,dz);return null}
+function waterDir(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[0,1],[1,0],[0,-1],[-1,0]])if(isWaterK(key(x+dx,z+dz)))return Math.atan2(dx,dz);return null}
 function tryPlace(i,quiet){
   const t=buildType,d=DEF[t];
   const TT=tilesOf(t,i);
-  if(TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
-  if(TT.some(k=>occ.has(k)))return quiet?0:toast(d.wonder?'Une merveille a besoin de 3×3 cases libres':'Cet emplacement est déjà occupé',1);
+  if(t==='route'){const ob=occ.get(i);if(ob&&ob.t==='route'){if((ob.rs||0)===roadStyle)return 0;const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);pay(c);ob.rs=roadStyle;makeVisual(ob);sfx('click');return ob}}
+  if(d.onWater){if(!TT.every(isWaterK))return quiet?0:toast("Un pont se pose sur l'eau (lac ou canal)",1)}
+  else if(TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
+  if(TT.some(k=>occ.has(k)&&!(d.onWater&&occ.get(k).t==='canal')))return quiet?0:toast(d.wonder?'Une merveille a besoin de 3×3 cases libres':'Cet emplacement est déjà occupé',1);
   if(!inTerr(t,i))return quiet?0:toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
   {const w=wonderReq(t);if(w&&!w.ok)return quiet?0:toast(`${d.n} : ${w.msg}`,1)}
   if(countOf(t)>=d.count(hCap())){const x=nextHall(t);return toast(x?`Limite atteinte pour ${d.n} : HDV niveau ${x.h} pour en avoir ${x.n}`:`Limite atteinte pour ${d.n} : c'est le maximum`,1)}
   let rot=ghostRot;if(d.water){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!d.instant&&busy()>=builders())return toast('Tous les ouvriers sont occupés',1);
-  const c=d.cost(1);if(!canPay(c))return toast('Il manque : '+missing(c),1);
+  const CL=copyL>1&&!d.instant?Math.min(copyL,capOf(t)):0;
+  const c=CL?copyCost(t,CL):d.cost(1);if(!canPay(c))return toast('Il manque : '+missing(c),1);
   for(const k of TT)if(decorAt(k))harvest(k,true);
-  pay(c);sfx(quiet?'click':'build');
-  const b=addBuilding(d.instant?{t,i,l:1,state:'ok',tl:0,tt:1,rot}:{t,i,l:0,state:'build',tl:d.time(1),tt:d.time(1),rot});for(const k of TT)dirtyCh.add(chunkId(k));pushUndo({type:'place',b,cost:c});
+  if(d.onWater)for(const k of TT){const cb=occ.get(k);if(cb&&cb.t==='canal'){removeBuilding(cb);dirtyCh.add(chunkId(k))}}
+  pay(c);sfx(quiet?'click':'build');const bt=CL?copyTime(t,CL):d.time(1);
+  const b=addBuilding(d.instant?{t,i,l:1,state:'ok',tl:0,tt:1,rot,rs:t==='route'?roadStyle:undefined}:{t,i,l:0,state:'build',tl:bt,tt:bt,rot,tgt:CL||undefined});for(const k of TT)dirtyCh.add(chunkId(k));pushUndo({type:'place',b,cost:c});
   burst(wx(i),tileH(i)+.3,wz(i),'#d8c79a',quiet?4:10);
   if(countOf(t)>=d.count(hCap())||!canPay(d.cost(1)))setMode('select');
   return b}
@@ -1170,12 +1195,13 @@ function figure(list){const g=new THREE.Group();for(const[geo,c]of list){const m
 let vill=[];
 function addVillager(){const k=vill.length;const g=figure([['legs','#3a3a4a'],['body',SHIRTS[k%SHIRTS.length]],['head',SKIN[(k*7)%4]],['hair',['#3a2614','#1c1410','#8a5a2a','#d9b97a'][(k*3)%4]]]);
   const homes=blds.filter(b=>b.t==='maison'||b.t==='hall');const h=homes.length?homes[k%homes.length]:null;const s=h||hall();
-  const v={name:vName(k),g,x:s?wx(s.i):0,z:s?wz(s.i)+.6:0,tx:0,tz:0,wait:Math.random()*2,home:h,ph:Math.random()*6,off:(Math.random()-.5)*1.6,path:[],leisT:0};v.tx=v.x;v.tz=v.z;g.position.set(v.x,groundY(v.x,v.z),v.z);scene.add(g);vill.push(v)}
+  const v={g,x:s?wx(s.i):0,z:s?wz(s.i)+.6:0,tx:0,tz:0,wait:Math.random()*2,home:h,ph:Math.random()*6,off:(Math.random()-.5)*1.6,path:[],leisT:0};v.tx=v.x;v.tz=v.z;g.position.set(v.x,groundY(v.x,v.z),v.z);scene.add(g);vill.push(v);initVill(v,k)}
 function syncVillagers(){const want=Math.min(45,Math.floor(pop));let ch=false;while(vill.length<want){addVillager();ch=true}while(vill.length>want){scene.remove(vill.pop().g);ch=true}if(ch)assignT=0}
 /* ---------- réseau de routes ---------- */
 let netDirty=true,connected=new Set(),roadSeen=new Set();
 const nb4=k=>{const x=kx(k),z=kz(k);return[key(x+1,z),key(x-1,z),key(x,z+1),key(x,z-1)]};
-const isRoad=k=>{const b=occ.get(k);return !!b&&b.t==='route'};
+const isRoad=k=>{const b=occ.get(k);return !!b&&(b.t==='route'||b.t==='pont')};
+const isWaterK=k=>bioK(k)==='eau'||(occ.get(k)&&occ.get(k).t==='canal');
 function computeNet(){netDirty=false;connected=new Set();roadSeen=new Set();const h=hall();if(!h)return;const q=[];
   const push=k=>{if(isRoad(k)&&!roadSeen.has(k)){roadSeen.add(k);q.push(k)}};for(const n of nb4(h.i))push(n);while(q.length){const k=q.pop();for(const n of nb4(k))push(n)}
   connected.add(h.i);for(const b of blds){if(b.t==='route'||DEF[b.t].maxl===1)continue;if(nb4(b.i).some(n=>roadSeen.has(n)))connected.add(b.i)}}
@@ -1183,10 +1209,10 @@ const isConn=b=>{if(netDirty)computeNet();return connected.has(b.i)};
 const needsRoad=t=>!!(DEF[t].prod||t==='maison'||t==='immeuble');
 
 /* ---------- habitants : logement, travail, loisirs ---------- */
-const PASS={route:.3,place:.5,marche:.6};
+const PASS={route:.3,pont:.3,place:.5,marche:.6,canal:1.4,haie:3,fontaine:2,parterre:1.2,arche:.5};
 class Heap{constructor(){this.a=[]}push(n,p){const a=this.a;a.push([p,n]);let i=a.length-1;while(i>0){const j=(i-1)>>1;if(a[j][0]<=a[i][0])break;[a[i],a[j]]=[a[j],a[i]];i=j}}
   pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top[1]}get size(){return this.a.length}}
-function tileCost(x,z,startK,goalK){const k=key(x,z);if(k===startK||k===goalK)return 1;if(bioAt(x,z)==='eau')return Infinity;const b=occ.get(k);
+function tileCost(x,z,startK,goalK){const k=key(x,z);if(k===startK||k===goalK)return 1;if(bioAt(x,z)==='eau'){const ob=occ.get(k);return ob&&ob.t==='pont'?.3:Infinity}const b=occ.get(k);
   if(b){const c=PASS[b.t];return c==null?Infinity:c}return decorAt(k)?1.6:1}
 function findPath(x0,z0,x1,z1){const sk=key(x0,z0),gk=key(x1,z1);if(sk===gk)return[];const open=new Heap(),g=new Map([[sk,0]]),from=new Map();open.push(sk,0);let n=0;
   const D=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
@@ -1201,11 +1227,12 @@ const LEISURE=['taverne','eglise','place','parc','marche','puits','jardin','stat
 function assignVillagers(){const homes=blds.filter(b=>b.l>=1&&(b.t==='maison'||b.t==='immeuble'));if(!homes.length&&hall())homes.push(hall());
   const per=blds.filter(b=>DEF[b.t].prod&&b.l>=1&&b.state==='ok').map(b=>[b,jobsOf(b)]),jobs=[];
   for(let s=0;s<20;s++)for(const[b,w]of per)if(s<w)jobs.push(b);
-  vill.forEach((v,k)=>{v.home=homes[k%homes.length]||null;v.job=jobs[k]||null})}
+  let j=0;vill.forEach((v,k)=>{v.home=homes[k%homes.length]||null;v.job=ageCat(v.age||30)==='adulte'?jobs[j++]||null:null})}
 const hourNow=()=>((time%DAY)/DAY*24+6)%24;
 function goalOf(v){const h=(hourNow()+v.off+24)%24;
   if(h<6.5||h>=21.5)return{b:v.home,kind:'home'};
   if(h>=7&&h<17&&v.job)return{b:v.job,kind:'work'};
+  if(h>=8&&h<15&&ageCat(v.age||30)==='enfant'){const sc=schoolOf(v);if(sc)return{b:sc,kind:'work'}}
   if(!v.leis||v.leisT<=0||!blds.includes(v.leis)){const L=blds.filter(b=>LEISURE.includes(b.t)&&b.l>=1);v.leis=L.length&&Math.random()<.85?L[Math.floor(Math.random()*L.length)]:v.home;v.leisT=6+Math.random()*10}
   return{b:v.leis,kind:'leisure'}}
 function routeTo(v,b){if(!b){v.path=[];return}const dp=door(b),sx=Math.floor(v.x),sz=Math.floor(v.z);const tx=Math.floor(dp.x),tz=Math.floor(dp.z);
@@ -1227,7 +1254,7 @@ function updateVillagers(dt){
 
 /* ---------- déplacer un bâtiment ---------- */
 let moving=null;
-function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(TT.some(k=>bioK(k)==='eau'))return toast("Impossible de construire dans l'eau",1);if(TT.some(k=>occ.has(k)&&occ.get(k)!==b))return toast('Cet emplacement est déjà occupé',1);
+function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(DEF[b.t].onWater?!TT.every(isWaterK):TT.some(k=>bioK(k)==='eau'))return toast(DEF[b.t].onWater?"Un pont se pose sur l'eau":"Impossible de construire dans l'eau",1);if(TT.some(k=>occ.has(k)&&occ.get(k)!==b))return toast('Cet emplacement est déjà occupé',1);
   if(!noUndo&&!inTerr(b.t,i))return toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
   let rot=rotO!=null?rotO:ghostRot;if(DEF[b.t].water&&rotO==null){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!noUndo)pushUndo({type:'move',b,from:b.i,rot:b.rot||0});
@@ -1238,7 +1265,7 @@ function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(TT.some(k=>bioK(k)==
 let speed=1,vname='Mon village',dashOpen=false;
 function setSpeed(){speed=1}
 function happyParts(){const hl=hallL();let bn=0,conn=0;for(const b of blds){const v=HAP[b.t];if(v&&b.l>=1)bn+=v*(DEF[b.t].maxl===1?1:b.l);if((b.t==='maison'||b.t==='immeuble')&&isConn(b))conn++}
-  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
+  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Reliques',relic(2)?10:0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
 function qBonus(){let n=0,m=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l>=1){n++;m+=b.met||0}return n?Math.round(m/n*2.5):0}
 function chainHint(t,i){const c=chainInfo(t,i).filter(x=>x.ok);return c.length?` · <span class="tag">Chaîne +${Math.round(c.reduce((a,x)=>a+x.bn,0)*100)} %</span>`:''}
 function villageStats(){let jobs=0;const prod={or:0,bois:0,pierre:0,nourriture:0};let nb=0,nc=0;
@@ -1256,7 +1283,7 @@ function dashHTML(){const S=villageStats(),pc=popCap(),food=S.prod.nourriture-S.
   if(!tips.length)tips.push('Tout va bien ! Continue à agrandir et embellir ton village.');
   const row=(l,v,c='')=>`<div class="drow"><span>${l}</span><b class="${c}">${v}</b></div>`;const pm=v=>(v>=0?'+':'-')+fmt(Math.abs(v));
   return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>${vname.replace(/[<>&]/g,'')}</h2><p class="dsub">Jour ${Math.floor(time/DAY)+1} · ${blds.filter(b=>b.t!=='route').length} bâtiments · ${countOf('route')} routes</p>
-  <div class="dgrid"><section><h3>Population</h3>${row('Habitants',`${Math.floor(pop)} / ${pc}`)}${row('Emplois',S.jobs)}${row('Travailleurs',S.workers)}${row('Sans emploi',S.idle,S.idle>2?'neg':'')}${row('Efficacité',Math.round(S.eff*100)+' %',S.eff<1?'neg':'')}</section>
+  <div class="dgrid"><section><h3>Population</h3>${row('Score du village',fmt(villageScore()),'pos')}${row('Habitants',`${Math.floor(pop)} / ${pc}`)}${(()=>{const f=famStats();return row('Enfants · adultes · anciens',`${f.e} · ${f.a} · ${f.o} %`)})()}${row('Emplois',S.jobs)}${row('Travailleurs',S.workers)}${row('Sans emploi',S.idle,S.idle>2?'neg':'')}${row('Efficacité',Math.round(S.eff*100)+' %',S.eff<1?'neg':'')}</section>
   <section><h3>Par minute</h3>${row('Nourriture produite',pm(S.prod.nourriture))}${row('Mangée + naissances','-'+fmt(S.cons))}${row('Bilan nourriture',pm(food),food<0?'neg':'pos')}${row('Réserves',Math.round(R.nourriture/capRes()*100)+' %'+(wellFed()?' · bien nourri':''),wellFed()?'pos':'')}${row('Or (impôts + commerce)',pm(S.taxes+S.prod.or),'pos')}${row('Bois',pm(S.prod.bois))}${row('Pierre',pm(S.prod.pierre))}</section>
   <section><h3>Bonheur ${S.hap} %</h3>${happyParts().map(([l,v])=>row(l,(v>0?'+':'')+Math.round(v),v<0?'neg':'')).join('')}</section>
   <section><h3>Routes</h3>${row('Bâtiments raccordés',`${S.nc} / ${S.nb}`,S.nc<S.nb?'neg':'pos')}<p class="dnote">Pose des routes pavées qui partent de l'Hôtel de ville et passent devant tes bâtiments.</p></section></div>
@@ -1353,14 +1380,14 @@ const hl=sqLine(0xffffff),selBox=sqLine(0xffc83d);
 let ring=null;
 const ghostOK=new THREE.MeshBasicMaterial({color:0x7dff6c,transparent:true,opacity:.45,depthWrite:false,toneMapped:false}),ghostBad=new THREE.MeshBasicMaterial({color:0xff5a4a,transparent:true,opacity:.45,depthWrite:false,toneMapped:false});
 let ghost=null,ghostOkState=null;
-function makeGhost(ok){if(ghost){scene.remove(ghost);disposeGroup(ghost)}ghost=mode==='move'&&moving?model(moving.t,Math.max(1,moving.l),ok?ghostOK:ghostBad,moving.i):model(buildType,1,ok?ghostOK:ghostBad,0);ghostOkState=ok;scene.add(ghost);ghost.visible=false}
+function makeGhost(ok){if(ghost){scene.remove(ghost);disposeGroup(ghost)}ghost=mode==='move'&&moving?model(moving.t,Math.max(1,moving.l),ok?ghostOK:ghostBad,moving.i):(ROADV=roadStyle,model(buildType,1,ok?ghostOK:ghostBad,0));ROADV=0;ghostOkState=ok;scene.add(ghost);ghost.visible=false}
 function hover(cx,cy){
   const p=pick(cx,cy);hl.visible=false;if(ghost)ghost.visible=false;
   if(!p)return;const i=p.i;$('bio').textContent=BION[bioK(i)];
   const BT=mode==='move'&&moving?moving.t:mode==='build'?buildType:null;
-  if(BT){const TT=tilesOf(BT,i),ok=TT.every(k=>bioK(k)!=='eau'&&(!occ.has(k)||occ.get(k)===moving))&&(!DEF[BT].water||waterDir(i)!=null)&&inTerr(BT,i);hl.scale.set(TT.length>1?3:1,1,TT.length>1?3:1);if(DEF[BT].water&&waterDir(i)!=null&&!ghostSpin)ghostRot=ghostVis=waterDir(i);if(ok!==ghostOkState)makeGhost(ok);ghost.visible=true;ghost.position.set(wx(i),0,wz(i));ghost.rotation.y=ghostVis;
+  if(BT){const TT=tilesOf(BT,i),ok=TT.every(k=>(DEF[BT].onWater?isWaterK(k):bioK(k)!=='eau')&&(!occ.has(k)||occ.get(k)===moving||(BT==='route'&&occ.get(k).t==='route')||(DEF[BT].onWater&&occ.get(k).t==='canal')))&&(!DEF[BT].water||waterDir(i)!=null)&&inTerr(BT,i);hl.scale.set(TT.length>1?3:1,1,TT.length>1?3:1);if(DEF[BT].water&&waterDir(i)!=null&&!ghostSpin)ghostRot=ghostVis=waterDir(i);if(ok!==ghostOkState)makeGhost(ok);ghost.visible=true;ghost.position.set(wx(i),0,wz(i));ghost.rotation.y=ghostVis;
     hl.visible=true;hl.position.set(wx(i),tileH(i)+.05,wz(i));
-    const bon=ok&&hasBonus(BT,i),rd=needsRoad(BT)&&nb4(i).some(n=>{if(netDirty)computeNet();return roadSeen.has(n)||n===(hall()&&hall().i)});setHint(`${mode==='move'?'Déplacer':'Placer'} : <b>${DEF[BT].n}</b>${bon?' · <span class="tag">Bonus +50 % ici</span>':''}${needsRoad(BT)?(rd?' · <span class="tag">Route +20 %</span>':' · sans route'):''}${DEF[BT].instant?' · glisse pour en poser plusieurs':''}${chainHint(BT,i)}${inTerr(BT,i)?'':' · <span class="tag bad">Hors territoire</span>'} — ${BION[bioK(i)]}`,1)}
+    const bon=ok&&hasBonus(BT,i),rd=needsRoad(BT)&&nb4(i).some(n=>{if(netDirty)computeNet();return roadSeen.has(n)||n===(hall()&&hall().i)});setHint(`${mode==='move'?'Déplacer':'Placer'} : <b>${DEF[BT].n}</b>${bon?' · <span class="tag">Bonus +50 % ici</span>':''}${needsRoad(BT)?(rd?' · <span class="tag">Route +20 %</span>':' · sans route'):''}${DEF[BT].instant?' · glisse pour en poser plusieurs':''}${copyL>1&&!DEF[BT].instant&&mode==='build'?` · <span class="tag">Copie niveau ${Math.min(copyL,capOf(BT))}</span>`:''}${chainHint(BT,i)}${inTerr(BT,i)?'':' · <span class="tag bad">Hors territoire</span>'} — ${BION[bioK(i)]}`,1)}
 }
 function nearVill(cx,cy){const r=cv.getBoundingClientRect();let best=null,bd=MOB?26:18;for(const v of vill){if(!v.g.visible)continue;rp.set(v.x,.25,v.z).project(camera);if(rp.z>1)continue;const sx=(rp.x+1)/2*r.width+r.left,sy=(1-rp.y)/2*r.height+r.top,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=v}}return best}
 function tap(cx,cy){if(photoMode)return;if(mode==='select'){const v=nearVill(cx,cy);if(v){selectV(v);sfx('click');return}}
@@ -1376,7 +1403,7 @@ function tap(cx,cy){if(photoMode)return;if(mode==='select'){const v=nearVill(cx,
 const P=new Map();let drag=null,pinch=null,hoverX=0,hoverY=0,hoverDirty=false;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function endPaintGroup(){const g=undoGroup;undoGroup=null;if(g&&g.length)pushUndo(g.length===1?g[0]:{type:'group',list:g})}
-let painting=null;function paintAt(cx,cy){const p=pick(cx,cy);if(p&&p.kind!=='bld'&&p.i!==painting.last){painting.last=p.i;tryPlace(p.i,true)}}
+let painting=null;function paintAt(cx,cy){const p=pick(cx,cy);if(p&&(p.kind!=='bld'||(buildType==='route'&&p.b.t==='route'))&&p.i!==painting.last){painting.last=p.i;tryPlace(p.i,true)}}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===1&&mode==='build'&&buildType&&DEF[buildType].instant&&e.button===0){painting={last:null};undoGroup=[];drag={sx:e.clientX,sy:e.clientY,moved:true,btn:0,rot:false};paintAt(e.clientX,e.clientY);return}
   if(P.size===2&&painting){painting=null;endPaintGroup()}
@@ -1408,15 +1435,16 @@ function keysTick(dt){const s=500*dt;let dx=0,dy=0;
 /* ---------- UI ---------- */
 function setHint(h,rot){const el=$('hint');if(h==null){el.hidden=true;return}el.hidden=false;el.innerHTML=`<span>${h}</span>${rot?`<button class="btn blue" id="rotMode">Tourner${MOB?'':' (R)'}</button>`:''}<button class="btn dark" id="cancelMode">Annuler</button>`}
 $('hint').addEventListener('click',e=>{if(e.target.closest('#cancelMode'))setMode('select');else if(e.target.closest('#rotMode'))rotate()});
-function setMode(m,t){mode=m;buildType=m==='build'?t:null;if(m!=='move')moving=null;if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost=null;ghostOkState=null}hl.visible=false;
+function setMode(m,t){if(!(m==='build'&&t===buildType))copyL=PENDCOPY||0;PENDCOPY=0;mode=m;buildType=m==='build'?t:null;if(m!=='move')moving=null;if(ghost){scene.remove(ghost);disposeGroup(ghost);ghost=null;ghostOkState=null}hl.visible=false;
   if(m==='build'||m==='move')makeGhost(true);
   if(MOB){const bb=$('build');if(m==='build'||m==='move'){if(!bb.classList.contains('collapsed')){bb.classList.add('collapsed');bb.dataset.auto='1';buildCards();updateCards()}}else if(bb.dataset.auto){delete bb.dataset.auto;bb.classList.remove('collapsed');buildCards();updateCards()}}
   document.querySelectorAll('#tools [data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===m||(m==='build'&&b.dataset.mode==='select')));
   document.querySelectorAll('.card').forEach(c=>c.classList.toggle('on',c.dataset.t===buildType));
   setHint(m==='build'?`Placer : <b>${DEF[t].n}</b> — clique sur un terrain libre`:m==='move'?`Déplacer : <b>${DEF[moving.t].n}</b> — clique sur la nouvelle case`:null,m==='build'||m==='move');
-  hoverDirty=true}
+  showRoadPicker();hoverDirty=true}
+let PENDCOPY=0;
 document.querySelectorAll('#tools [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
-$('dashBtn').addEventListener('click',openDash);$('upgBtn').addEventListener('click',openUpg);$('undoBtn').addEventListener('click',doUndo);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
+$('dashBtn').addEventListener('click',openDash);$('upgBtn').addEventListener('click',openUpg);$('advBtn').addEventListener('click',()=>{sfx('click');openAdv()});$('undoBtn').addEventListener('click',doUndo);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
 $('phSave').addEventListener('click',()=>{snapReq=true});$('phQuit').addEventListener('click',()=>setPhoto(false));$('vname').addEventListener('click',renameVillage);
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
 $('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
@@ -1474,7 +1502,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
       <div class="row">${d.prod?'<button class="btn blue" data-act="collect">Récolter</button>':''}
       ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${hallFor(b.l+1)} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
       ${b.t==='marche'?`<p style="margin:10px 0 4px"><b>Échanges</b> (100 unités)</p>${['bois','pierre','nourriture'].map(r=>`<div class="row"><button class="btn dark" data-act="sell" data-r="${r}">Vendre ${costHtml({[r]:100})} → ${costHtml({or:mkSell(b)})}</button><button class="btn dark" data-act="buy" data-r="${r}">Acheter ← ${costHtml({or:mkBuy(b)})}</button></div>`).join('')}`:''}
-      <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
+      <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'&&!d.wonder?'<button class="btn dark" data-act="copy">Copier</button>':''}${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
     el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${banq}${nxH}${terr}`}
   if(b.state!=='ok'){const p=1-b.tl/b.tt;const s=$('pBar');if(s)s.style.width=(p*100).toFixed(1)+'%';const tt=$('pTime');if(tt)tt.textContent=`Encore ${Math.ceil(b.tl)} s`;const r=$('pRush');if(r){r.innerHTML=`Accélérer ${costHtml({or:rushCost(b)})}`;r.disabled=R.or<rushCost(b)}}
   else{if(d.prod){$('pSt').textContent=`${Math.floor(b.st)} / ${Math.floor(bufCap(b))}`;$('pStBar').style.width=(b.st/bufCap(b)*100).toFixed(1)+'%'}
@@ -1484,6 +1512,7 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-act]');i
   if(selV&&!sel){if(a.dataset.act==='close'){selV=null;follow=false;$('panel').hidden=true;selBox.visible=false;selBox.scale.set(1,1,1)}else if(a.dataset.act==='follow'){follow=!follow;panelSig=''}return}
   if(!sel)return;const b=sel;
   if(a.dataset.act==='close')select(null);
+  else if(a.dataset.act==='copy'){const t=b.t,L=d.instant?1:b.l;if(countOf(t)>=d.count(hCap()))return toast('Limite atteinte pour ce bâtiment',1);if(t==='route')roadStyle=b.rs||0;select(null);PENDCOPY=L;setMode('build',t);if(L>1)toast(`Copie de ${d.n} niveau ${Math.min(L,capOf(t))} : ${Object.entries(copyCost(t,Math.min(L,capOf(t)))).map(([k,v])=>fmt(v)+' '+RN[k]).join(', ')}`);return}
   else if(a.dataset.act==='banq'){if(feteT>0)return;const c=banqCost();if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);feteT=180;stats.banq=(stats.banq||0)+1;panelSig='';sfx('done');showEvt('Banquet au village !','Tables dressées et musique : +15 % de bonheur pendant 3 minutes.',[],8);logEvt('Banquet organisé')}
   else if(a.dataset.act==='fire'){if(b.fire)extinguish(b)}
   else if(a.dataset.act==='repair'){const c=repairCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.broken=false;panelSig='';sfx('build');toast(`${DEF[b.t].n} réparé(e)`)}
@@ -1503,7 +1532,7 @@ function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;
 function closeModal(){$('modal').hidden=true;dashOpen=false;$('mbox').classList.remove('wide')}
 let shadows=true;
 $('menuBtn').addEventListener('click',()=>{$('mbox').classList.remove('wide');ask('Menu',`${esc(vname)} · Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments.<br><small>Sauvegarde automatique ${lastSave?`il y a ${Math.max(1,Math.round((Date.now()-lastSave)/1000))} s`:'active'}.</small>`,
-  [['Reprendre','gold'],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],[fbUser?'Mon compte':'Compte','blue',openAccount],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
+  [['Reprendre','gold'],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],[fbUser?'Mon compte':'Compte','blue',openAccount],['Classement','blue',openRanking],...(advAny()?[['Aventure','blue',openAdv]]:[]),...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
 function openOptions(){const T=(k,l)=>`<button class="btn ${settings[k]?'gold':'dark'}" data-o="${k}">${l} : ${settings[k]?'oui':'non'}</button>`;
   $('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Options</h2><div class="tgl">${T('sound','Sons')}${T('music','Musique')}${T('weather','Météo')}${T('raids','Pillards')}</div><p style="font-size:13.5px;opacity:.8">Les pillards attaquent de temps en temps quand l'option est active : construis des tours d'archers et des remparts (catégorie « Défense »).</p><div class="tbtns"><button class="btn gold" data-o="ok">Fermer</button></div>`;$('modal').hidden=false;
   $('mbox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;if(k==='ok')return closeModal();settings[k]=!settings[k];saveSettings();applyAudio();if(k==='raids'){refreshCats();buildCards();updateCards();if(!settings.raids){for(const en of enemies.slice())killEnemy(en,true);raidActive=false}else raidT=Math.max(raidT,180)}openOptions()}}
@@ -1551,7 +1580,7 @@ function updateHUD(){for(const k of RES){const cap=capK(k);$('v-'+k).textContent
   $('raid').classList.toggle('on',raidActive);
   if(raidActive){$('raidTxt').textContent=`Raid en cours : ${enemies.length} pillard(s)`;$('raidGo').hidden=true}
   else{const s=Math.max(0,Math.ceil(raidT));$('raidTxt').textContent=`Prochain raid dans ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('raidGo').hidden=false}
-  {const n=upgReady(),e=$('upgN');e.hidden=!n;e.textContent=n}
+  {const n=upgReady(),e=$('upgN');e.hidden=!n;e.textContent=n;const ab=$('advBtn'),sh=advAny();if(ab.hidden===sh){ab.hidden=!sh;if(sh&&!stats.advSeen){stats.advSeen=1;showEvt('Aventure débloquée !','Le Grand phare ouvre les Îles brumeuses : envoie ton héros en expédition avec le bouton épée.',[['Découvrir','gold',openAdv]],14)}}}
   updateCards();renderPanel();updateQuest()}
 
 /* ===================== GRANDE MISE À JOUR ===================== */
@@ -1695,15 +1724,15 @@ const moodOf=v=>{const m=happiness()+(v.moodOff||0);return m>85?'Ravi(e)':m>65?'
 let selV=null,follow=false;
 function selectV(v){select(null);selV=v;follow=false;panelSig='';renderPanel()}
 function renderVillager(){const el=$('panel'),v=selV;if(!vill.includes(v)){selV=null;el.hidden=true;return}el.hidden=false;selBox.visible=true;selBox.scale.set(.4,1,.4);selBox.position.set(v.x,.06,v.z);
-  const act=v.inside?(v.kind==='home'?'Se repose à la maison':'Travaille'):v.path&&v.path.length?(v.kind==='work'?'Va au travail':v.kind==='home'?'Rentre chez lui/elle':'Va se divertir'):v.kind==='leisure'?'Se détend':'Se promène';
-  const sig='v'+vill.indexOf(v)+act+moodOf(v)+(v.job&&v.job.t)+follow;if(sig===panelSig)return;panelSig=sig;
-  el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${esc(v.name||'Habitant')}</h2><div class="lv">Habitant(e) de ${esc(vname)}</div>
-  <dl><dt>Métier</dt><dd>${v.job?DEF[v.job.t].n:'Sans emploi'}</dd><dt>Logement</dt><dd>${v.home?DEF[v.home.t].n:'Aucun'}</dd><dt>Humeur</dt><dd>${moodOf(v)}</dd><dt>Activité</dt><dd>${act}</dd></dl>
+  const act=v.inside?(v.kind==='home'?'Se repose à la maison':ageCat(v.age||30)==='enfant'?'À l’école':'Travaille'):v.path&&v.path.length?(v.kind==='work'?'Va au travail':v.kind==='home'?'Rentre chez lui/elle':'Va se divertir'):v.kind==='leisure'?'Se détend':'Se promène';
+  const sig='v'+vill.indexOf(v)+act+moodOf(v)+(v.job&&v.job.t)+follow+Math.floor(v.age||0);if(sig===panelSig)return;panelSig=sig;
+  el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${esc(villName(v))}</h2><div class="lv">Famille ${esc(famOf(v.home))} · ${esc(vname)}</div>
+  <dl><dt>Âge</dt><dd>${Math.floor(v.age||0)} ans (${ageCat(v.age||0)})</dd><dt>Métier</dt><dd>${ageCat(v.age||30)==='enfant'?(schoolOf(v)?'Écolier(e)':'Joue dans le village'):ageCat(v.age||30)==='ancien'?'À la retraite':v.job?DEF[v.job.t].n:'Sans emploi'}</dd><dt>Logement</dt><dd>${v.home?DEF[v.home.t].n:'Aucun'}</dd><dt>Humeur</dt><dd>${moodOf(v)}</dd><dt>Activité</dt><dd>${act}</dd></dl>
   <div class="row"><button class="btn ${follow?'gold':'dark'}" data-act="follow">${follow?'Arrêter de suivre':'Suivre'}</button></div>`}
 
 /* ---------- synergies de production & besoins des quartiers ---------- */
-const CHAIN={boulangerie:[['moulin',6,.5]],moulin:[['ferme',5,.5]],boucherie:[['elevage',6,.5]],ferme:[['puits',4,.2]],taverne:[['boulangerie',6,.15],['boucherie',6,.15]],marche:[['boulangerie',7,.1],['boucherie',7,.1],['ferme',7,.1]],scierie:[['carriere',8,.1]],menuiserie:[['scierie',6,.5]],tuilerie:[['carriere',6,.5]],rucher:[['jardin',5,.3]],vignoble:[['taverne',7,.2]],auberge:[['taverne',6,.2],['marche',7,.2]],forge:[['mine',8,.2]]};
-const NEEDS=[['Eau',['puits'],6],['Commerces',['marche','boulangerie','boucherie'],7],['Loisirs',['taverne','parc','place','jardin','colisee','theatre','thermes','auberge'],7],['Culte',['eglise','cathedrale'],9],['École',['ecole','universite'],10],['Santé',['dispensaire','thermes'],9]];
+const CHAIN={boulangerie:[['moulin',6,.5]],moulin:[['ferme',5,.5]],boucherie:[['elevage',6,.5]],ferme:[['puits',4,.2],['canal',3,.15]],taverne:[['boulangerie',6,.15],['boucherie',6,.15]],marche:[['boulangerie',7,.1],['boucherie',7,.1],['ferme',7,.1]],scierie:[['carriere',8,.1]],menuiserie:[['scierie',6,.5]],tuilerie:[['carriere',6,.5]],rucher:[['jardin',5,.3]],vignoble:[['taverne',7,.2]],auberge:[['taverne',6,.2],['marche',7,.2]],forge:[['mine',8,.2]]};
+const NEEDS=[['Eau',['puits','fontaine','canal'],6],['Commerces',['marche','boulangerie','boucherie'],7],['Loisirs',['taverne','parc','place','jardin','colisee','theatre','thermes','auberge'],7],['Culte',['eglise','cathedrale'],9],['École',['ecole','universite'],10],['Santé',['dispensaire','thermes'],9]];
 const nearT=(i,types,r)=>{const x=kx(i),z=kz(i);return blds.some(o=>o.l>=1&&types.includes(o.t)&&Math.max(Math.abs(kx(o.i)-x),Math.abs(kz(o.i)-z))<=r+(DEF[o.t].wonder?1:0))};
 function chainInfo(t,i){return(CHAIN[t]||[]).map(([o,r,bn])=>({o,r,bn,ok:nearT(i,[o],r)}))}
 const needsInfo=i=>NEEDS.map(([n,ts,r])=>({n,ok:nearT(i,ts,r)}));
@@ -1755,6 +1784,118 @@ function savePhoto(url){stats.photos=(stats.photos||0)+1;sfx('shutter');const f=
   if(onSite||window.top===window.self){const a=document.createElement('a');a.href=url;a.download=`${(vname||'MineClash').replace(/[^\wàâäéèêëîïôöùûüç -]/gi,'').trim().replace(/\s+/g,'-')}-photo.jpg`;document.body.appendChild(a);a.click();a.remove();toast('Photo enregistrée')}
   else{setPhoto(false);$('mbox').classList.add('wide');$('mbox').innerHTML=`<button class="x" id="phX">×</button><h2>Photo du village</h2><p class="dsub">Fais un clic droit (ou un appui long) sur l’image puis « Enregistrer l’image ».</p><img src="${url}" alt="Photo du village" style="width:100%;border-radius:10px">`;$('modal').hidden=false;$('mbox').onclick=e=>{if(e.target.id==='phX')closeModal()}}}
 
+/* ===================== FAMILLES, ANIMAUX, ROUTES, COPIE, CLASSEMENT, AVENTURE ===================== */
+/* ---------- familles et générations ---------- */
+const famOf=b=>{if(!b)return SN[0];if(!b.fam)b.fam=SN[(b.id*13+seed)%SN.length];return b.fam};
+const ageCat=a=>a<14?'enfant':a<65?'adulte':'ancien';
+let PENDV=[];
+function initVill(v,k){const p=PENDV.shift();v.fn=p?p[2]:FN[(k*37+seed+Math.floor(time/DAY))%FN.length];v.age=p?p[0]:6+Math.random()*58;v.life=p?p[1]:74+Math.random()*16;v.cat=null;styleVill(v)}
+function styleVill(v){const c=ageCat(v.age);if(c===v.cat)return;v.cat=c;v.g.scale.setScalar(c==='enfant'?.68:c==='ancien'?.95:1);const hair=v.g.children[3];if(hair&&c==='ancien')hair.material=cm('#d8d8d8')}
+function villName(v){return `${v.fn||'?'} ${famOf(v.home)}`}
+function ageTick(dt){for(let k=0;k<vill.length;k++){const v=vill[k];v.age+=dt/DAY;styleVill(v);
+  if(v.age>=v.life){const old=villName(v),a=Math.floor(v.age);v.fn=FN[(k*31+Math.floor(time))%FN.length];v.age=0;v.life=74+Math.random()*16;v.cat=null;v.g.children[3].material=cm(['#3a2614','#1c1410','#8a5a2a','#d9b97a'][k%4]);styleVill(v);
+    logEvt(`${old} nous a quittés à ${a} ans · naissance de ${villName(v)}`)}}}
+const schoolOf=v=>{let best=null,bd=1e9;for(const b of blds)if((b.t==='ecole'||b.t==='universite')&&b.l>=1&&b.state==='ok'){const d=Math.abs(kx(b.i)-v.x)+Math.abs(kz(b.i)-v.z);if(d<bd){bd=d;best=b}}return best};
+function famStats(){let e=0,a=0,o=0;for(const v of vill){const c=ageCat(v.age||30);if(c==='enfant')e++;else if(c==='ancien')o++;else a++}const n=Math.max(1,vill.length);return{e:Math.round(e/n*100),a:Math.round(a/n*100),o:Math.round(o/n*100)}}
+
+/* ---------- animaux et vie autour ---------- */
+const life=new THREE.Group();scene.add(life);const LM=c=>new THREE.MeshLambertMaterial({color:lin(c)});
+const birds=[];{const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(new Float32Array([0,0,0,.16,0,-.05,.02,0,.07]),3));wg.computeVertexNormals();
+  const bm=new THREE.MeshBasicMaterial({color:0x2a2a30,side:THREE.DoubleSide});for(let k=0;k<(MOB?6:10);k++){const g=new THREE.Group(),l=new THREE.Mesh(wg,bm),r=new THREE.Mesh(wg,bm);r.scale.x=-1;g.add(l,r);g.userData={a:Math.random()*6.28,r:6+Math.random()*8,h:4+Math.random()*3,sp:.25+Math.random()*.2,ph:Math.random()*6,l,r};life.add(g);birds.push(g)}}
+function horseModel(c){const g=new THREE.Group(),m=LM(c),d=LM('#2a1a10');const add=(mt,w,h,dd,x,y,z,rx=0)=>{const o=new THREE.Mesh(boxG,mt);o.scale.set(w,h,dd);o.position.set(x,y,z);o.rotation.x=rx;o.castShadow=true;g.add(o);return o};
+  add(m,.11,.11,.28,0,.2,0);add(m,.06,.14,.07,0,.29,.14,-.5);add(m,.06,.06,.12,0,.35,.2);add(d,.02,.08,.1,0,.32,.1,-.5);g.userData.legs=[-1,1].flatMap(sx=>[-1,1].map(sz=>add(m,.03,.15,.03,sx*.04,.075,sz*.1)));add(d,.025,.12,.025,0,.2,-.16,.4);g.scale.setScalar(1.25);return g}
+const horses=[],cats=[];let fishT=3,catT=0;const fishes=[];
+const catModel=c=>{const g=new THREE.Group(),m=LM(c);const add=(w,h,d,x,y,z)=>{const o=new THREE.Mesh(boxG,m);o.scale.set(w,h,d);o.position.set(x,y,z);g.add(o);return o};add(.05,.05,.09,0,.025,0);add(.045,.045,.04,0,.07,.04);add(.012,.02,.012,-.012,.1,.045);add(.012,.02,.012,.012,.1,.045);g.userData.tail=add(.01,.06,.01,0,.05,-.05);return g};
+const roadKeys=()=>blds.filter(b=>b.t==='route'||b.t==='pont').map(b=>b.i);
+function lifeTick(dt,t){const day=!night,cw=weather.kind==='rain'||weather.kind==='storm'||weather.kind==='snow';
+  for(const b of birds){const u=b.userData;b.visible=day&&!cw&&!photoMode?true:day&&!cw;if(!b.visible)continue;u.a+=dt*u.sp;b.position.set(target.x+Math.cos(u.a)*u.r,u.h+Math.sin(t*.7+u.ph)*.3,target.z+Math.sin(u.a)*u.r);b.rotation.y=-u.a;const f=Math.sin(t*12+u.ph)*.7;u.l.rotation.z=f;u.r.rotation.z=-f}
+  // chevaux sur les routes
+  const rk=roadKeys(),want=rk.length<8?0:Math.min(MOB?2:4,Math.floor(rk.length/15)+1);
+  while(horses.length<want){const i=rk[Math.floor(Math.random()*rk.length)],g=horseModel(['#7a4a2a','#3a2a1a','#c8a878','#f0ece4'][horses.length%4]);g.position.set(wx(i),0,wz(i));life.add(g);horses.push({g,i,tx:wx(i),tz:wz(i),ph:0})}
+  while(horses.length>want){const h=horses.pop();life.remove(h.g)}
+  for(const h of horses){const g=h.g,dx=h.tx-g.position.x,dz=h.tz-g.position.z,d=Math.hypot(dx,dz);
+    if(d<.03){const cur=kAt(g.position.x,g.position.z),nx=nb4(cur).filter(k=>{const b=occ.get(k);return b&&(b.t==='route'||b.t==='pont')});if(!nx.length){const i=rk[Math.floor(Math.random()*rk.length)];if(i!=null){g.position.set(wx(i),0,wz(i));h.tx=wx(i);h.tz=wz(i)}continue}
+      const back=h.prev;let n=nx.filter(k=>k!==back);if(!n.length)n=nx;const k=n[Math.floor(Math.random()*n.length)];h.prev=cur;h.tx=wx(k)+(Math.random()-.5)*.2;h.tz=wz(k)+(Math.random()-.5)*.2;continue}
+    const sp=Math.min(d,.7*dt);g.position.x+=dx/d*sp;g.position.z+=dz/d*sp;g.position.y=groundY(g.position.x,g.position.z)+(occ.get(kAt(g.position.x,g.position.z))?.t==='pont'?.05:0);g.rotation.y=Math.atan2(dx,dz);h.ph+=dt*10;g.userData.legs.forEach((l,k)=>l.rotation.x=Math.sin(h.ph+(k%2?Math.PI:0))*.5)}
+  // poissons qui sautent
+  fishT-=dt;if(fishT<=0){fishT=3+Math.random()*6;for(let n=0;n<25;n++){const x=target.x+(Math.random()-.5)*24,z=target.z+(Math.random()-.5)*24;if(bioAt(Math.floor(x),Math.floor(z))==='eau'&&bioAt(Math.floor(x)+1,Math.floor(z))==='eau'){const m=new THREE.Mesh(GEO.particle,LM(Math.random()<.5?'#e8883a':'#9aa8b0'));m.scale.set(1.6,1,3);m.position.set(x,-.05,z);life.add(m);fishes.push({m,x,z,t:0,a:Math.random()*6.28});burst(x,0,z,'#cfe8ff',5);break}}}
+  for(const f of fishes.slice()){f.t+=dt;const k=f.t/.8;f.m.position.set(f.x+Math.cos(f.a)*k*.5,-.05+Math.sin(k*Math.PI)*.45,f.z+Math.sin(f.a)*k*.5);f.m.rotation.set(0,-f.a,(k-.5)*2.4);if(k>=1){burst(f.m.position.x,0,f.m.position.z,'#cfe8ff',6);life.remove(f.m);fishes.splice(fishes.indexOf(f),1)}}
+  // chats sur les toits
+  catT-=dt;if(catT<=0){catT=25;for(const c of cats)life.remove(c.g);cats.length=0;const H=blds.filter(b=>(b.t==='maison'||b.t==='manoir'||b.t==='immeuble'||b.t==='taverne')&&b.l>=1&&b.state==='ok'&&Math.hypot(wx(b.i)-target.x,wz(b.i)-target.z)<18);
+    for(let k=0;k<Math.min(MOB?3:6,Math.ceil(H.length/5));k++){const b=H[Math.floor(Math.random()*H.length)];if(!b||cats.some(c=>c.b===b))continue;const g=catModel(['#2a2a2a','#e8a050','#f0ece4','#8a8a8a'][k%4]);g.position.set(wx(b.i)+(Math.random()-.5)*.2,b.h-.02,wz(b.i)+(Math.random()-.5)*.1);g.rotation.y=Math.random()*6.28;life.add(g);cats.push({g,b})}}
+  for(const c of cats){if(!blds.includes(c.b)){c.g.visible=false;continue}c.g.userData.tail.rotation.z=Math.sin(t*3+c.g.position.x)*.5}
+  life.visible=true}
+
+/* ---------- choix du style de route ---------- */
+function showRoadPicker(){const el=$('blocks');if(!(mode==='build'&&buildType==='route')){el.hidden=true;return}
+  el.innerHTML=RSTY.map((r,k)=>`<button data-rs="${k}" class="${k===roadStyle?'on':''}"><i style="display:block;width:24px;height:24px;border-radius:5px;background:${r.sw};margin-left:4px;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)"></i><span>${r.n}<small>${Object.entries(r.c).map(([k2,v])=>v+' '+RN[k2]).join(', ')}</small></span></button>`).join('')+`<button data-rs="all" style="justify-content:center"><span>Appliquer à toutes<small>les routes existantes</small></span></button>`;el.hidden=false}
+$('blocks').addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;sfx('click');
+  if(b.dataset.rs==='all'){const L=blds.filter(x=>x.t==='route'&&(x.rs||0)!==roadStyle);if(!L.length)return toast('Toutes tes routes ont déjà ce style');const c={};for(const k in RSTY[roadStyle].c)c[k]=RSTY[roadStyle].c[k]*L.length;
+    ask(`Passer ${L.length} route(s) en « ${RSTY[roadStyle].n} » ?`,`Coût : ${Object.keys(c).map(k=>c[k]+' '+RN[k]).join(', ')}.`,[['Appliquer','gold',()=>{if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);for(const x of L){x.rs=roadStyle;makeVisual(x)}toast('Style des routes changé')}],['Annuler','dark']]);return}
+  roadStyle=+b.dataset.rs;makeGhost(true);showRoadPicker();updateCards()});
+
+/* ---------- copier un bâtiment ---------- */
+let copyL=0;
+const copyCost=(t,L)=>{const o={};for(let l=1;l<=L;l++){const c=DEF[t].cost(l);for(const k in c)o[k]=(o[k]||0)+c[k]}for(const k in o)o[k]=Math.round(o[k]*.9/5)*5;return o};
+const copyTime=(t,L)=>Math.round(DEF[t].time(L)*2);
+
+/* ---------- score et classement ---------- */
+function villageScore(){let s=0;for(const b of blds){if(DEF[b.t].instant)continue;s+=DEF[b.t].wonder?5000:b.l*(b.t==='hall'?20:1)}return Math.round(s+pop*2+(adv?adv.hero.lvl*50:0))}
+async function pushRank(){if(!fbUser||!playing)return;try{await fb.db.collection('ranking').doc(fbUser.uid).set({name:vname,score:villageScore(),pop:Math.floor(pop),hall:hallL(),wonders:WONDERS.filter(t=>cnt(t)).length,at:Date.now()})}catch(_){}}
+async function openRanking(){const m=$('mbox');m.classList.add('wide');dashOpen=false;$('modal').hidden=false;const close=`<button class="x" id="dashX" aria-label="Fermer">×</button>`;m.onclick=e=>{if(e.target.closest('#dashX')||e.target.closest('[data-a=close]'))closeModal();if(e.target.closest('[data-a=acct]'))openAccount()};
+  const head=`${close}<h2>Classement</h2><p class="dsub">Ton score : <b>${fmt(villageScore())}</b> (niveaux des bâtiments, Hôtel de ville, habitants, merveilles et héros)</p>`;
+  if(inFrame()||!fbOn()){m.innerHTML=head+`<p>Le classement entre joueurs s’activera en même temps que les comptes${inFrame()?', sur le site du jeu':''}.</p>`;return}
+  if(!fbUser){m.innerHTML=head+`<p>Connecte-toi à ton compte pour apparaître dans le classement et voir les autres villages.</p><div class="tbtns"><button class="btn gold" data-a="acct">Se connecter</button></div>`;return}
+  m.innerHTML=head+'<p class="dnote">Chargement…</p>';await pushRank();
+  try{const q=await fb.db.collection('ranking').orderBy('score','desc').limit(50).get();let k=0;const rows=[];q.forEach(d=>{k++;const x=d.data(),me=d.id===fbUser.uid;rows.push(`<div class="drow" style="${me?'color:var(--gold)':''}"><span>${k}. ${esc(x.name||'Village')}</span><b>${fmt(x.score)} · HDV ${x.hall} · ${x.wonders} merv.</b></div>`)});
+    m.innerHTML=head+(rows.join('')||'<p>Personne pour le moment.</p>')}catch(e){m.innerHTML=head+'<p>Impossible de charger le classement.</p>'}}
+
+/* ---------- mode aventure ---------- */
+const REG=[{w:'phare',n:'Îles brumeuses',c:'#3a8ac8',x:18,y:66,st:['Plage des naufragés','Crique des contrebandiers','Récif des crabes géants','Épave hantée','Capitaine Barbe-Grise'],relic:['Boussole d’or','+10 % d’or (impôts et production)'],base:24},
+  {w:'horloge',n:'Vallée du temps',c:'#c8a040',x:38,y:34,st:['Ruines oubliées','Forêt des échos','Pont des siècles','Labyrinthe des heures','Le Gardien des heures'],relic:['Sablier éternel','-10 % de temps de construction'],base:400},
+  {w:'cathedrale',n:'Terres hantées',c:'#7a5ab0',x:58,y:70,st:['Cimetière brumeux','Abbaye en ruine','Marais des feux follets','Crypte profonde','La Dame blanche'],relic:['Relique sacrée','+10 de bonheur'],base:3000},
+  {w:'colisee',n:'Arène des champions',c:'#c85a3a',x:76,y:38,st:['Fosse aux loups','Gladiateurs du désert','Chars de feu','Bête du Nord','Le Champion invaincu'],relic:['Couronne de laurier','+15 % de production'],base:18000},
+  {w:'chateau',n:'Montagne du dragon',c:'#c83030',x:83,y:72,st:['Col enneigé','Mine des kobolds','Forteresse en flammes','Antre des wyvernes','Le Dragon ancestral'],relic:['Cœur de dragon','+25 % de stockage'],base:100000}];
+let adv=null;const newAdv=()=>({hero:{name:FN[seed%FN.length],lvl:1,xp:0,atk:0,arm:0,tal:0},prog:[0,0,0,0,0],exp:null,wins:0});
+const relic=n=>!!adv&&adv.prog[n]>=5;
+const heroPow=()=>{const h=adv.hero;return Math.round((20+12*h.lvl)*(1+.25*h.atk)*(1+.2*h.arm)*(1+.15*h.tal))};
+const stageDiff=(r,s)=>Math.round(REG[r].base*Math.pow(1.6,s));
+const stageDur=(r,s)=>Math.round(60*(1+s)*(1+r*.6));
+const stageFood=(r,s)=>Math.round(stageDiff(r,s)*1.2/10)*10;
+const xpNeed=l=>Math.round(100*Math.pow(l,1.6));
+const trainCost=(k,l)=>{const f=Math.pow(1.45,l);return k==='atk'?{or:Math.round(150*f),pierre:Math.round(80*f)}:k==='arm'?{or:Math.round(120*f),bois:Math.round(100*f)}:{or:Math.round(200*f),nourriture:Math.round(100*f)}};
+const advOpen=r=>cnt(REG[r].w)>0;
+const advAny=()=>REG.some((_,r)=>advOpen(r));
+function heroSVG(){return `<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="30" fill="#2a1d13" stroke="#ffd35a" stroke-width="2"/><rect x="22" y="34" width="20" height="18" rx="4" fill="#8a2a2a"/><circle cx="32" cy="26" r="9" fill="#f1c9a5"/><path d="M22 24q10-14 20 0v-4q-10-10-20 0z" fill="#9aa1a6"/><rect x="44" y="20" width="3" height="26" rx="1" fill="#d8dde0"/><rect x="41" y="40" width="9" height="3" fill="#ffd35a"/><path d="M14 36l8-4v16l-8-4z" fill="#3a6ab0"/></svg>`}
+function advHTML(sel){const h=adv.hero,P=heroPow();
+  const regs=REG.map((g,r)=>{const op=advOpen(r),done=adv.prog[r];return `<g data-r="${r}" style="cursor:pointer;opacity:${op?1:.35}"><circle cx="${g.x}" cy="${g.y}" r="${sel===r?7.5:6}" fill="${g.c}" stroke="${sel===r?'#ffd35a':'#120c07'}" stroke-width="${sel===r?1.2:.8}"/><text x="${g.x}" y="${g.y+1.6}" text-anchor="middle" font-size="4.5" font-weight="800" fill="#fff">${op?done+'/5':'🔒'}</text><text x="${g.x}" y="${g.y+11}" text-anchor="middle" font-size="3.4" font-weight="700" fill="#f4e6cc">${g.n}</text></g>`}).join('');
+  const path=REG.map(g=>`${g.x},${g.y}`).join(' ');
+  let det='';if(sel!=null){const g=REG[sel];if(!advOpen(sel))det=`<h3>${g.n}</h3><p>Construis la merveille <b>${DEF[g.w].n}</b> pour ouvrir cette région.</p>`;
+    else{det=`<h3>${g.n}</h3><p class="dnote">Relique du boss : <b>${g.relic[0]}</b> (${g.relic[1]})${relic(sel)?' · <span style="color:#8ee06a">obtenue</span>':''}</p>`+g.st.map((n,s)=>{const D=stageDiff(sel,s),ok=s<=adv.prog[sel],dn=s<adv.prog[sel],ch=Math.round(winChance(D)*100);
+      return `<div class="urow ${dn?'ok':''}" style="opacity:${ok?1:.45}"><div class="ui1"><b>${s===4?'👑 ':''}${n}</b> · puissance ${fmt(D)}<br><span class="st ${ch>=70?'good':ch<40?'bad':''}">${dn?'Terminée · ':''}Réussite ${ch} % · ${Math.round(stageDur(sel,s)/60)} min · ${fmt(stageFood(sel,s))} nourriture</span></div>${ok&&!adv.exp?`<button class="btn" data-go="${sel},${s}">Partir</button>`:''}</div>`}).join('')}}
+  const ex=adv.exp?`<div class="urow ok"><div class="ui1"><b>Expédition en cours : ${REG[adv.exp.r].st[adv.exp.s]}</b><br><span class="st">Retour dans ${Math.ceil(adv.exp.left/60)} min</span><div class="bar" style="margin-top:4px"><span style="width:${(100-adv.exp.left/adv.exp.dur*100).toFixed(1)}%"></span></div></div></div>`:'';
+  const tr=(k,l,lab)=>`<button class="btn dark" data-tr="${k}">${lab} ${h[k]} → ${h[k]+1} ${costHtml(trainCost(k,h[k]))}</button>`;
+  return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>Aventure</h2><p class="dsub">Chaque merveille ouvre une région. Envoie ton héros en expédition pour gagner de l’or, de l’expérience et des reliques qui renforcent ton village.</p>
+  <div class="dgrid"><section><div style="display:flex;gap:10px;align-items:center">${heroSVG()}<div><b style="color:var(--gold);font-size:17px">${esc(h.name)}</b><br>Niveau ${h.lvl} · puissance <b>${fmt(P)}</b><div class="bar" style="margin-top:4px;width:150px"><span style="width:${Math.min(100,h.xp/xpNeed(h.lvl)*100).toFixed(1)}%"></span></div><small>${fmt(h.xp)} / ${fmt(xpNeed(h.lvl))} XP</small></div></div>
+  <div style="display:grid;gap:5px;margin-top:8px">${tr('atk',0,'Épée')}${tr('arm',0,'Armure')}${tr('tal',0,'Talent')}</div>
+  <p class="dnote">Reliques : ${REG.filter((_,r)=>relic(r)).map(g=>g.relic[0]).join(', ')||'aucune pour le moment'}</p></section>
+  <section><svg viewBox="0 0 100 90" style="width:100%;background:radial-gradient(#3a5a3a,#1e2e22);border-radius:8px"><polyline points="${path}" fill="none" stroke="#f4e6cc" stroke-width=".6" stroke-dasharray="1.5 1.5" opacity=".6"/>${regs}</svg><p class="dnote">Clique sur une région.</p></section></div>
+  ${ex}<div class="ulist">${det}</div>`}
+const winChance=D=>{const q=heroPow()/D;return clamp(.5+.45*Math.tanh((q-1)*1.6),.05,.97)};
+let advSel=null;
+function openAdv(){if(!adv)adv=newAdv();dashOpen='adv';if(advSel==null)advSel=REG.findIndex((_,r)=>advOpen(r)&&adv.prog[r]<5);if(advSel<0)advSel=0;const m=$('mbox');m.classList.add('wide');m.innerHTML=advHTML(advSel);$('modal').hidden=false;
+  m.onclick=e=>{if(e.target.closest('#dashX'))return closeModal();const g=e.target.closest('[data-r]');if(g){advSel=+g.dataset.r;sfx('click');m.innerHTML=advHTML(advSel);return}
+    const t=e.target.closest('[data-tr]');if(t){const k=t.dataset.tr,c=trainCost(k,adv.hero[k]);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);adv.hero[k]++;sfx('build');m.innerHTML=advHTML(advSel);return}
+    const go=e.target.closest('[data-go]');if(go){const[r,s]=go.dataset.go.split(',').map(Number),f={nourriture:stageFood(r,s)};if(!canPay(f))return toast('Il manque : '+missing(f)+' (provisions)',1);pay(f);
+      adv.exp={r,s,dur:stageDur(r,s),left:stageDur(r,s)};sfx('done');toast(`${adv.hero.name} part pour : ${REG[r].st[s]}`);m.innerHTML=advHTML(advSel)}}}
+function advTick(dt){if(!adv||!adv.exp)return;adv.exp.left-=dt;if(adv.exp.left>0)return;const{r,s}=adv.exp;adv.exp=null;const D=stageDiff(r,s),win=Math.random()<winChance(D),first=s===adv.prog[r];
+  const h=adv.hero;let msg;
+  if(win){const gold=Math.round(D*(first?3:1.2)),xp=Math.round(D*(first?1:.4));gain({or:gold});h.xp+=xp;if(first){adv.prog[r]=s+1;adv.wins++}
+    msg=`${h.name} a triomphé : ${REG[r].st[s]} ! +${fmt(gold)} or, +${fmt(xp)} XP.`+(first&&s===4?` Relique obtenue : <b>${REG[r].relic[0]}</b> (${REG[r].relic[1]}) !`:'');logEvt(`Victoire du héros : ${REG[r].st[s]}`);sfx(first&&s===4?'ach':'coin')}
+  else{const xp=Math.round(D*.15);h.xp+=xp;msg=`${h.name} a dû battre en retraite (${REG[r].st[s]}). +${fmt(xp)} XP. Entraîne-le et réessaie !`;sfx('fail')}
+  while(h.lvl<60&&h.xp>=xpNeed(h.lvl)){h.xp-=xpNeed(h.lvl);h.lvl++;msg+=` Niveau ${h.lvl} !`}
+  showEvt(win?'Retour victorieux':'Retour de l’expédition',msg,[['Aventure','gold',openAdv]],12);if(dashOpen==='adv'&&!$('modal').hidden)$('mbox').innerHTML=advHTML(advSel)}
+
 /* ---------- simulation ---------- */
 let regrowT=10,saveT=10;
 function gameTick(dt){
@@ -1763,7 +1904,7 @@ function gameTick(dt){
   const eff=jobs?Math.min(1,pop/jobs):1;
   for(const b of blds){if(b.state==='ok'&&DEF[b.t].prod)b.st=Math.min(bufCap(b),b.st+prodRate(b)*eff*dt);
     if(b.state!=='ok'){b.tl-=dt;if(b.tl<=0)finish(b)}}
-  const cap=capRes();R.or=Math.min(capOr(),R.or+pop*.06*(.5+hap/100)*(cnt('colisee')?1.25:1)*dt);
+  const cap=capRes();R.or=Math.min(capOr(),R.or+pop*.06*(.5+hap/100)*(cnt('colisee')?1.25:1)*(relic(0)?1.1:1)*dt);
   R.nourriture=Math.max(0,R.nourriture-pop*eatRate()*dt);
   const pc=popCap();
   if(R.nourriture>GROW_FOOD&&hap>25&&pop<pc){const p0=pop;pop=Math.min(pc,pop+.25*dt*(.5+hap/100)*(1+.05*sumL('dispensaire'))*(wellFed()?1.3:1));R.nourriture=Math.max(0,R.nourriture-(pop-p0)*GROW_FOOD)}
@@ -1771,7 +1912,7 @@ function gameTick(dt){
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
   for(const k of RES)R[k]=Math.min(capK(k),R[k]);
   if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=300+Math.random()*120}}
-  updateRaid(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
+  updateRaid(dt);ageTick(dt);advTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
   saveT-=dt;if(saveT<=0){saveT=10;save()}
@@ -1802,11 +1943,11 @@ let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;co
 /* ---------- save / load ---------- */
 function save(){if(!playing)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
-function clearWorld(){if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
+function clearWorld(){for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
-  R={or:250,bois:300,pierre:150,nourriture:200};pop=3;vname='Mon village';time=DAY*.06;raidT=240;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;
+  R={or:250,bois:300,pierre:150,nourriture:200};pop=3;vname='Mon village';time=DAY*.06;raidT=240;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;adv=null;PENDV=[];
   let best=key(0,0);
   search:for(let r=0;r<60;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(bioAt(dx,dz)!=='plaine')continue;
     let ok=true;for(let a=-4;a<=4&&ok;a++)for(let b=-4;b<=4;b++)if(bioAt(dx+a,dz+b)==='eau'){ok=false;break}if(ok){best=key(dx,dz);break search}}
@@ -1814,7 +1955,8 @@ function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
   addBuilding({t:'hall',i:best,l:1,state:'ok',tl:0,tt:1,rot:0});applyWorld();try{localStorage.removeItem(KEY)}catch(_){}}
 function loadGame(s){clearWorld();seed=s.seed;dov=new Map(s.dov||[]);
   R=Object.assign({or:0,bois:0,pierre:0,nourriture:0},s.R);pop=s.pop;time=s.time;raidT=s.raidT;wave=s.wave;qi=s.qi;stats=Object.assign({trees:0,raids:0},s.stats);vname=s.name||'Mon village';theme=THEMES[s.theme]?s.theme:'classique';for(const k in STC)delete STC[k];
-  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk});
+  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk,rs:b.rs,tgt:b.tg,fam:b.fam});
+  adv=s.adv||null;PENDV=(s.va||[]).slice();
   evlog.length=0;evlog.push(...(s.evlog||[]));undoStack.length=0;
   if(!stats.terr){let m=12;const h0=s.blds.find(b=>b.t==='hall');if(h0)for(const b of s.blds)m=Math.max(m,Math.abs(kx(b.i)-kx(h0.i))+1,Math.abs(kz(b.i)-kz(h0.i))+1);stats.terr=m}
   if(!hall())addBuilding({t:'hall',i:key(0,0),l:1,state:'ok',tl:0,tt:1});applyWorld()}
@@ -1823,7 +1965,7 @@ addEventListener('pagehide',save);
 
 /* ---------- sauvegardes, installation ---------- */
 const SLOTK=n=>'mineclash_slot'+n;let lastSave=0,deferredPrompt=null;
-function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0})),evlog,R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
+function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0,rs:b.rs||undefined,tg:b.tgt||undefined,fam:b.fam||undefined})),evlog,adv,va:vill.map(v=>[Math.round((v.age||0)*10)/10,Math.round(v.life||80),v.fn]),R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
 function readSlot(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&s.v===3?s:null}catch(_){return null}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function slotInfo(s){if(!s)return'<span class="empty">Vide</span>';const d=s.saved?new Date(s.saved):null;
@@ -1863,7 +2005,7 @@ function fbInit(){if(!fbOn())return Promise.reject(new Error('off'));if(!fbLoadi
 const cloudDoc=()=>fb.db.collection('saves').doc(fbUser.uid);
 function acctLabel(){const b=$('acctTitle');if(b)b.textContent=fbUser?'Compte : '+fbUser.email:'Se connecter'}
 async function cloudSave(quiet){if(!fbUser||!playing)return;try{const s=snapshot(),j=JSON.stringify(s);if(j.length>900000){if(!quiet)toast('Sauvegarde trop grosse pour le compte',1);return}
-  await cloudDoc().set({save:j,saved:s.saved,name:vname});lastCloud=Date.now();if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}}
+  await cloudDoc().set({save:j,saved:s.saved,name:vname});lastCloud=Date.now();pushRank();if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}}
 async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=await cloudDoc().get(),cloud=d.exists?JSON.parse(d.data().save):null,local=playing?snapshot():loadSave();
   if(!cloud){if(playing)cloudSave(true);return}
   if(!local||(cloud.saved||0)>(local.saved||0)+5000){const go=()=>applySave(cloud,'Partie du compte chargée');
@@ -1931,12 +2073,16 @@ const TUTO=[
   {t:'Production en chaîne et quartiers',x:'Les bâtiments s’entraident : un <b>moulin près des fermes</b>, une <b>boulangerie près du moulin</b>, une <b>boucherie près de l’élevage</b>… jusqu’à +50 %. Les maisons veulent de l’<b>eau</b>, des <b>commerces</b>, des <b>loisirs</b>, un lieu de <b>culte</b>, une <b>école</b> et la <b>santé</b> à proximité : chaque besoin couvert donne +10 % d’habitants. Tout est indiqué dans la fiche du bâtiment.'},
   {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
   {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
+  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Tu y trouves aussi fontaines, arches, haies, parterres et statues dorées.'},
+  {t:'Copier un bâtiment',x:()=>`Dans la fiche d’un bâtiment, <b>Copier</b> en construit un autre directement au <b>même niveau</b> (dans la limite de ton Hôtel de ville). Tu paies le total des niveaux avec 10 % de réduction, et le chantier dure un peu plus longtemps.`},
+  {t:'Familles et générations',x:()=>`Chaque maison abrite une <b>famille</b>. Les habitants grandissent : les <b>enfants</b> vont à l’école, les <b>adultes</b> travaillent, les <b>anciens</b> profitent de leur retraite, puis une nouvelle génération prend le relais. ${MOB?'Touche':'Clique sur'} un habitant pour voir son âge et sa famille. Des chevaux circulent sur tes routes, des oiseaux survolent le village et des chats se promènent sur les toits.`},
   {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
-  {s:'#cats',t:'Les 5 merveilles',x:'L’onglet <b>Merveilles</b> contient 5 grands monuments sur 3×3 cases, à bâtir <b>l’un après l’autre</b> : Grand phare (HDV 10), Tour de l’horloge (HDV 20), Cathédrale (HDV 30), Colisée (HDV 40) et Château royal (HDV 50). Pour chacune, il faut aussi avoir <b>fini toutes les améliorations</b> permises par ce niveau d’HDV. Elles joueront un rôle très important plus tard !'},
+  {s:'#cats',t:'Les 5 merveilles',x:'L’onglet <b>Merveilles</b> contient 5 grands monuments sur 3×3 cases, à bâtir <b>l’un après l’autre</b> : Grand phare (HDV 10), Tour de l’horloge (HDV 20), Cathédrale (HDV 30), Colisée (HDV 40) et Château royal (HDV 50). Pour chacune, il faut aussi avoir <b>fini toutes les améliorations</b> permises par ce niveau d’HDV. Chaque merveille ouvre aussi une région du <b>mode Aventure</b>.'},
+  {s:'#advBtn',t:'Le mode Aventure',x:'Dès le Grand phare, le bouton <b>épée</b> apparaît. Ton <b>héros</b> part en expédition dans les régions ouvertes par tes merveilles (5 étapes par région, avec un boss à la fin). Les expéditions coûtent de la nourriture et durent quelques minutes. Elles rapportent de l’or et de l’expérience, et chaque boss vaincu donne une <b>relique</b> qui renforce tout ton village. Entraîne l’épée, l’armure et le talent du héros pour réussir les étapes difficiles.'},
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
-  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, et les <b>options</b> : sons, musique, météo et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
+  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, et les <b>options</b> : sons, musique, météo et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
 ];
 let tutoI=-1;
@@ -1962,7 +2108,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=22;let updShown=false;
+const GAME_VERSION=23;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -2001,10 +2147,10 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   if(hoverDirty&&playing){hoverDirty=false;hover(hoverX,hoverY)}
   syncVillagers();updateVillagers(gdt);updateSprites(now/1000,dt);updateRotation(dt,now/1000);updateLife(gdt,now/1000);updateParts(dt);updateFloats(dt);
   if(follow&&selV&&vill.includes(selV)){target.x+=(selV.x-target.x)*Math.min(1,dt*3);target.z+=(selV.z-target.z)*Math.min(1,dt*3)}
-  borderTick();evtTick(dt);audioTick(dt);batchTick();
+  borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing)lifeTick(dt,now/1000);
   cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
-  hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;m.innerHTML=dashOpen==='upg'?upgHTML():dashHTML();m.scrollTop=st}}}
+  hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;m.innerHTML=dashOpen==='upg'?upgHTML():dashOpen==='adv'?advHTML(advSel):dashHTML();m.scrollTop=st}}}
 let dashT=0;
 requestAnimationFrame(loop);
 }
