@@ -230,7 +230,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
   <div class="tcard pnl">
     <h1>MineClash</h1>
     <div class="tl">Bâtis ton village dans un monde sans fin, fais grandir ta population et rends tes habitants heureux.</div>
-    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button><button class="btn blue" id="tutoBtn">Tutoriel</button><button class="btn dark" id="loadBtn">Sauvegardes</button><button class="btn blue" id="instBtn">Installer le jeu</button></div>
+    <div class="tbtns"><button class="btn gold" id="playBtn">Jouer</button><button class="btn dark" id="newBtn">Nouveau monde</button><button class="btn blue" id="tutoBtn">Tutoriel</button><button class="btn dark" id="loadBtn">Sauvegardes</button><button class="btn dark" id="acctTitle">Se connecter</button><button class="btn blue" id="instBtn">Installer le jeu</button></div>
     <div class="keys touchkeys"><div><b>1 doigt</b> : déplacer la vue</div><div><b>2 doigts</b> : zoomer et tourner</div><div><b>Toucher</b> : sélectionner, récolter, construire</div><div><b>Glisser</b> avec une route choisie : tracer la route</div></div>
     <div class="keys mousekeys">
       <div><b>Glisser</b> : déplacer la caméra</div>
@@ -991,7 +991,7 @@ function makeVisual(b){
   b.spin=[];g.traverse(o=>{if(o.userData.spin)b.spin.push(o)});
   b.h=new THREE.Box3().setFromObject(g).max.y-g.position.y;
   if(DEF[b.t].instant){}else{if(!b.bar){b.bar=barSprite();fx.add(b.bar)}
-  if(!b.up)b.up=new THREE.Sprite(UPMAT);b.up.scale.set(.34,.34,1),fx.add(b.up)}
+}
   if(!b.bub&&DEF[b.t].prod){b.bub=new THREE.Sprite(ICON[DEF[b.t].prod]);b.bub.scale.set(.45,.45,1);fx.add(b.bub)}
   b.animals=[];if(b.t==='elevage'&&b.state!=='build'){const n=2+Math.min(5,Math.floor(b.l/6));for(let k=0;k<n;k++){const a=animal(k);a.position.set(-.05+Math.random()*.4,0,-.1+Math.random()*.45);a.userData={tx:a.position.x,tz:a.position.z,w:Math.random()*3,ph:Math.random()*6};g.add(a);b.animals.push(a)}}
   b.smokeT=Math.random();}
@@ -1409,7 +1409,7 @@ function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;
 function closeModal(){$('modal').hidden=true;dashOpen=false;$('mbox').classList.remove('wide')}
 let shadows=true;
 $('menuBtn').addEventListener('click',()=>{$('mbox').classList.remove('wide');ask('Menu',`${esc(vname)} · Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments.<br><small>Sauvegarde automatique ${lastSave?`il y a ${Math.max(1,Math.round((Date.now()-lastSave)/1000))} s`:'active'}.</small>`,
-  [['Reprendre','gold'],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
+  [['Reprendre','gold'],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],[fbUser?'Mon compte':'Compte','blue',openAccount],...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
 function openOptions(){const T=(k,l)=>`<button class="btn ${settings[k]?'gold':'dark'}" data-o="${k}">${l} : ${settings[k]?'oui':'non'}</button>`;
   $('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Options</h2><div class="tgl">${T('sound','Sons')}${T('music','Musique')}${T('weather','Météo')}${T('raids','Pillards')}</div><p style="font-size:13.5px;opacity:.8">Les pillards attaquent de temps en temps quand l'option est active : construis des tours d'archers et des remparts (catégorie « Défense »).</p><div class="tbtns"><button class="btn gold" data-o="ok">Fermer</button></div>`;$('modal').hidden=false;
   $('mbox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;if(k==='ok')return closeModal();settings[k]=!settings[k];saveSettings();applyAudio();if(k==='raids'){refreshCats();buildCards();updateCards();if(!settings.raids){for(const en of enemies.slice())killEnemy(en,true);raidActive=false}else raidT=Math.max(raidT,180)}openOptions()}}
@@ -1673,7 +1673,8 @@ function gameTick(dt){
   updateRaid(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
-  saveT-=dt;if(saveT<=0){saveT=10;save()}}
+  saveT-=dt;if(saveT<=0){saveT=10;save()}
+  if(fbUser){cloudT-=dt;if(cloudT<=0){cloudT=60;cloudSave(true)}}}
 const SKY={day:['#3f86d8','#bfe0f5'],dusk:['#3a4f8a','#f4a56c'],night:['#040a1a','#14223e']};
 const sk={};for(const k in SKY)sk[k]=SKY[k].map(c=>new THREE.Color(c));
 const cT=new THREE.Color(),cH=new THREE.Color(),cS=new THREE.Color();
@@ -1750,6 +1751,52 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMe
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const SITE='https://ethanboilot-coder.github.io/mineclash/',onSite=location.href.startsWith(SITE);
+/* ---------- comptes (Firebase : e-mail + mot de passe) ---------- */
+const FB={apiKey:'',authDomain:'',projectId:'',appId:''};
+const fbOn=()=>!!FB.apiKey,inFrame=()=>!onSite&&window.top!==window.self;
+let fb=null,fbUser=null,fbLoading=null,cloudT=60,lastCloud=0,syncAsked=false;
+const loadScript=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
+function fbInit(){if(!fbOn())return Promise.reject(new Error('off'));if(!fbLoading)fbLoading=(async()=>{const V='https://www.gstatic.com/firebasejs/10.12.2/';
+  await loadScript(V+'firebase-app-compat.js');await Promise.all([loadScript(V+'firebase-auth-compat.js'),loadScript(V+'firebase-firestore-compat.js')]);
+  firebase.initializeApp(FB);fb={auth:firebase.auth(),db:firebase.firestore()};fb.auth.onAuthStateChanged(u=>{const was=fbUser;fbUser=u;try{u?localStorage.setItem('mc_acct','1'):localStorage.removeItem('mc_acct')}catch(_){}if(u&&!was)syncOnLogin();acctLabel()});return fb})().catch(e=>{fbLoading=null;throw e});return fbLoading}
+const cloudDoc=()=>fb.db.collection('saves').doc(fbUser.uid);
+function acctLabel(){const b=$('acctTitle');if(b)b.textContent=fbUser?'Compte : '+fbUser.email:'Se connecter'}
+async function cloudSave(quiet){if(!fbUser||!playing)return;try{const s=snapshot(),j=JSON.stringify(s);if(j.length>900000){if(!quiet)toast('Sauvegarde trop grosse pour le compte',1);return}
+  await cloudDoc().set({save:j,saved:s.saved,name:vname});lastCloud=Date.now();if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}}
+async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=await cloudDoc().get(),cloud=d.exists?JSON.parse(d.data().save):null,local=playing?snapshot():loadSave();
+  if(!cloud){if(playing)cloudSave(true);return}
+  if(!local||(cloud.saved||0)>(local.saved||0)+5000){const go=()=>applySave(cloud,'Partie du compte chargée');
+    if(!local)return go();ask('Partie plus récente sur ton compte',`Ton compte contient « ${esc(cloud.name||'Mon village')} », enregistrée le ${new Date(cloud.saved).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}. La charger sur cet appareil ?`,[['Charger','gold',go],['Garder celle de cet appareil','dark',()=>{if(playing)cloudSave(false)}]])}
+  else if(playing)cloudSave(true)}catch(e){toast('Impossible de lire la sauvegarde du compte',1)}}
+const AERR={'auth/invalid-email':'Adresse e-mail invalide.','auth/user-not-found':'Aucun compte avec cette adresse.','auth/wrong-password':'Mot de passe incorrect.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/invalid-login-credentials':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.','auth/missing-password':'Entre ton mot de passe.'};
+function openAccount(){const m=$('mbox');m.classList.remove('wide');dashOpen=false;$('modal').hidden=false;
+  if(inFrame()){m.innerHTML=`<h2>Compte</h2><p>Les comptes fonctionnent sur le site du jeu. Ouvre-le pour te connecter et retrouver ta partie sur tous tes appareils :</p><p><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">${SITE}</a></p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
+  if(!fbOn()){m.innerHTML=`<h2>Compte</h2><p>Les comptes ne sont pas encore activés sur ce jeu. En attendant, utilise <b>Sauvegardes → Copier le code</b> pour transférer ta partie.</p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
+  m.innerHTML=`<h2>Compte</h2><p class="dnote">Chargement…</p>`;
+  fbInit().then(()=>acctForm()).catch(()=>{m.innerHTML=`<h2>Compte</h2><p>Impossible de joindre le service de comptes. Vérifie ta connexion Internet.</p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()}})}
+function acctForm(msg){const m=$('mbox'),IN='width:100%;font:700 16px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;margin:4px 0 8px';
+  if(fbUser){m.innerHTML=`<h2>Ton compte</h2><p>Connecté avec <b>${esc(fbUser.email)}</b>.<br><small>Ta partie est enregistrée sur ton compte toutes les minutes et quand tu quittes le jeu${lastCloud?` (dernière fois à ${new Date(lastCloud).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})`:''}. Connecte-toi avec le même compte sur un autre appareil pour la retrouver.</small></p>
+    <div class="tbtns"><button class="btn gold" data-a="push">Enregistrer maintenant</button><button class="btn blue" data-a="pull">Charger la partie du compte</button><button class="btn dark" data-a="out">Se déconnecter</button><button class="btn dark" data-a="close">Fermer</button></div>`;
+    m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='close')return closeModal();
+      if(k==='push'){if(!playing)return toast('Lance d’abord une partie',1);await cloudSave(false);acctForm()}
+      else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`« ${esc(c.name||'Mon village')} » remplacera la partie de cet appareil.`,[['Charger','gold',()=>applySave(c,'Partie du compte chargée')],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
+      else if(k==='out'){await cloudSave(true);await fb.auth.signOut();syncAsked=false;toast('Déconnecté');acctForm()}};return}
+  m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Connecte-toi pour retrouver ton village sur tous tes appareils (ordinateur, téléphone…).</p>
+    <form id="acF" style="text-align:left" autocomplete="on"><label style="font-size:13px;font-weight:800">Adresse e-mail<input id="acE" type="email" autocomplete="email" required style="${IN}"></label>
+    <label style="font-size:13px;font-weight:800">Mot de passe<input id="acP" type="password" autocomplete="current-password" minlength="6" required style="${IN}"></label>
+    <p id="acM" style="min-height:18px;font-size:13.5px;color:#ffb3a8;margin:0 0 8px">${msg||''}</p>
+    <div class="tbtns" style="margin-bottom:8px"><button class="btn gold" data-a="in" type="submit">Se connecter</button><button class="btn blue" data-a="up" type="button">Créer un compte</button></div>
+    <div class="tbtns"><button class="btn dark" data-a="reset" type="button">Mot de passe oublié</button><button class="btn dark" data-a="close" type="button">Fermer</button></div></form>`;
+  const f=$('acF'),E=$('acE'),P=$('acP'),M=t=>{$('acM').style.color='#ffb3a8';$('acM').textContent=t};
+  for(const i of[E,P])i.addEventListener('keydown',e=>e.stopPropagation());E.focus();
+  const run=async k=>{const em=E.value.trim(),pw=P.value;if(k==='close')return closeModal();
+    if(k==='reset'){if(!em)return M('Entre d’abord ton adresse e-mail.');try{await fb.auth.sendPasswordResetEmail(em);$('acM').style.color='#8ee06a';$('acM').textContent='E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.'}catch(e){M(AERR[e.code]||'Erreur : '+e.message)}return}
+    if(!em||!pw)return M('Entre ton e-mail et ton mot de passe.');M('');
+    try{syncAsked=false;if(k==='up'){await fb.auth.createUserWithEmailAndPassword(em,pw);toast('Compte créé !')}else{await fb.auth.signInWithEmailAndPassword(em,pw);toast('Connecté')}
+      fbUser=fb.auth.currentUser;closeModal();syncOnLogin()}catch(e){M(AERR[e.code]||'Erreur : '+e.message)}};
+  f.onsubmit=e=>{e.preventDefault();run('in')};m.onclick=e=>{const a=e.target.closest('button[data-a]');if(a&&a.type==='button')run(a.dataset.a)}}
+addEventListener('visibilitychange',()=>{if(document.hidden&&fbUser)cloudSave(true)});
+if(fbOn()&&!inFrame()){try{if(localStorage.getItem('mc_acct'))fbInit().catch(()=>{})}catch(_){}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.querySelectorAll('.installBtn').forEach(b=>b.hidden=false)});
 addEventListener('appinstalled',()=>{deferredPrompt=null;toast('MineClash est installé !');document.querySelectorAll('.installBtn').forEach(b=>b.hidden=true)});
 if('serviceWorker'in navigator&&location.protocol==='https:'&&onSite)navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1775,20 +1822,29 @@ const TUTO=[
   {s:'#quest',t:'Commence par une Maison',x:'Les <b>objectifs</b> te guident pas à pas et donnent des récompenses. Le premier : construire une Maison, puis une Ferme pour nourrir tout le monde.'},
   {s:'#cats',t:'Les routes',x:'Dans l’onglet <b>Décor</b>, pose des <b>routes pavées</b> en glissant le doigt ou la souris. Un bâtiment relié à l’Hôtel de ville par une route <b>produit 20 % de plus</b>, et les habitants marchent plus vite dessus.'},
   {s:'#collectAll',t:'Récolter',x:()=>`Les bâtiments de production remplissent un stock : une bulle apparaît au-dessus d’eux. ${MOB?'Touche':'Clique sur'} le bâtiment pour récolter, ou utilise ce bouton pour <b>tout récolter</b> d’un coup. Les arbres et rochers donnent aussi du bois et de la pierre.`},
-  {t:'Améliorer et changer de style',x:()=>`${MOB?'Touche':'Clique sur'} un bâtiment pour ouvrir sa fiche, puis <b>Améliorer</b>. Une <b>flèche verte</b> apparaît au-dessus de ceux que tu peux améliorer. Chaque niveau change le style du bâtiment, de la Hutte au style Céleste. La fiche permet aussi de <b>tourner</b>, <b>déplacer</b> ou démolir.`},
-  {t:'Tes habitants',x:'Les habitants vivent dans les maisons, mangent de la nourriture et paient l’impôt en or. Ils travaillent le jour, sortent le soir (taverne, église, place…) et dorment la nuit. Ils ont besoin de <b>logements</b>, de <b>nourriture</b> et de <b>bonheur</b> (puits, parcs, taverne, décorations) pour que le village grandisse.'},
-  {s:'#dashBtn',t:'Le tableau de bord',x:'Ici, tu vois tout ton village : population, emplois, nourriture produite et mangée, détail du bonheur… avec des <b>conseils</b> quand quelque chose ne va pas.'},
-  {s:'#menuBtn',t:'Menu et sauvegardes',x:'La partie se sauvegarde toute seule. Dans le menu : 3 emplacements de sauvegarde, le transfert vers un autre appareil, le plein écran et l’installation du jeu en raccourci.'},
+  {s:'#cards',t:'Limites de construction',x:'Chaque bâtiment a un nombre maximum, affiché en haut de sa carte (par exemple 2/2). Quand la limite est atteinte, la carte indique en jaune le <b>niveau d’Hôtel de ville</b> qui en débloque d’autres. La fiche de l’Hôtel de ville montre aussi ce que débloque le niveau suivant.'},
+  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste, ou avec « Voir » pour aller dessus. Chaque niveau change le style du bâtiment, jusqu’au niveau 50. L’Hôtel de ville limite le niveau des autres bâtiments (5 niveaux par niveau d’HDV).`},
+  {s:'#r-nourriture',t:'La nourriture',x:'Les habitants mangent en continu, et chaque <b>naissance</b> coûte de la nourriture. Plusieurs bâtiments en demandent aussi pour être construits. Au-dessus de <b>50 % de réserves</b>, ton village est <b>bien nourri</b> : +10 % de production, plus de bonheur et une population qui grandit plus vite. À 0, c’est la famine !'},
+  {t:'Banquets',x:()=>`${MOB?'Touche':'Clique sur'} une <b>Taverne</b> ou une <b>Place du village</b> pour organiser un <b>banquet</b> : tu dépenses de la nourriture et un peu d’or pour <b>+15 % de bonheur</b> pendant 3 minutes.`},
+  {t:'Tes habitants',x:()=>`Les habitants vivent dans les maisons, travaillent le jour, sortent le soir et dorment la nuit. ${MOB?'Touche':'Clique sur'} un habitant pour voir son <b>nom</b>, son métier, son logement et son humeur, et le <b>suivre</b> avec la caméra.`},
+  {t:'Production en chaîne et quartiers',x:'Les bâtiments s’entraident : un <b>moulin près des fermes</b>, une <b>boulangerie près du moulin</b>, une <b>boucherie près de l’élevage</b>… jusqu’à +50 %. Les maisons veulent de l’<b>eau</b>, des <b>commerces</b>, des <b>loisirs</b>, un lieu de <b>culte</b>, une <b>école</b> et la <b>santé</b> à proximité : chaque besoin couvert donne +10 % d’habitants. Tout est indiqué dans la fiche du bâtiment.'},
+  {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
+  {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
+  {s:'#cats',t:'Merveilles et territoire',x:'L’onglet <b>Merveilles</b> propose 4 grands monuments sur 3×3 cases (Phare, Cathédrale, Colisée, Tour de l’horloge), chacun avec un gros bonus. Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b> : chênes millénaires, filons d’or et cristaux.'},
+  {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
+  {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
+  {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
+  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, et les <b>options</b> : sons, musique, météo et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
 ];
 let tutoI=-1;
 function startTuto(){tutoI=0;$('tuto').hidden=false;showTuto()}
 function endTuto(){tutoI=-1;$('tuto').hidden=true;try{localStorage.setItem('mc_tuto_done','1')}catch(_){}}
 function showTuto(){const st=TUTO[tutoI],spot=$('tspot'),card=$('tcardT');
-  if(st.s==='#build'||st.s==='#cats'){$('build').classList.remove('collapsed');buildCards();updateCards()}
+  if(st.s==='#build'||st.s==='#cats'||st.s==='#cards'){$('build').classList.remove('collapsed');buildCards();updateCards()}
   card.innerHTML=`<div class="tstep">Étape ${tutoI+1} / ${TUTO.length}</div><h3>${st.t}</h3><p>${typeof st.x==='function'?st.x():st.x}</p><div class="trow"><button class="btn dark" id="tSkip">${tutoI===TUTO.length-1?'Fermer':'Passer le tutoriel'}</button>${tutoI?'<button class="btn dark" id="tPrev">Précédent</button>':''}<button class="btn gold" id="tNext">${tutoI===TUTO.length-1?'Jouer':'Suivant'}</button></div>`;
   const el=st.s&&document.querySelector(st.s),r=el&&el.getClientRects().length?el.getBoundingClientRect():null;
-  if(r&&r.width){const p=6;Object.assign(spot.style,{display:'block',left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'});
+  if(r&&r.width&&r.right>0&&r.left<innerWidth&&r.bottom>0&&r.top<innerHeight){const p=6;Object.assign(spot.style,{display:'block',left:r.left-p+'px',top:r.top-p+'px',width:r.width+p*2+'px',height:r.height+p*2+'px'});
     const cw=Math.min(380,innerWidth-24);card.style.width=cw+'px';card.style.transform='none';const ch=card.offsetHeight||220;let x=r.left+r.width/2-cw/2,y=r.bottom+14;if(y+ch>innerHeight-10)y=r.top-ch-14;if(y<10)y=Math.min(innerHeight-ch-10,r.bottom+14);
     if(r.height>innerHeight*.5){y=innerHeight/2-ch/2;x=r.right+14>innerWidth-cw?r.left-cw-14:r.right+14}
     Object.assign(card.style,{left:clamp(x,12,innerWidth-cw-12)+'px',top:clamp(y,10,innerHeight-ch-10)+'px',width:cw+'px',transform:'none'});$('tuto').classList.remove('dim')}
@@ -1804,7 +1860,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=19;let updShown=false;
+const GAME_VERSION=20;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -1825,7 +1881,7 @@ function chooseTheme(title,cb){const m=$('mbox');dashOpen=false;m.classList.add(
 
 /* ---------- start ---------- */
 function start(){refreshCats();buildCards();updateCards();if(!playing)maybeProposeInstall();playing=true;$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
-$('playBtn').addEventListener('click',()=>{if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);start()});else start()});$('loadBtn').addEventListener('click',openSaves);$('tutoBtn').addEventListener('click',()=>{const go=()=>{start();setTimeout(startTuto,300)};if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);go()});else go()});$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
+$('acctTitle').addEventListener('click',openAccount);$('playBtn').addEventListener('click',()=>{if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);start()});else start()});$('loadBtn').addEventListener('click',openSaves);$('tutoBtn').addEventListener('click',()=>{const go=()=>{start();setTimeout(startTuto,300)};if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);go()});else go()});$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
 $('newBtn').addEventListener('click',()=>{if(loadSave())confirmNew();else chooseTheme('Choisis le style de ton village',t=>{fresh=false;theme=t;newGame();setTheme(t);start()})});
 const saved=loadSave();
 if(saved){loadGame(saved);$('playBtn').textContent='Continuer'}else{newGame();fresh=true}
