@@ -239,7 +239,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
       <div><b>ZQSD · A/E</b> : bouger · tourner</div>
       <div><b>Clic bâtiment</b> : récolter + améliorer</div>
       <div><b>Clic arbre / rocher</b> : bois, pierre</div>
-      <div><b>R</b> : tourner · <b>U</b> : améliorer (50 niveaux, 50 styles)</div>
+      <div><b>R</b> : tourner · <b>U</b> : améliorer (100 niveaux)</div>
       <div><b>Glisser</b> : tracer des routes</div>
     </div>
   </div>
@@ -471,7 +471,7 @@ const decorMeshList=()=>{const a=[];for(const ch of chunks.values())a.push(...ch
 
 /* ---------- building models ---------- */
 const ROOFS=['roofR','roofBr','roofG','roofR'];
-const MAXL=50;
+const MAXL=100,HALLMAX=50,HCAPMAX=25;
 const FAM=[{n:'Rustique',a:0},{n:'Village',a:1},{n:'Pierre',a:2},{n:'Brique',a:1,roofH:1.25},{n:'Méditerranée',a:1,roofH:.6,shutters:1},
   {n:'Nordique',a:1,roofH:1.35},{n:'Gothique',a:2,roofH:1.9,finial:'metal',win:'stained',cloth:'clothRed'},{n:'Orient',a:2,roofH:.75,eaves:1,lanterns:1,cloth:'clothRed'},
   {n:'Marbre',a:3},{n:'Royal',a:3,finial:'gold',win:'crystal',cloth:'clothPurple'}];
@@ -539,6 +539,17 @@ const THEMES={
     {n:'Royaume doré',a:3,w:'marble',wc:'#fff8e0',r:'slate',rc:'#ffd060',t:'#f5c84e',win:'crystal',finial:'gold',roofH:1.4}]},
 };
 let theme='classique';
+const EXT=[
+  {n:'Citadelle',a:2,w:'stone',wc:'#d8d0c0',r:'slate',rc:'#3a4a6a',t:'#c8b070',roofH:1.5,finial:'metal'},
+  {n:'Ivoire',a:3,w:'marble',wc:'#fff8e8',r:'slate',rc:'#c09060',t:'#e8c880',finial:'gold'},
+  {n:'Obsidienne',a:2,w:'stone',wc:'#5a5866',r:'slate',rc:'#2a2838',t:'#b08cff',win:'crystal',roofH:1.6,finial:'gold'},
+  {n:'Céladon',a:3,w:'marble',wc:'#e4f6ec',r:'slate',rc:'#58b090',t:'#f0c24a',roofH:1.1},
+  {n:'Bronze antique',a:3,w:'marble',wc:'#f6e6d0',r:'slate',rc:'#b07a40',t:'#c88a40',finial:'gold'},
+  {n:'Aurore',a:3,w:'marble',wc:'#fff0f4',r:'slate',rc:'#ff9aa8',t:'#ffd080',win:'crystal',roofH:1.3},
+  {n:'Azur',a:3,w:'marble',wc:'#f0f6ff',r:'slate',rc:'#3a78ff',t:'#e8f0ff',win:'crystal',finial:'gold',roofH:1.4},
+  {n:'Étoilé',a:3,w:'marble',wc:'#e8e8ff',r:'slate',rc:'#3a2a80',t:'#ffe08a',win:'crystal',finial:'gold',roofH:1.6},
+  {n:'Soleil d’or',a:3,w:'marble',wc:'#fff4d8',r:'slate',rc:'#ffc830',t:'#ffd84a',win:'crystal',finial:'gold',roofH:1.5},
+  {n:'Éternel',a:3,w:'marble',wc:'#ffffff',r:'slate',rc:'#f8f8ff',t:'#ffe8a0',win:'crystal',finial:'gold',roofH:1.7}];
 const ROMAN=['I','II','III','IV','V'],VSH=[[0,0],[.06,.03],[-.07,-.04],[.12,-.06],[-.12,.06]];
 function shade(hex,dl,dh){const c=new THREE.Color(hex),h={};c.getHSL(h);c.setHSL((h.h+dh+1)%1,h.s,clamp(h.l+dl,.05,.97));return '#'+c.getHexString()}
 function setTheme(t){theme=THEMES[t]?t:'classique';for(const k in STC)delete STC[k];for(const b of blds)makeVisual(b);if(typeof makeThumbs==='function'&&cardsReady){makeThumbs();buildCards();updateCards()}}
@@ -546,12 +557,12 @@ let cardsReady=false;
 
 function tmat(tex,c){const k=tex+c;if(!TMC[k]){const[t,b,r]=TT[tex];TMC[k]=SM({map:T[t],bumpMap:T[t],bumpScale:b*.012,color:lin(c),roughness:r})}return TMC[k]}
 function pmat(c,m){const k=c+m;return PMC[k]||(PMC[k]=SM({color:lin(c),metalness:m?.3:0,roughness:m?.3:.6}))}
-function styleOf(l){l=clamp(l|0,1,MAXL);if(STC[l])return STC[l];const TH=THEMES[theme];
+function styleOf(l){l=clamp(l|0,1,MAXL);if(STC[l])return STC[l];const TH=l>50?{n:'Légendaire',fams:EXT}:THEMES[theme];if(l>50)l-=50;
   if(TH&&TH.fams){const li=l-1,fi=Math.floor(li/5),v=li%5,F=TH.fams[fi],[dl,dh]=VSH[v];
     const W=tmat(F.w,v?shade(F.wc,dl*.6,dh*.15):F.wc),Rf=tmat(F.r,v?shade(F.rc,-dl*.7,dh*.3):F.rc),Tr=pmat(F.t,F.a===3),map={};
     map[['logs','plaster','stone','marble'][F.a]]=W;for(const r of['thatch','roofR','roofBr','roofG','roofB','roofBlue'])map[r]=Rf;
     map.frame=Tr;map.shutter=Tr;if(F.a===3)map.gold=Tr;if(fi>=1)map.beam=Tr;map.red=W;if(F.win)map.win=MAT[F.win];if(F.eaves){map.cloth=MAT.clothRed;map.metal=MAT.lacquer}
-    return STC[l]={n:F.n+' '+ROMAN[v],fam:TH.n,a:F.a,map,roofH:F.roofH,finial:F.finial,eaves:F.eaves,lanterns:F.lanterns,shutters:F.shutters}}
+    return STC[l+(TH.fams===EXT?50:0)]={n:F.n+' '+ROMAN[v],fam:TH.n,a:F.a,map,roofH:F.roofH,finial:F.finial,eaves:F.eaves,lanterns:F.lanterns,shutters:F.shutters}}
   const li=l-1,fi=Math.floor(li/5),F=FAM[fi],L=LV[li];
   const W=tmat(L[1],L[2]),Rf=tmat(L[3],L[4]),Tr=pmat(L[5],F.a===3),map={};
   map[['logs','plaster','stone','marble'][F.a]]=W;for(const r of['thatch','roofR','roofBr','roofG','roofB','roofBlue'])map[r]=Rf;
@@ -586,7 +597,7 @@ function model(t,l,ghost,v){
   const flag=(x,y,z,c='cloth',h=.26)=>{Cy('metal',.006,.006,h,x,y,z,5);B(c,.13,.075,.004,x+.065,y+h-.09,z)};
   const archer=(x,y,z)=>{Cy('cloth',.035,.045,.12,x,y,z,8);S(SKIN[0],.03,x,y+.16,z)};
   const WD=!!(DEF[t]&&DEF[t].wonder);const ST=styleOf(WD?36:Math.max(1,l)),tr=ST.a,s=(Math.max(1,l)-1)%5,W=WALL[tr],RF=ROOFT[tr],BS=BASE[tr],TM=TRIM[tr];
-  const smoke=[];
+  l=Math.min(l,50);const smoke=[];
   const fence=(x0,z0,x1,z1,n,m)=>{for(let k=0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n;Cy(m,.01,.01,.12,x,0,z,5)}const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(-(z1-z0),x1-x0);for(const y of[.05,.09])add(boxUV(L,.012,.012),m,(x0+x1)/2,y,(z0+z1)/2,0,a,0)};
   const house=(w,d,f,x,z,o={})=>{const fh=o.fh||.27,y0=.05,top=y0+fh*f,wl=o.wall||W,fm=tr===0?'beam':TM;B(BS,w+.05,.3,d+.05,x,-.25,z);B(wl,w,fh*f,d,x,y0,z);
     if(tr<=1)for(const sx of[-1,1])for(const sz of[-1,1])B('beam',.03,fh*f,.03,x+sx*w/2,y0,z+sz*d/2);
@@ -822,6 +833,45 @@ function model(t,l,ghost,v){
   case 'banc':{B('wood',.32,.025,.1,0,.1,0);B('wood',.32,.08,.015,0,.13,-.045);for(const sx of[-1,1])B('metal',.02,.12,.09,sx*.13,0,0);break}
   case 'cloture':{fence(-.5,0,.5,0,4,'wood');break}
   case 'fleurs':{B('stone',.56,.07,.3,0,0,0);B('#5a3a20',.5,.075,.24,0,0,0);const fc=['#ff5a7a','#ffd23f','#ffffff','#8a6bff','#ff8a3d'];for(let k=0;k<12;k++){const x=-.2+(k%6)*.08,z=-.06+(k>>2)%2*.1+((k*7)%3)*.02;Cy('#3f8a3a',.004,.004,.06,x,.07,z,4);S(fc[k%5],.022,x,.14,z)}break}
+  case 'manoir':{const f=2+(tr>=2?1:0);house(.62,.5,f,-.08,-.14,{rh:.28});house(.3,.36,f-1,.36,.02,{rh:.2,door:false,alongZ:true});
+    B('lawn',.96,.02,.3,0,-.01,.34);for(const x of[-.3,0,.3])S('#3f6b27',.06,x,.08,.4);B('path',.12,.025,.3,-.08,-.005,.34);
+    B('brick',.07,.22,.07,-.3,.05+.27*f+.1,-.25);smoke.push([-.3,.36+.27*f,-.25]);if(tr>=2){Cy(W,.09,.1,.6+.27*f,.38,.05,-.33,10);Co(RF,.13,.3,.38,.65+.27*f,-.33,10);flag(.38,.95+.27*f,-.33)}break}
+  case 'auberge':{const top=house(.66,.48,2,0,-.14,{rh:.24});B('brick',.07,.2,.07,.22,top+.05,-.2);smoke.push([.22,top+.3,-.2]);
+    Cy('beam',.012,.012,.34,.36,.05,.18,6);B('beam',.16,.012,.012,.3,.38,.18);B('wood',.12,.09,.012,.28,.28,.18);S('gold',.02,.28,.28,.19);
+    B('wood',.3,.18,.26,-.3,.05,.28);roof('thatch','wood',.3,.26,.12,-.3,.23,.28,false,.03);for(const x of[.1,.2])Cy('wood',.035,.035,.06,x,.05,.32,10);break}
+  case 'thermes':{B(BS,.96,.3,.96,0,-.25,0);B(tr>=3?'marble':'stone',.96,.04,.96,0,.04,0);B('stone',.62,.06,.42,0,.06,.16);B('water',.56,.04,.36,0,.08,.16);
+    for(let k=0;k<6;k++){const x=-.32+k*.128;for(const z of[-.08,.42])Cy(tr>=3?'marble':'stone',.025,.03,.36,x,.08,z,10)}
+    B(tr>=3?'marble':'stone',.72,.04,.06,0,.44,-.08);B(tr>=3?'marble':'stone',.72,.04,.06,0,.44,.42);
+    B(W,.8,.42,.3,0,.08,-.3);Dome(RF,.17,0,.5,-.3);Cy(TM,.18,.18,.04,0,.48,-.3,16);for(const x of[-.25,.25])win(x,.26,-.15,'z+',TM);break}
+  case 'theatre':{B(BS,.96,.3,.96,0,-.25,0);B('stone',.96,.03,.96,0,.04,0);
+    for(let r=0;r<4;r++){const R=.26+r*.1;for(let a=-70;a<=70;a+=14){const t=a*Math.PI/180;B(r%2?'stone':BS,.09,.05+r*.05,.08,Math.sin(t)*R,.06,.08+Math.cos(t)*R*.9,t)}}
+    B('wood',.6,.06,.24,0,.06,-.18);B(W,.8,.5,.08,0,.06,-.36);roof(RF,W,.8,.08,.12,0,.56,-.36,false,.02);for(const x of[-.3,-.1,.1,.3])Cy(tr>=3?'marble':'stone',.025,.03,.42,x,.06,-.3,10);
+    B('red',.5,.3,.01,0,.12,-.315);flag(-.38,.56,-.36,'red',.3);flag(.38,.56,-.36,'cloth',.3);break}
+  case 'banque':{const P=tr>=2?'marble':W;B(BS,.9,.3,.72,0,-.25,0);for(let k=0;k<3;k++)B(BS,.6-k*.0,.03,.1,0,.05+k*.03,.32-k*.05);B(P,.7,.5,.44,0,.05,-.08);
+    for(let k=0;k<5;k++)Cy(P,.03,.035,.46,-.28+k*.14,.14,.2,12);B(P,.74,.05,.12,0,.6,.2);roof(RF,P,.74,.12,.12,0,.65,.2,false,.02);roof(RF,P,.7,.44,.16,0,.55,-.08,false);
+    B('gold',.08,.08,.01,0,.69,.27);B('dark',.14,.24,.02,0,.14,.14);for(const x of[-.22,.22]){win(x,.36,.14,'z+',TM)}if(tr>=3)Dome('gold',.12,0,.7,-.08);break}
+  case 'menuiserie':{house(.46,.36,1,-.22,-.24,{rh:.2});B(BS,.5,.3,.4,.2,-.25,.18);for(const x of[.02,.38])for(const z of[.02,.34])Cy('beam',.015,.015,.34,x,.05,z,6);roof(RF,'beam',.44,.4,.12,.2,.39,.18,false,.04);
+    for(let k=0;k<4;k++)B('wood',.3,.025,.07,.2,.05+k*.027,.1);for(let k=0;k<3;k++)add(new THREE.CylinderGeometry(.03,.03,.36,8),'trunk',.2,.07+k*.05,.3,0,0,Math.PI/2);
+    add(new THREE.CylinderGeometry(.07,.07,.01,16),'metal',-.05,.2,.22,Math.PI/2,0,0,1,1,1,true);B('wood',.16,.1,.1,-.05,.05,.22);break}
+  case 'tuilerie':{house(.42,.34,1,-.24,-.24,{rh:.18});B(BS,.9,.3,.9,0,-.25,0);Cy('brick',.22,.26,.36,.2,.05,-.08,14);Dome('brick',.22,.2,.41,-.08);B('dark',.1,.12,.02,.2,.05,.17);
+    Cy('brick',.05,.06,.7,.36,.05,-.3,8);smoke.push([.36,.8,-.3]);for(let k=0;k<3;k++)for(let j=0;j<4;j++)B(j%2?'roofR':'brick',.12,.03,.08,-.25+k*.14,.05+j*.032,.3);break}
+  case 'vignoble':{B('lawn',.96,.03,.96,0,-.015,0);for(let r=0;r<4;r++){const z=-.38+r*.18;B('#5a3a20',.72,.02,.06,-.08,.0,z);for(let k=0;k<6;k++){const x=-.4+k*.13;Cy('beam',.008,.008,.16,x,.01,z,4);S('#4f7a2a',.045,x,.15,z,1,.8,1);S('#6a2a6a',.02,x+.02,.1,z+.03)}}
+    house(.26,.24,1,.34,.34,{rh:.14});for(let k=0;k<2;k++)Cy('wood',.05,.05,.08,.18+k*.08,.05,.42,10);break}
+  case 'rucher':{B('lawn',.96,.03,.96,0,-.015,0);for(let k=0;k<6;k++){const x=-.32+(k%3)*.2,z=-.2+Math.floor(k/3)*.26;B('wood',.04,.06,.04,x,0,z);B(k%2?'white':'#e8c860',.1,.12,.1,x,.06,z);B('roofR',.12,.02,.12,x,.18,z)}
+    const fc=['#ff5a7a','#ffd23f','#ffffff','#8a6bff'];for(let k=0;k<14;k++){const x=-.42+(k*.067),z=.3+((k*7)%3)*.05;Cy('#3f8a3a',.004,.004,.06,x,.01,z,4);S(fc[k%4],.02,x,.08,z)}
+    house(.24,.2,1,.32,-.34,{rh:.12});break}
+  case 'universite':{const f=2+(tr>=2?1:0),fh=.27,top=.05+fh*f;B(BS,.96,.3,.8,0,-.25,0);B(W,.86,fh*f,.46,0,.05,-.1);
+    for(let k=0;k<f;k++){const y=.05+fh*k+.09;for(let j=0;j<6;j++){const x=-.36+j*.144;if(k===0&&Math.abs(x)<.1)continue;win(x,y,.13,'z+',TM)}}
+    for(let k=0;k<4;k++)Cy(tr>=3?'marble':BS,.025,.03,fh*f,-.15+k*.1,.05,.2,10);roof(RF,W,.86,.46,.2,0,top,-.1,false);
+    B(W,.24,top+.3,.24,0,.05,-.1);Dome(tr>=3?'gold':RF,.13,0,top+.35,-.1);Cy('gold',.008,.008,.12,0,top+.48,-.1,4);flag(.4,top,-.32);B('beam',.12,.2,.02,0,.05,.135);
+    B('lawn',.96,.02,.16,0,-.01,.32);break}
+  case 'chateau':{B(BS,2.9,.32,2.9,0,-.27,0);B('lawn',2.9,.03,2.9,0,.03,0);const P=tr>=3?'marble':'stone';
+    for(const k of[-1,1]){B(P,2.3,.55,.16,0,.05,k*1.15);B(P,.16,.55,2.3,k*1.15,.05,0);for(let j=0;j<9;j++){const o=-1.05+j*.26;B(P,.1,.1,.18,o,.6,k*1.15);B(P,.18,.1,.1,k*1.15,.6,o)}}
+    for(const sx of[-1,1])for(const sz of[-1,1]){Cy(P,.26,.28,1.0,sx*1.15,.05,sz*1.15,14);Co(RF,.32,.6,sx*1.15,1.05,sz*1.15,14);flag(sx*1.15,1.62,sz*1.15,'red',.3)}
+    B('dark',.3,.34,.05,0,.05,1.2);B(P,.5,.75,.3,0,.05,1.18);for(const sx of[-1,1]){Cy(P,.14,.15,.95,sx*.27,.05,1.2,12);Co(RF,.18,.35,sx*.27,1.0,1.2,12)}
+    B(W,.95,1.2,.8,0,.05,-.2);roof(RF,W,.95,.8,.45,0,1.25,-.2,false,.06,.05);for(let k=0;k<3;k++)for(const y of[.4,.8])win(-.3+k*.3,y,.2,'z+',TM,.1,.16);
+    Cy(W,.2,.22,1.9,.35,.05,-.45,14);Co(RF,.26,.7,.35,1.95,-.45,14);B('gold',.02,.25,.02,.35,2.65,-.45);flag(-.3,1.25,-.5,'red',.45);
+    for(const x of[-.6,.6])S('#3f6b27',.12,x,.15,.5);break}
   case 'rempart':{B('stone',1,.5,.34,0,0,0);B('stone',1.02,.05,.38,0,.5,0);for(let k=0;k<4;k++)B('stone',.15,.12,.38,-.375+k*.25,.55,0);break}
   case 'cathedrale':{B(BS,2.9,.32,2.9,0,-.27,0);B('cobble',2.9,.03,2.9,0,.04,0);const nh=1.15;
     B(W,1.0,nh,2.1,0,.05,-.25);roof(RF,W,1.0,2.1,.55,0,.05+nh,-.25,true,.08,.05);B(W,2.1,nh*.85,.7,0,.05,-.45);roof(RF,W,2.1,.7,.5,0,.05+nh*.85,-.45,false,.08,.05);
@@ -857,7 +907,7 @@ function model(t,l,ghost,v){
   const g=new THREE.Group(),by=new Map();
   for(const p of parts){if(!by.has(p.mat))by.set(p.mat,[]);by.get(p.mat).push(p.geo.clone().applyMatrix4(p.M))}
   g.userData.smoke=smoke;
-  for(const[m,list]of by){const me=new THREE.Mesh(mergeGeos(list),m);if(!ghost){me.castShadow=true;me.receiveShadow=true}g.add(me)}
+  for(const[m,list]of by){const me=new THREE.Mesh(mergeGeos(list),m);if(!ghost){me.castShadow=true;me.receiveShadow=true;me.userData.st=1}g.add(me)}
   for(const sp of spins){const me=new THREE.Mesh(sp.geo,sp.mat);me.applyMatrix4(sp.M);me.userData.spin=sp.kind===true?1:sp.kind;me.castShadow=!ghost&&sp.kind!=='beam';g.add(me)}
   return g}
 function disposeGroup(g){g.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose()})}
@@ -883,40 +933,58 @@ Object.assign(DEF,{
   immeuble:{n:'Maisons en rangée',d:"Trois maisons serrées sur une seule case : beaucoup d'habitants, mais un peu moins de bonheur.",cost:l=>sc({bois:90,pierre:60,nourriture:40},l),time:l=>6+3*l,count:h=>Math.floor(h/2),unlock:4},
   puits:{n:'Puits / fontaine',d:"L'eau du village. Devient une grande fontaine en style Pierre. Ajoute du bonheur.",cost:l=>sc({pierre:40,bois:10},l),time:l=>3+2*l,count:h=>h+1,unlock:1},
   taverne:{n:'Taverne',d:"On s'y retrouve le soir : beaucoup de bonheur et un peu d'or.",prod:'or',rate:.35,workers:2,cost:l=>sc({bois:80,pierre:40,nourriture:40},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:2},
-  eglise:{n:'Église',d:"Son clocher domine le village. Gros bonus de bonheur.",cost:l=>sc({pierre:120,or:60,nourriture:50},l),time:l=>8+3*l,count:h=>1+(h>=8),unlock:3},
+  eglise:{n:'Église',d:"Son clocher domine le village. Gros bonus de bonheur.",cost:l=>sc({pierre:120,or:60,nourriture:50},l),time:l=>8+3*l,count:h=>1+(h>=8)+(h>=18),unlock:3},
   boulangerie:{n:'Boulangerie',d:"Four à pain : produit beaucoup de nourriture.",prod:'nourriture',rate:1.0,workers:2,cost:l=>sc({bois:60,pierre:30},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:1},
   moulin:{n:'Moulin à vent',d:"Moud le grain. Produit de la nourriture, bonus en Plaine.",prod:'nourriture',rate:.6,workers:1,bonus:['plaine'],cost:l=>sc({bois:80,pierre:20},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:3},
   boucherie:{n:'Boucherie',d:"Étal de viandes : produit de la nourriture.",prod:'nourriture',rate:.9,workers:2,cost:l=>sc({bois:60,or:30},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:3},
   elevage:{n:'Élevage',d:"Enclos avec vaches, moutons et cochons. Produit de la nourriture, bonus en Plaine.",prod:'nourriture',rate:.8,workers:2,bonus:['plaine'],cost:l=>sc({bois:70,or:20},l),time:l=>5+3*l,count:h=>Math.ceil(h/2),unlock:2},
   port:{n:'Port de pêche',d:"À poser au bord d'un lac : produit du poisson (nourriture).",prod:'nourriture',rate:1.0,workers:2,cost:l=>sc({bois:90,pierre:20},l),time:l=>5+3*l,count:h=>Math.ceil(h/3),unlock:2,water:1},
   jardin:{n:'Jardin et verger',d:"Potager, arbres fruitiers et ruches : un peu de nourriture et de bonheur.",prod:'nourriture',rate:.4,workers:1,cost:l=>sc({bois:30,or:10},l),time:l=>3+2*l,count:h=>h+1,unlock:1},
-  marche:{n:'Marché',d:"Étals colorés : rapporte de l'or et permet d'échanger tes ressources.",prod:'or',rate:.3,workers:2,cost:l=>sc({bois:100,or:50},l),time:l=>6+3*l,count:()=>1,unlock:2},
-  forge:{n:'Forge',d:"Réduit le coût de toutes les constructions et améliorations (-1 % par niveau, max -30 %).",cost:l=>sc({pierre:100,bois:60},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:3},
-  ecole:{n:'École',d:"Habitants mieux formés : +2 % de production par niveau (max +50 %).",cost:l=>sc({bois:100,pierre:80,nourriture:50},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:3},
-  dispensaire:{n:'Dispensaire',d:"Soigne les habitants : la population grandit plus vite (+5 % par niveau).",cost:l=>sc({pierre:90,or:60,nourriture:60},l),time:l=>6+3*l,count:h=>1+(h>=8),unlock:4},
-  pompiers:{n:'Caserne de pompiers',d:"Rassure les habitants : bonus de bonheur.",cost:l=>sc({bois:90,pierre:70,nourriture:40},l),time:l=>6+3*l,count:()=>1,unlock:4},
-  bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80,nourriture:50},l),time:l=>7+3*l,count:()=>1,unlock:5},
+  marche:{n:'Marché',d:"Étals colorés : rapporte de l'or et permet d'échanger tes ressources.",prod:'or',rate:.3,workers:2,cost:l=>sc({bois:100,or:50},l),time:l=>6+3*l,count:h=>1+(h>=12)+(h>=22),unlock:2},
+  forge:{n:'Forge',d:"Réduit le coût de toutes les constructions et améliorations (-1 % par niveau, max -30 %).",cost:l=>sc({pierre:100,bois:60},l),time:l=>6+3*l,count:h=>1+(h>=8)+(h>=18),unlock:3},
+  ecole:{n:'École',d:"Habitants mieux formés : +2 % de production par niveau (max +50 %).",cost:l=>sc({bois:100,pierre:80,nourriture:50},l),time:l=>6+3*l,count:h=>1+(h>=8)+(h>=18),unlock:3},
+  dispensaire:{n:'Dispensaire',d:"Soigne les habitants : la population grandit plus vite (+5 % par niveau).",cost:l=>sc({pierre:90,or:60,nourriture:60},l),time:l=>6+3*l,count:h=>1+(h>=8)+(h>=18),unlock:4},
+  pompiers:{n:'Caserne de pompiers',d:"Rassure les habitants : bonus de bonheur.",cost:l=>sc({bois:90,pierre:70,nourriture:40},l),time:l=>6+3*l,count:h=>1+(h>=12)+(h>=22),unlock:4},
+  bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80,nourriture:50},l),time:l=>7+3*l,count:h=>1+(h>=15),unlock:5},
   route:{n:'Route pavée',d:"Les habitants marchent plus vite dessus. Pose-en autant que tu veux.",cost:()=>({pierre:2}),time:()=>0,count:()=>999,unlock:1,instant:1,maxl:1},
-  place:{n:'Place du village',d:"Pavés, statue, bancs et lampadaires. Bonus de bonheur.",cost:l=>sc({pierre:80,or:40},l),time:l=>5+2*l,count:h=>1+(h>=6),unlock:2},
+  place:{n:'Place du village',d:"Pavés, statue, bancs et lampadaires. Bonus de bonheur.",cost:l=>sc({pierre:80,or:40},l),time:l=>5+2*l,count:h=>1+(h>=6)+(h>=16),unlock:2},
   lampadaire:{n:'Lampadaire',d:"S'allume la nuit.",cost:()=>({pierre:5,or:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
   banc:{n:'Banc',d:"Pour se reposer.",cost:()=>({bois:8}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
   fleurs:{n:'Massif de fleurs',d:"Égaye les rues.",cost:()=>({bois:5,nourriture:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
   statue:{n:'Statue',d:"Un héros du village.",cost:()=>({pierre:30}),time:()=>0,count:()=>40,unlock:1,instant:1,maxl:1},
+  manoir:{n:'Manoir',d:"Grande demeure : loge beaucoup d'habitants et ajoute du bonheur.",cost:l=>sc({bois:220,pierre:180,or:120,nourriture:80},l),time:l=>10+3*l,count:h=>Math.max(0,Math.floor((h-10)/3)),unlock:12},
+  auberge:{n:'Auberge',d:"Accueille les voyageurs : de l'or, du bonheur, et les caravanes passent plus souvent.",prod:'or',rate:.45,workers:2,cost:l=>sc({bois:140,pierre:80,nourriture:60},l),time:l=>7+3*l,count:h=>Math.ceil((h-5)/4),unlock:6},
+  thermes:{n:'Thermes',d:"Bains chauds et colonnes : gros bonus de bonheur. Compte comme lieu de loisirs et de santé.",cost:l=>sc({pierre:200,or:120},l),time:l=>8+3*l,count:h=>Math.ceil((h-9)/5),unlock:10},
+  theatre:{n:'Théâtre',d:"Spectacles pour tout le village : beaucoup de bonheur. Compte comme lieu de loisirs.",cost:l=>sc({pierre:180,bois:140,or:140},l),time:l=>9+3*l,count:h=>Math.ceil((h-13)/5),unlock:14},
+  banque:{n:'Banque',d:"Coffres solides : produit de l'or (intérêts) et augmente le stockage d'or.",prod:'or',rate:.5,workers:2,cost:l=>sc({pierre:220,or:200},l),time:l=>9+3*l,count:h=>Math.ceil((h-8)/6),unlock:9},
+  menuiserie:{n:'Menuiserie',d:"Transforme les troncs : produit du bois, +50 % près d'une scierie.",prod:'bois',rate:.7,workers:2,cost:l=>sc({or:90,pierre:60},l),time:l=>6+3*l,count:h=>Math.ceil((h-6)/3),unlock:7},
+  tuilerie:{n:'Tuilerie',d:"Four à tuiles et à briques : produit de la pierre, +50 % près d'une carrière.",prod:'pierre',rate:.6,workers:2,cost:l=>sc({or:90,bois:90},l),time:l=>6+3*l,count:h=>Math.ceil((h-7)/3),unlock:8},
+  vignoble:{n:'Vignoble',d:"Vignes et pressoir : le vin rapporte de l'or. Bonus en Plaine et dans le Désert.",prod:'or',rate:.35,workers:2,bonus:['plaine','desert'],cost:l=>sc({bois:80,nourriture:40},l),time:l=>5+3*l,count:h=>Math.ceil((h-4)/3),unlock:5},
+  rucher:{n:'Rucher',d:"Ruches et fleurs : produit du miel (nourriture), +30 % près d'un jardin.",prod:'nourriture',rate:.55,workers:1,cost:l=>sc({bois:50,or:20},l),time:l=>4+3*l,count:h=>Math.ceil((h-3)/2),unlock:4},
+  universite:{n:'Université',d:"Savants et ingénieurs : +1 % de production du village par niveau (max +40 %), en plus de l'école.",cost:l=>sc({pierre:300,or:250,bois:150},l),time:l=>12+3*l,count:h=>1+(h>=22),unlock:16},
   rempart:{n:'Rempart',d:"Mur de pierre : ralentit les pillards et réduit le pillage (-1 % par segment, max -40 %). Tourne-le avec R.",cost:()=>({pierre:8}),time:()=>0,count:()=>400,unlock:2,instant:1,maxl:1,def:1},
-  cathedrale:{n:'Cathédrale',d:"Merveille (3×3). Immense bonus de bonheur (+25) et compte comme lieu de culte pour tout le quartier.",cost:()=>({or:2200,pierre:2600,bois:1000,nourriture:1200}),time:()=>180,count:()=>1,unlock:6,maxl:1,wonder:1},
-  colisee:{n:'Colisée',d:"Merveille (3×3). Spectacles : +15 de bonheur et +25 % d'impôts.",cost:()=>({or:2600,pierre:3000,nourriture:1500}),time:()=>200,count:()=>1,unlock:7,maxl:1,wonder:1},
-  phare:{n:'Grand phare',d:"Merveille (3×3). Guide les marchands : +10 % de production partout et caravanes plus fréquentes.",cost:()=>({or:1500,pierre:1800,bois:800,nourriture:800}),time:()=>160,count:()=>1,unlock:5,maxl:1,wonder:1},
-  horloge:{n:"Tour de l'horloge",d:"Merveille (3×3). Rythme le village : constructions et améliorations 20 % plus rapides.",cost:()=>({or:2400,pierre:2000,bois:1500,nourriture:1000}),time:()=>200,count:()=>1,unlock:8,maxl:1,wonder:1},
+  phare:{n:'Grand phare',d:"1re merveille (3×3). Guide les marchands : +10 % de production partout et caravanes plus fréquentes.",cost:()=>({or:20000,pierre:20000,bois:15000,nourriture:10000}),time:()=>600,count:()=>1,unlock:10,maxl:1,wonder:1,wn:1},
+  horloge:{n:"Tour de l'horloge",d:"2e merveille (3×3). Rythme le village : constructions et améliorations 20 % plus rapides.",cost:()=>({or:80000,pierre:70000,bois:60000,nourriture:40000}),time:()=>900,count:()=>1,unlock:20,maxl:1,wonder:1,wn:2},
+  cathedrale:{n:'Cathédrale',d:"3e merveille (3×3). Immense bonus de bonheur (+25) et lieu de culte pour tout le quartier.",cost:()=>({or:200000,pierre:220000,bois:120000,nourriture:120000}),time:()=>1200,count:()=>1,unlock:30,maxl:1,wonder:1,wn:3},
+  colisee:{n:'Colisée',d:"4e merveille (3×3). Grands spectacles : +15 de bonheur et +25 % d'impôts.",cost:()=>({or:450000,pierre:500000,bois:250000,nourriture:300000}),time:()=>1500,count:()=>1,unlock:40,maxl:1,wonder:1,wn:4},
+  chateau:{n:'Château royal',d:"5e et dernière merveille (3×3). Le sommet de ton royaume : +20 de bonheur et +15 % de production partout.",cost:()=>({or:1200000,pierre:1200000,bois:800000,nourriture:800000}),time:()=>1800,count:()=>1,unlock:50,maxl:1,wonder:1,wn:5},
   cloture:{n:'Clôture',d:"Délimite les jardins. Tourne-la avec R.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
-const HAP={parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,phare:3,horloge:4};
-const CATS0=[['Habitat',['maison','immeuble','puits','taverne','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin']],['Artisanat',['scierie','carriere','mine','forge','marche','entrepot']],['Services',['ecole','dispensaire','pompiers','bibliotheque']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','cloture']],['Merveilles',['phare','cathedrale','colisee','horloge']]];
+const HAP={thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
+const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','cloture']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
 let CATS=CATS0;const refreshCats=()=>{CATS=settings.raids?[...CATS0,['Défense',['tour','rempart']]]:CATS0;if(cat>=CATS.length)cat=0};
 let cat=0;
-const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1),prodMult=()=>1+Math.min(.5,.02*sumL('ecole'));
+const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')));
 for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round((t0(l)+(DEF[t].instant||DEF[t].wonder?0:.04*l*l))*timeMult()))}
-const maxOf=t=>DEF[t].maxl||MAXL;
-const LV_PER_HALL=5;const capOf=t=>t==='hall'?MAXL:(DEF[t].maxl||Math.min(MAXL,hallL()*LV_PER_HALL));
+const maxOf=t=>t==='hall'?HALLMAX:(DEF[t].maxl||MAXL);
+const WONDERS=['phare','horloge','cathedrale','colisee','chateau'];
+function wonderReq(t){const d=DEF[t];if(!d.wonder)return null;const N=d.unlock,need=Math.min(MAXL,capH(N)),prev=WONDERS[d.wn-2];
+  const miss=blds.filter(b=>!DEF[b.t].instant&&!DEF[b.t].wonder&&b.t!=='hall'&&b.l<need).length;
+  if(prev&&!cnt(prev))return{ok:false,msg:`Construis d’abord : ${DEF[prev].n}`};
+  if(hallL()<N)return{ok:false,msg:`Hôtel de ville niveau ${N}`};
+  if(miss)return{ok:false,msg:`${miss} bâtiment(s) à monter au niveau ${need}`};
+  return{ok:true}}
+const LV_PER_HALL=2;const capH=h=>Math.min(MAXL,2*h+3),hallFor=l=>Math.max(1,Math.ceil((l-3)/2));const capOf=t=>t==='hall'?HALLMAX:(DEF[t].maxl||capH(hallL()));
 const jobsOf=b=>DEF[b.t].workers+Math.floor(b.l/3);
 const SKIN=['#f1c9a5','#d9a27a','#a8714a','#6e4a32'];
 
@@ -930,22 +998,23 @@ const hall=()=>blds.find(b=>b.t==='hall');
 const hallL=()=>{const h=hall();return h?Math.max(1,h.l):1};
 const countOf=t=>blds.filter(b=>b.t===t).length;
 const cnt=(t,l=1)=>blds.filter(b=>b.t===t&&b.l>=l).length;
-const builders=()=>2+(hallL()>=4)+(hallL()>=7)+(hallL()>=12)+(hallL()>=20)+(hallL()>=30);
-const hCap=()=>Math.min(hallL(),12);
+const builders=()=>2+(hallL()>=4)+(hallL()>=7)+(hallL()>=12)+(hallL()>=20)+(hallL()>=30)+(hallL()>=40)+(hallL()>=48);
+const hCap=()=>Math.min(hallL(),HCAPMAX);
 const busy=()=>blds.filter(b=>b.state!=='ok').length;
 const sumL=t=>blds.reduce((s,b)=>s+(b.t===t?b.l:0),0);
 const capRes=()=>{let c=800+200*hallL();for(const b of blds)if(b.t==='entrepot'&&b.l>=1)c+=700*lvlMul(b.l)/(1+.02);return Math.round(c)};
-const eatRate=()=>{let n=0,l=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1){n++;l+=b.l}return .09+.0025*(n?l/n:1)};
+const capOr=()=>capRes()+blds.reduce((a,b)=>a+(b.t==='banque'&&b.l>=1?Math.round(400*lvlMul(b.l)):0),0),capK=k=>k==='or'?capOr():capRes();
+const eatRate=()=>{let n=0,l=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l>=1){n++;l+=b.l}return .09+.0025*(n?l/n:1)};
 const GROW_FOOD=8;const wellFed=()=>R.nourriture>=capRes()*.5;
-const popCap=()=>{let c=3;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1)c+=b.l*(b.t==='maison'?4:10)*(1+.1*(b.met||0));return Math.floor(c)};
+const popCap=()=>{let c=3;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1)c+=b.l*(b.t==='maison'?4:10)*(1+.1*(b.met||0));else if(b.t==='manoir'&&b.l>=1)c+=b.l*16*(1+.1*(b.met||0));return Math.floor(c)};
 function treesNear(i){const x=kx(i),z=kz(i);let n=0;for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){const d=decorAt(key(x+dx,z+dz));if(d===1||d===2)n++}return n}
 function hasBonus(t,i){const d=DEF[t];if(!d.bonus)return false;return d.bonus.includes(bioK(i))||(t==='scierie'&&treesNear(i)>=2)}
-const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*lvlMul(b.l)*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
+const prodRate=b=>{const d=DEF[b.t];if(!d.prod||b.l<1||b.fire||b.broken)return 0;return d.rate*lvlMul(b.l)*seasonMult(b)*(1+(b.chainB||0))*(cnt('phare')?1.1:1)*(cnt('chateau')?1.15:1)*(wellFed()?1.1:1)*(hasBonus(b.t,b.i)?1.5:1)*prodMult()*(isConn(b)?1.2:1)};
 const bufCap=b=>Math.max(40,prodRate(b)*150);
 function happiness(){return clamp(Math.round(happyParts().reduce((a,p)=>a+p[1],0)),0,100)}
 const canPay=c=>Object.keys(c).every(k=>R[k]>=c[k]);
 const pay=c=>{for(const k in c)R[k]-=c[k]};
-function gain(c){const cap=capRes();for(const k in c)R[k]=Math.min(cap,R[k]+c[k])}
+function gain(c){for(const k in c)R[k]=Math.min(capK(k),R[k]+c[k])}
 const missing=c=>Object.keys(c).filter(k=>R[k]<c[k]).map(k=>Math.ceil(c[k]-R[k])+' '+RN[k]).join(', ');
 const costHtml=c=>`<span class="costs">${Object.keys(c).map(k=>`<span class="cost" data-r="${k}" data-n="${c[k]}"><i class="ic ${k}"></i>${fmt(c[k])}</span>`).join('')}</span>`;
 
@@ -998,7 +1067,26 @@ function makeVisual(b){
 }
   if(!b.bub&&DEF[b.t].prod){b.bub=new THREE.Sprite(ICON[DEF[b.t].prod]);b.bub.scale.set(.45,.45,1);fx.add(b.bub)}
   b.animals=[];if(b.t==='elevage'&&b.state!=='build'){const n=2+Math.min(5,Math.floor(b.l/6));for(let k=0;k<n;k++){const a=animal(k);a.position.set(-.05+Math.random()*.4,0,-.1+Math.random()*.45);a.userData={tx:a.position.x,tz:a.position.z,w:Math.random()*3,ph:Math.random()*6};g.add(a);b.animals.push(a)}}
-  b.smokeT=Math.random();}
+  b.smokeT=Math.random();markB(b)}
+/* regroupement des bâtiments par zone (moins d'appels de dessin) */
+const batchG=new THREE.Group();scene.add(batchG);const BATCH=new Map(),batchDirty=new Set();
+const markB=b=>{if(b&&b.i!=null)batchDirty.add(chunkId(b.i))};
+function setSolo(b,on){b.solo=on;if(b.g)for(const c of b.g.children)if(c.userData.st)c.visible=on;markB(b)}
+function rebuildCell(id){const old=BATCH.get(id);if(old)for(const m of old){batchG.remove(m);m.geometry.dispose()}
+  const by=new Map();for(const b of blds){if(!b.g||chunkId(b.i)!==id)continue;if(b.solo){for(const c of b.g.children)if(c.userData.st)c.visible=true;continue}
+    b.g.updateMatrixWorld(true);for(const c of b.g.children)if(c.isMesh&&c.userData.st){const bm=batchMat(c.material);if(!by.has(bm))by.set(bm,[]);by.get(bm).push({g:c.geometry.clone().applyMatrix4(c.matrixWorld),c:bm===c.material?null:c.material.color});c.visible=false}}
+  const list=[];for(const[m,gs]of by){const me=new THREE.Mesh(mergeCol(gs,m.vertexColors),m);for(const x of gs)x.g.dispose();me.castShadow=true;me.receiveShadow=true;me.matrixAutoUpdate=false;batchG.add(me);list.push(me)}
+  if(list.length)BATCH.set(id,list);else BATCH.delete(id)}
+const BMC=new Map();let DYN=null;
+function batchMat(m){if(!DYN)DYN=new Set([winMat,MAT.stained,MAT.lamp,MAT.lantern,MAT.crystal,MAT.crop,MAT.hay,MAT.field,BEAMMAT].filter(Boolean));
+  if(DYN.has(m)||!m.color||m.vertexColors)return m;const k=[m.type,m.map&&m.map.uuid,m.bumpMap&&m.bumpMap.uuid,m.bumpScale,m.roughness,m.metalness,m.transparent,m.opacity,m.side,m.emissive?m.emissive.getHex():0,m.normalMap&&m.normalMap.uuid,m.envMapIntensity].join('|');
+  let c=BMC.get(k);if(!c){c=m.clone();c.color.set(0xffffff);c.vertexColors=true;BMC.set(k,c)}return c}
+function mergeCol(list,vc){let n=0;const gs=list.map(x=>{const g=x.g.index?x.g.toNonIndexed():x.g;n+=g.attributes.position.count;return{g,c:x.c}});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2),C=vc?new Float32Array(n*3):null;let o=0;
+  for(const{g,c}of gs){const cnt=g.attributes.position.count;P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(g.attributes.uv)U.set(g.attributes.uv.array,o*2);
+    if(C){const r=c?c.r:1,gg=c?c.g:1,bb=c?c.b:1;for(let k=0;k<cnt;k++){C[(o+k)*3]=r;C[(o+k)*3+1]=gg;C[(o+k)*3+2]=bb}}o+=cnt}
+  const r=new THREE.BufferGeometry();r.setAttribute('position',new THREE.BufferAttribute(P,3));r.setAttribute('normal',new THREE.BufferAttribute(N,3));r.setAttribute('uv',new THREE.BufferAttribute(U,2));if(C)r.setAttribute('color',new THREE.BufferAttribute(C,3));r.computeBoundingSphere();return r}
+function batchTick(){let n=0;for(const id of batchDirty){batchDirty.delete(id);rebuildCell(id);if(++n>=2)break}}
 const boxG=new THREE.BoxGeometry(1,1,1);
 const ANIM=[[['#f4f0e8',.17,.1,.09,0,.07,0],['#2a2a2a',.06,.05,.092,.03,.1,0],['#f4f0e8',.07,.07,.07,.11,.12,0],['#e8a8a0',.03,.03,.05,.15,.1,0]],
   [['#f2efe6',.15,.1,.11,0,.07,0],['#2a2a2a',.06,.06,.06,.09,.11,0]],
@@ -1013,7 +1101,7 @@ function updateLife(dt,t){
     const sm=b.g&&b.g.userData.smoke;if(sm&&sm.length&&b.state==='ok'&&puffs.length<140){b.smokeT-=dt;if(b.smokeT<=0){b.smokeT=.45+Math.random()*.3;for(const p of sm){smV.set(p[0],p[1],p[2]);b.g.localToWorld(smV);const m=new THREE.Mesh(GEO.particle,smokeMat);m.position.copy(smV);m.scale.setScalar(1.2);scene.add(m);puffs.push({m,t:0})}}}}
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
 function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);return b}
-function removeBuilding(b){netDirty=true;bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
+function removeBuilding(b){netDirty=true;markB(b);bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
 function finish(b){const wasBuild=b.state==='build';sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?1:b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);panelSig=''}
 function waterDir(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[0,1],[1,0],[0,-1],[-1,0]])if(bioAt(x+dx,z+dz)==='eau')return Math.atan2(dx,dz);return null}
@@ -1023,6 +1111,7 @@ function tryPlace(i,quiet){
   if(TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
   if(TT.some(k=>occ.has(k)))return quiet?0:toast(d.wonder?'Une merveille a besoin de 3×3 cases libres':'Cet emplacement est déjà occupé',1);
   if(!inTerr(t,i))return quiet?0:toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
+  {const w=wonderReq(t);if(w&&!w.ok)return quiet?0:toast(`${d.n} : ${w.msg}`,1)}
   if(countOf(t)>=d.count(hCap())){const x=nextHall(t);return toast(x?`Limite atteinte pour ${d.n} : HDV niveau ${x.h} pour en avoir ${x.n}`:`Limite atteinte pour ${d.n} : c'est le maximum`,1)}
   let rot=ghostRot;if(d.water){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!d.instant&&busy()>=builders())return toast('Tous les ouvriers sont occupés',1);
@@ -1034,13 +1123,13 @@ function tryPlace(i,quiet){
   if(countOf(t)>=d.count(hCap())||!canPay(d.cost(1)))setMode('select');
   return b}
 function upgrade(b){const d=DEF[b.t],max=maxOf(b.t);
-  if(b.state!=='ok')return;if(b.l>=max)return toast('Niveau maximum atteint',1);if(b.l>=capOf(b.t))return toast(`Améliore l'Hôtel de ville au niveau ${Math.floor(b.l/LV_PER_HALL)+1} pour dépasser le niveau ${b.l}`,1);
+  if(b.state!=='ok')return;if(b.l>=max)return toast('Niveau maximum atteint',1);if(b.l>=capOf(b.t))return toast(`Améliore l'Hôtel de ville au niveau ${hallFor(b.l+1)} pour dépasser le niveau ${b.l}`,1);
   if(busy()>=builders())return toast('Tous les ouvriers sont occupés',1);
   const c=d.cost(b.l+1);if(!canPay(c))return toast('Il manque : '+missing(c),1);
   if(d.prod)collect(b,true);pay(c);b.state='up';b.tt=b.tl=d.time(b.l+1);panelSig='';sfx('build');pushUndo({type:'up',b,l:b.l,cost:c})}
 const rushCost=b=>Math.ceil(b.tl*2);
 function rush(b){const c={or:rushCost(b)};if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);finish(b)}
-function collect(b,quiet){const d=DEF[b.t];if(!d.prod||b.st<1)return 0;const room=capRes()-R[d.prod];const a=Math.floor(Math.min(b.st,room));
+function collect(b,quiet){const d=DEF[b.t];if(!d.prod||b.st<1)return 0;const room=capK(d.prod)-R[d.prod];const a=Math.floor(Math.min(b.st,room));
   if(a<=0){if(!quiet)toast(`Stockage de ${RN[d.prod]} plein : construis un Entrepôt`,1);return 0}
   R[d.prod]+=a;b.st-=a;sfx('coin');floatText(wx(b.i),tileH(b.i)+b.h+.3,wz(b.i),'+'+a+' '+RN[d.prod],RC[d.prod]);return a}
 
@@ -1053,7 +1142,7 @@ function harvest(i,quiet){const d=decorAt(i);if(!d)return;const n=decorCount(i),
 let ghostVis=0,ghostSpin=null;const spinFX=[];
 const easeBack=t=>{const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)};
 function rotate(){if((mode==='build'||mode==='move')&&ghost){ghostSpin={from:ghostVis,t:0};ghostRot+=Math.PI/2;spinRing(ghost.position.x,ghost.position.z);return}
-  if(sel){pushUndo({type:'rot',b:sel,from:sel.rot||0});const from=sel.g.rotation.y;sel.rot=(sel.rot||0)+Math.PI/2;sel.spinA={from,to:sel.rot,t:0};burst(wx(sel.i),.3,wz(sel.i),'#d8c79a',10);spinRing(wx(sel.i),wz(sel.i))}}
+  if(sel){pushUndo({type:'rot',b:sel,from:sel.rot||0});const from=sel.g.rotation.y;sel.rot=(sel.rot||0)+Math.PI/2;sel.spinA={from,to:sel.rot,t:0};setSolo(sel,true);burst(wx(sel.i),.3,wz(sel.i),'#d8c79a',10);spinRing(wx(sel.i),wz(sel.i))}}
 const ringGeo=new THREE.RingGeometry(.62,.72,48,1,0,Math.PI*1.6);
 function spinRing(x,z){const m=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffd35a,transparent:true,opacity:.9,depthTest:false,side:THREE.DoubleSide,toneMapped:false}));m.rotation.x=-Math.PI/2;m.position.set(x,.06,z);m.renderOrder=7;
   const tip=new THREE.Mesh(new THREE.CircleGeometry(.16,3),m.material);tip.position.set(.67*Math.cos(Math.PI*1.6),.67*Math.sin(Math.PI*1.6),0);tip.rotation.z=Math.PI*1.6+Math.PI/2+.3;m.add(tip);scene.add(m);spinFX.push({m,t:0})}
@@ -1066,7 +1155,7 @@ function updateRotation(dt,t){
   if(ghostSpin){ghostSpin.t=Math.min(1,ghostSpin.t+dt/.45);ghostVis=ghostSpin.from+(ghostRot-ghostSpin.from)*easeBack(ghostSpin.t);if(ghostSpin.t>=1){ghostSpin=null;ghostVis=ghostRot}}else ghostVis=ghostRot;
   if(ghost)ghost.rotation.y=ghostVis;
   for(const b of blds)if(b.spinA){const a=b.spinA;a.t=Math.min(1,a.t+dt/.5);b.g.rotation.y=a.from+(a.to-a.from)*easeBack(a.t);b.g.position.y=tileH(b.i)+Math.sin(Math.PI*Math.min(1,a.t*1.4))*.22;
-    if(a.t>=1){b.g.rotation.y=b.rot;b.g.position.y=tileH(b.i);b.spinA=null}}
+    if(a.t>=1){b.g.rotation.y=b.rot;b.g.position.y=tileH(b.i);b.spinA=null;setSolo(b,false)}}
   for(const f of spinFX.slice()){f.t+=dt/.6;f.m.rotation.z=-f.t*Math.PI*1.2;f.m.material.opacity=.9*(1-f.t);f.m.scale.setScalar(1+f.t*.4);if(f.t>=1){scene.remove(f.m);f.m.material.dispose();spinFX.splice(spinFX.indexOf(f),1)}}
   let src=null,ry=0;if((mode==='build'||mode==='move')&&ghost&&ghost.visible){src=ghost.position;ry=ghostVis}else if(sel&&sel.g){src=sel.g.position;ry=sel.g.rotation.y}
   frontArrow.visible=faLbl.visible=!!src;
@@ -1142,15 +1231,15 @@ function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(TT.some(k=>bioK(k)==
   if(!noUndo&&!inTerr(b.t,i))return toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
   let rot=rotO!=null?rotO:ghostRot;if(DEF[b.t].water&&rotO==null){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!noUndo)pushUndo({type:'move',b,from:b.i,rot:b.rot||0});
-  for(const k of TT)if(decorAt(k))harvest(k,true);for(const k of tilesOf(b.t,b.i)){dirtyCh.add(chunkId(k));if(occ.get(k)===b)occ.delete(k)}b.i=i;b.rot=rot;for(const k of TT){occ.set(k,b);dirtyCh.add(chunkId(k))}netDirty=true;
-  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
+  markB(b);for(const k of TT)if(decorAt(k))harvest(k,true);for(const k of tilesOf(b.t,b.i)){dirtyCh.add(chunkId(k));if(occ.get(k)===b)occ.delete(k)}b.i=i;b.rot=rot;for(const k of TT){occ.set(k,b);dirtyCh.add(chunkId(k))}netDirty=true;
+  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;markB(b);burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
 
 /* ---------- vitesse, nom, tableau de bord ---------- */
 let speed=1,vname='Mon village',dashOpen=false;
 function setSpeed(){speed=1}
 function happyParts(){const hl=hallL();let bn=0,conn=0;for(const b of blds){const v=HAP[b.t];if(v&&b.l>=1)bn+=v*(DEF[b.t].maxl===1?1:b.l);if((b.t==='maison'||b.t==='immeuble')&&isConn(b))conn++}
   return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
-function qBonus(){let n=0,m=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble')&&b.l>=1){n++;m+=b.met||0}return n?Math.round(m/n*2.5):0}
+function qBonus(){let n=0,m=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l>=1){n++;m+=b.met||0}return n?Math.round(m/n*2.5):0}
 function chainHint(t,i){const c=chainInfo(t,i).filter(x=>x.ok);return c.length?` · <span class="tag">Chaîne +${Math.round(c.reduce((a,x)=>a+x.bn,0)*100)} %</span>`:''}
 function villageStats(){let jobs=0;const prod={or:0,bois:0,pierre:0,nourriture:0};let nb=0,nc=0;
   for(const b of blds){const d=DEF[b.t];if(d.prod&&b.l>=1&&b.state==='ok'){jobs+=jobsOf(b);prod[d.prod]+=prodRate(b)}if(needsRoad(b.t)&&b.l>=1){nb++;if(isConn(b))nc++}}
@@ -1179,7 +1268,7 @@ let upgFil='ok';
 function upgInfo(b){const d=DEF[b.t],max=maxOf(b.t),cap=capOf(b.t);
   if(b.state!=='ok')return{k:1,t:b.state==='build'?`En construction · ${Math.ceil(b.tl)} s`:`Amélioration en cours · ${Math.ceil(b.tl)} s`,c:''};
   if(b.l>=max)return{k:4,t:'Niveau maximum',c:''};
-  if(b.l>=cap)return{k:3,t:`HDV niveau ${Math.floor(b.l/LV_PER_HALL)+1} requis`,c:'bad'};
+  if(b.l>=cap)return{k:3,t:`HDV niveau ${hallFor(b.l+1)} requis`,c:'bad'};
   const c=d.cost(b.l+1);if(!canPay(c))return{k:2,t:'Il manque : '+missing(c),c:'bad'};
   if(busy()>=builders())return{k:2,t:'Tous les ouvriers sont occupés',c:'bad'};
   return{k:0,t:'Prêt à améliorer',c:'good'}}
@@ -1335,13 +1424,14 @@ function buildCards(){$('cats').innerHTML=CATS.map((c,k)=>`<button data-c="${k}"
 $('cats').addEventListener('click',e=>{if(e.target.closest('#bToggle')){$('build').classList.toggle('collapsed');buildCards();updateCards();return}const b=e.target.closest('[data-c]');if(!b)return;cat=+b.dataset.c;$('build').classList.remove('collapsed');buildCards();updateCards()});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',($('build').offsetHeight+14)+'px')).observe($('build'));
 $('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;const t=c.dataset.t,d=DEF[t];
-  if(hallL()<d.unlock)return toast(`Débloqué au niveau ${d.unlock} de l'Hôtel de ville`,1);
+  if(hallL()<d.unlock&&!d.wonder)return toast(`Débloqué au niveau ${d.unlock} de l'Hôtel de ville`,1);
+  {const w=wonderReq(t);if(w&&!w.ok&&!countOf(t))return toast(`${d.n} : ${w.msg}`,1)}
   if(countOf(t)>=d.count(hCap())){const x=nextHall(t);return toast(x?`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : passe l'Hôtel de ville au niveau ${x.h} pour en avoir ${x.n}`:`Limite atteinte (${countOf(t)}/${d.count(hCap())}) : c'est le maximum pour ce bâtiment`,1)}
   if(mode==='build'&&buildType===t)return setMode('select');select(null);setMode('build',t)});
-function nextHall(t){const d=DEF[t],h=hallL(),now=d.count(Math.min(h,12));for(let k=h+1;k<=12;k++){const c=d.count(k);if(c>now)return{h:k,n:c}}return null}
+function nextHall(t){const d=DEF[t],h=hallL(),now=d.count(Math.min(h,HCAPMAX));for(let k=h+1;k<=HCAPMAX;k++){const c=d.count(k);if(c>now)return{h:k,n:c}}return null}
 const limTxt=t=>{const x=nextHall(t);return x?`HDV niv. ${x.h} → ${x.n}`:'Maximum atteint'};
-function updateCards(){const h=hallL();document.querySelectorAll('.card').forEach(c=>{const d=DEF[c.dataset.t];const lim=d.count(Math.min(h,12)),n=countOf(c.dataset.t);
-  const lock=h<d.unlock;c.classList.toggle('lock',lock);c.classList.toggle('full',!lock&&n>=lim);c.querySelector('em').textContent=lock?'':`${n}/${lim}`;const w=c.querySelector('.why');w.textContent=lock?`HDV niv. ${d.unlock}`:n>=lim?limTxt(c.dataset.t):'';w.classList.toggle('lim',!lock&&n>=lim);
+function updateCards(){const h=hallL();document.querySelectorAll('.card').forEach(c=>{const d=DEF[c.dataset.t];const lim=d.count(Math.min(h,HCAPMAX)),n=countOf(c.dataset.t);
+  const wr=wonderReq(c.dataset.t),lock=wr?(!wr.ok&&!n):h<d.unlock;c.classList.toggle('lock',lock);c.classList.toggle('full',!lock&&n>=lim);c.querySelector('em').textContent=lock?'':`${n}/${lim}`;const w=c.querySelector('.why');w.textContent=lock?(wr?wr.msg:`HDV niv. ${d.unlock}`):n>=lim?limTxt(c.dataset.t):'';w.classList.toggle('lim',!lock&&n>=lim);
   c.querySelectorAll('.cost').forEach(x=>x.classList.toggle('no',R[x.dataset.r]<+x.dataset.n))})}
 
 let sel=null,panelSig='';
@@ -1352,7 +1442,7 @@ function select(b){sel=b;panelSig='';if(b||selV){selV=null;follow=false}selBox.s
 function statLines(t,l,i){const d=DEF[t],a=[];
   if(d.prod){a.push(['Production',fmt(d.rate*lvlMul(l)*(hasBonus(t,i)?1.5:1)*60)+' '+RN[d.prod]+'/min']);a.push(['Emplois',String(d.workers+Math.floor(l/3))])}
   if(t==='maison')a.push(['Habitants','+'+4*l]);
-  if(t==='hall'){a.push(['Niveau max des bâtiments',String(Math.min(MAXL,l*LV_PER_HALL))]);a.push(['Stockage','+'+200*l]);a.push(['Ouvriers',String(2+(l>=4)+(l>=7)+(l>=12)+(l>=20))])}
+  if(t==='hall'){a.push(['Niveau max des bâtiments',String(capH(l))]);a.push(['Stockage','+'+200*l]);a.push(['Ouvriers',String(2+(l>=4)+(l>=7)+(l>=12)+(l>=20)+(l>=30)+(l>=40)+(l>=48))])}
   if(t==='entrepot')a.push(['Stockage','+'+fmt(700*lvlMul(l)/1.02)+' par ressource']);
   if(HAP[t])a.push(['Bonheur','+'+(DEF[t].maxl===1?HAP[t]:HAP[t]*l)]);
   if(t==='immeuble')a.push(['Habitants','+'+10*l]);
@@ -1371,7 +1461,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
     const dl=cur.map((s,k)=>`<dt>${s[0]}</dt><dd>${s[1]}${nxt&&b.state==='ok'&&nxt[k][1]!==s[1]?` <i>→ ${nxt[k][1]}</i>`:''}</dd>`).join('');
     const road=needsRoad(b.t)?`<p>${isConn(b)?'<span class="tag">Raccordé à la route · +20 %</span>':'<span class="tag bad">Non raccordé</span> Relie-le à l’Hôtel de ville par une route pavée pour +20 %.'}</p>`:'';
     const ch=chainInfo(b.t,b.i),chain=ch.length?`<p style="margin-bottom:6px"><b>Production en chaîne</b></p><ul class="chk">${ch.map(c=>`<li class="${c.ok?'ok':''}">${DEF[c.o].n} proche · +${Math.round(c.bn*100)} %</li>`).join('')}</ul>`:'';
-    const nds=(b.t==='maison'||b.t==='immeuble')&&b.l?`<p style="margin-bottom:6px"><b>Besoins du quartier</b> · +10 % d'habitants chacun</p><ul class="chk">${needsInfo(b.i).map(n=>`<li class="${n.ok?'ok':''}">${n.n}</li>`).join('')}</ul>`:'';
+    const nds=(b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l?`<p style="margin-bottom:6px"><b>Besoins du quartier</b> · +10 % d'habitants chacun</p><ul class="chk">${needsInfo(b.i).map(n=>`<li class="${n.ok?'ok':''}">${n.n}</li>`).join('')}</ul>`:'';
     const hz=b.fire?`<p><span class="tag bad">En feu !</span> ${b.fireFight!=null?'Les pompiers arrivent.':''}</p><div class="row"><button class="btn blue" data-act="fire">Éteindre l'incendie</button></div>`:b.broken?`<p><span class="tag bad">Endommagé</span> Ne produit plus rien tant qu'il n'est pas réparé.</p><div class="row"><button class="btn gold" data-act="repair">Réparer ${costHtml(repairCost(b))}</button></div>`:'';
     const nxH=b.t==='hall'&&b.l<12?(()=>{const h=b.l,a=[],nw=[];for(const t in DEF){const d=DEF[t];if(t==='hall'||d.instant||(t==='tour'&&!settings.raids))continue;if(d.unlock===h+1)nw.push(d.n);else if(d.unlock<=h+1&&d.count(h+1)>d.count(h))a.push(`${d.n} ${d.count(h+1)}`)}
       return `<p style="margin:10px 0 4px"><b>Au niveau ${h+1}</b></p><p style="font-size:13px">${nw.length?`Nouveaux : ${nw.join(', ')}.<br>`:''}${a.length?`Plus de bâtiments : ${a.join(' · ')}.`:''}</p>`})():'';
@@ -1382,7 +1472,7 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
     if(b.state!=='ok')act=`<div class="bar"><span id="pBar"></span></div><div id="pTime" style="font-size:13px;opacity:.8"></div><div class="row"><button class="btn gold" data-act="rush" id="pRush"></button></div>`;
     else{act=`${d.prod?`<div style="font-size:14px">Stock : <b id="pSt"></b></div><div class="bar"><span id="pStBar"></span></div>`:''}
       <div class="row">${d.prod?'<button class="btn blue" data-act="collect">Récolter</button>':''}
-      ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${Math.floor(b.l/LV_PER_HALL)+1} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
+      ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${hallFor(b.l+1)} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
       ${b.t==='marche'?`<p style="margin:10px 0 4px"><b>Échanges</b> (100 unités)</p>${['bois','pierre','nourriture'].map(r=>`<div class="row"><button class="btn dark" data-act="sell" data-r="${r}">Vendre ${costHtml({[r]:100})} → ${costHtml({or:mkSell(b)})}</button><button class="btn dark" data-act="buy" data-r="${r}">Acheter ← ${costHtml({or:mkBuy(b)})}</button></div>`).join('')}`:''}
       <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
     el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${banq}${nxH}${terr}`}
@@ -1444,10 +1534,17 @@ const QUESTS=[
   {t:"Atteins le style Gothique sur un bâtiment (niv. 31)",ok:()=>blds.some(b=>b.l>=31),r:{or:10000,pierre:5000}},
   {t:"Atteins le style Royal sur un bâtiment (niv. 46)",ok:()=>blds.some(b=>b.l>=46),r:{or:30000}},
   {t:"Atteins le style Céleste (niv. 50)",ok:()=>blds.some(b=>b.l>=50),r:{or:60000}},
+  {t:"Construis le Grand phare (1re merveille)",ok:()=>cnt('phare')>=1,r:{or:30000}},
+  {t:"Hôtel de ville niveau 25",ok:()=>hallL()>=25,r:{or:80000}},
+  {t:"Construis la Tour de l'horloge (2e merveille)",ok:()=>cnt('horloge')>=1,r:{or:100000}},
+  {t:"Atteins un style Légendaire (niv. 75)",ok:()=>blds.some(b=>b.l>=75&&!DEF[b.t].maxl),r:{or:150000}},
+  {t:"Construis la Cathédrale (3e merveille)",ok:()=>cnt('cathedrale')>=1,r:{or:250000}},
+  {t:"Construis le Colisée (4e merveille)",ok:()=>cnt('colisee')>=1,r:{or:500000}},
+  {t:"Construis le Château royal (5e merveille)",ok:()=>cnt('chateau')>=1,r:{or:1000000}},
 ];
 function updateQuest(){while(qi<QUESTS.length&&QUESTS[qi].ok()){const q=QUESTS[qi];gain(q.r);toast(`Objectif réussi : ${q.t} (+${Object.keys(q.r).map(k=>q.r[k]+' '+RN[k]).join(', ')})`);qi++}
   $('quest').innerHTML=qi<QUESTS.length?`<b>Objectif</b> · ${QUESTS[qi].t}`:'<b>Tous les objectifs sont réussis !</b> Continue à agrandir ton village.'}
-function updateHUD(){const cap=capRes();for(const k of RES){$('v-'+k).textContent=fmt(R[k]);$('c-'+k).textContent='/'+fmt(cap);$('r-'+k).classList.toggle('full',R[k]>=cap-.5);$('g-'+k).style.width=(R[k]/cap*100).toFixed(1)+'%'}
+function updateHUD(){for(const k of RES){const cap=capK(k);$('v-'+k).textContent=fmt(R[k]);$('c-'+k).textContent='/'+fmt(cap);$('r-'+k).classList.toggle('full',R[k]>=cap-.5);$('g-'+k).style.width=(R[k]/cap*100).toFixed(1)+'%'}
   $('g-pop').style.width=(pop/Math.max(1,popCap())*100).toFixed(1)+'%';$('g-hap').style.width=happiness()+'%';{const ic=$('i-clock'),want=night?'moon':'sun';if(ic.dataset.ic!==want){ic.dataset.ic=want;ic.src=ICONURL[want]}}
   $('v-pop').textContent=Math.floor(pop);$('c-pop').textContent='/'+popCap();$('v-hap').textContent=happiness();$('v-bld').textContent=`${builders()-busy()}/${builders()}`;
   const td=(time%DAY)/DAY,hr=Math.floor((td*24+6)%24);$('clock').textContent=`${SEASONS[seasonIdx()].n} · J${Math.floor(time/DAY)+1} · ${hr}h${WN[weather.kind]&&weather.k>.3?' · '+WN[weather.kind]:''}`;$('raid').classList.toggle('show',settings.raids);
@@ -1605,12 +1702,12 @@ function renderVillager(){const el=$('panel'),v=selV;if(!vill.includes(v)){selV=
   <div class="row"><button class="btn ${follow?'gold':'dark'}" data-act="follow">${follow?'Arrêter de suivre':'Suivre'}</button></div>`}
 
 /* ---------- synergies de production & besoins des quartiers ---------- */
-const CHAIN={boulangerie:[['moulin',6,.5]],moulin:[['ferme',5,.5]],boucherie:[['elevage',6,.5]],ferme:[['puits',4,.2]],taverne:[['boulangerie',6,.15],['boucherie',6,.15]],marche:[['boulangerie',7,.1],['boucherie',7,.1],['ferme',7,.1]],scierie:[['carriere',8,.1]],forge:[['mine',8,.2]]};
-const NEEDS=[['Eau',['puits'],6],['Commerces',['marche','boulangerie','boucherie'],7],['Loisirs',['taverne','parc','place','jardin','colisee'],6],['Culte',['eglise','cathedrale'],9],['École',['ecole'],9],['Santé',['dispensaire'],9]];
+const CHAIN={boulangerie:[['moulin',6,.5]],moulin:[['ferme',5,.5]],boucherie:[['elevage',6,.5]],ferme:[['puits',4,.2]],taverne:[['boulangerie',6,.15],['boucherie',6,.15]],marche:[['boulangerie',7,.1],['boucherie',7,.1],['ferme',7,.1]],scierie:[['carriere',8,.1]],menuiserie:[['scierie',6,.5]],tuilerie:[['carriere',6,.5]],rucher:[['jardin',5,.3]],vignoble:[['taverne',7,.2]],auberge:[['taverne',6,.2],['marche',7,.2]],forge:[['mine',8,.2]]};
+const NEEDS=[['Eau',['puits'],6],['Commerces',['marche','boulangerie','boucherie'],7],['Loisirs',['taverne','parc','place','jardin','colisee','theatre','thermes','auberge'],7],['Culte',['eglise','cathedrale'],9],['École',['ecole','universite'],10],['Santé',['dispensaire','thermes'],9]];
 const nearT=(i,types,r)=>{const x=kx(i),z=kz(i);return blds.some(o=>o.l>=1&&types.includes(o.t)&&Math.max(Math.abs(kx(o.i)-x),Math.abs(kz(o.i)-z))<=r+(DEF[o.t].wonder?1:0))};
 function chainInfo(t,i){return(CHAIN[t]||[]).map(([o,r,bn])=>({o,r,bn,ok:nearT(i,[o],r)}))}
 const needsInfo=i=>NEEDS.map(([n,ts,r])=>({n,ok:nearT(i,ts,r)}));
-let nbT=0;function nbRefresh(){for(const b of blds){if(DEF[b.t].instant)continue;b.chainB=chainInfo(b.t,b.i).reduce((a,c)=>a+(c.ok?c.bn:0),0);if(b.t==='maison'||b.t==='immeuble')b.met=needsInfo(b.i).filter(n=>n.ok).length}}
+let nbT=0;function nbRefresh(){for(const b of blds){if(DEF[b.t].instant)continue;b.chainB=chainInfo(b.t,b.i).reduce((a,c)=>a+(c.ok?c.bn:0),0);if(b.t==='maison'||b.t==='immeuble'||b.t==='manoir')b.met=needsInfo(b.i).filter(n=>n.ok).length}}
 
 /* ---------- succès ---------- */
 const ACH=[
@@ -1618,8 +1715,8 @@ const ACH=[
   ['b10','Bâtisseur','10 bâtiments',()=>blds.filter(b=>!DEF[b.t].instant).length>=10,150],['b30','Architecte','30 bâtiments',()=>blds.filter(b=>!DEF[b.t].instant).length>=30,600],['b60','Urbaniste','60 bâtiments',()=>blds.filter(b=>!DEF[b.t].instant).length>=60,2000],
   ['r50','Paveur','50 routes posées',()=>countOf('route')>=50,200],['r200','Grand réseau','200 routes posées',()=>countOf('route')>=200,800],
   ['h5','Maire confirmé','Hôtel de ville niveau 5',()=>hallL()>=5,500],['h10','Grand maire','Hôtel de ville niveau 10',()=>hallL()>=10,3000],
-  ['l10','Rénovateur','Un bâtiment niveau 10',()=>blds.some(b=>b.l>=10&&!DEF[b.t].maxl),300],['l25','Esthète','Un bâtiment niveau 25',()=>blds.some(b=>b.l>=25&&!DEF[b.t].maxl),1500],['l50','Perfection','Un bâtiment niveau 50',()=>blds.some(b=>b.l>=50&&!DEF[b.t].maxl),8000],
-  ['w1','Merveilleux','Construire une merveille',()=>blds.some(b=>DEF[b.t].wonder&&b.l>=1),2000],['w4','Huit merveilles ? Quatre !','Construire les 4 merveilles',()=>['cathedrale','colisee','phare','horloge'].every(t=>cnt(t)),10000],
+  ['l10','Rénovateur','Un bâtiment niveau 10',()=>blds.some(b=>b.l>=10&&!DEF[b.t].maxl),300],['l25','Esthète','Un bâtiment niveau 25',()=>blds.some(b=>b.l>=25&&!DEF[b.t].maxl),1500],['l50','Perfection','Un bâtiment niveau 50',()=>blds.some(b=>b.l>=50&&!DEF[b.t].maxl),8000],['l75','Légende','Un bâtiment niveau 75',()=>blds.some(b=>b.l>=75&&!DEF[b.t].maxl),30000],['l100','Absolu','Un bâtiment niveau 100',()=>blds.some(b=>b.l>=100&&!DEF[b.t].maxl),150000],['h25','Seigneur','Hôtel de ville niveau 25',()=>hallL()>=25,20000],['h50','Roi','Hôtel de ville niveau 50',()=>hallL()>=50,200000],['b150','Cité','150 bâtiments',()=>blds.filter(b=>!DEF[b.t].instant).length>=150,20000],
+  ['w1','Merveilleux','Construire une merveille',()=>blds.some(b=>DEF[b.t].wonder&&b.l>=1),2000],['w4','Les cinq merveilles','Construire les 5 merveilles',()=>WONDERS.every(t=>cnt(t)),100000],
   ['t50','Bûcheron','Couper 50 arbres',()=>stats.trees>=50,300],['t200','Défricheur','Couper 200 arbres',()=>stats.trees>=200,1000],
   ['fire5','Soldat du feu','Éteindre 5 incendies',()=>(stats.fires||0)>=5,600],['trade5','Négociant','5 échanges avec des caravanes',()=>(stats.trades||0)>=5,600],
   ['year','Une année passe','Traverser un hiver complet',()=>time>=SEASON_LEN*4,500],['hap100','Village du bonheur','Bonheur à 100 %',()=>happiness()>=100,1500],
@@ -1648,7 +1745,7 @@ function undoOne(e,say){
   if(e.type==='place'){if(blds.includes(e.b)){for(const k of tilesOf(e.b.t,e.b.i))dirtyCh.add(chunkId(k));removeBuilding(e.b);gain(e.cost);if(say)toast(`Annulé : construction de ${DEF[e.b.t].n}`)}return}
   if(e.type==='demo'){if(tilesOf(e.data.t,e.data.i).some(k=>occ.has(k)))return toast('La place est prise : impossible d’annuler',1);if(!canPay(e.refund))return toast('Pas assez de ressources pour annuler la démolition',1);pay(e.refund);addBuilding(Object.assign({},e.data));if(say)toast('Démolition annulée');return}
   if(e.type==='move'){if(!blds.includes(e.b))return;moveTo(e.b,e.from,true,e.rot);if(say)toast('Déplacement annulé');return}
-  if(e.type==='rot'){if(!blds.includes(e.b))return;e.b.rot=e.from;e.b.g.rotation.y=e.from;if(say)toast('Rotation annulée');return}
+  if(e.type==='rot'){if(!blds.includes(e.b))return;e.b.rot=e.from;e.b.g.rotation.y=e.from;markB(e.b);if(say)toast('Rotation annulée');return}
   if(e.type==='up'){if(blds.includes(e.b)&&e.b.state==='up'&&e.b.l===e.l){e.b.state='ok';e.b.tl=0;gain(e.cost);panelSig='';if(say)toast('Amélioration annulée')}else if(say)toast("L'amélioration est déjà terminée",1)}}
 
 /* ---------- mode photo ---------- */
@@ -1666,13 +1763,13 @@ function gameTick(dt){
   const eff=jobs?Math.min(1,pop/jobs):1;
   for(const b of blds){if(b.state==='ok'&&DEF[b.t].prod)b.st=Math.min(bufCap(b),b.st+prodRate(b)*eff*dt);
     if(b.state!=='ok'){b.tl-=dt;if(b.tl<=0)finish(b)}}
-  const cap=capRes();R.or=Math.min(cap,R.or+pop*.06*(.5+hap/100)*(cnt('colisee')?1.25:1)*dt);
+  const cap=capRes();R.or=Math.min(capOr(),R.or+pop*.06*(.5+hap/100)*(cnt('colisee')?1.25:1)*dt);
   R.nourriture=Math.max(0,R.nourriture-pop*eatRate()*dt);
   const pc=popCap();
   if(R.nourriture>GROW_FOOD&&hap>25&&pop<pc){const p0=pop;pop=Math.min(pc,pop+.25*dt*(.5+hap/100)*(1+.05*sumL('dispensaire'))*(wellFed()?1.3:1));R.nourriture=Math.max(0,R.nourriture-(pop-p0)*GROW_FOOD)}
   else if(R.nourriture<=0)pop=Math.max(1,pop-.12*dt);
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
-  for(const k of RES)R[k]=Math.min(cap,R[k]);
+  for(const k of RES)R[k]=Math.min(capK(k),R[k]);
   if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=300+Math.random()*120}}
   updateRaid(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
@@ -1819,7 +1916,7 @@ function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();
 
 /* ---------- tutoriel ---------- */
 const TUTO=[
-  {t:'Bienvenue dans MineClash !',x:'Tu es le maire d’un petit village. Construis des maisons, nourris tes habitants, rends-les heureux et fais évoluer tes bâtiments jusqu’au niveau 50.'},
+  {t:'Bienvenue dans MineClash !',x:'Tu es le maire d’un petit village. Construis des maisons, nourris tes habitants, rends-les heureux et fais évoluer tes bâtiments jusqu’au niveau 100, puis bâtis les 5 merveilles.'},
   {s:'#top',t:'Tes ressources',x:'En haut : <b>or</b>, <b>bois</b>, <b>pierre</b> et <b>nourriture</b> servent à construire et améliorer. Viennent ensuite les <b>habitants</b>, le <b>bonheur</b>, les <b>ouvriers</b> libres (un ouvrier par chantier) et l’heure. La petite jauge montre si ton stockage est plein.'},
   {t:'Bouger la caméra',x:()=>MOB?'<b>1 doigt</b> : déplacer la vue.<br><b>2 doigts</b> : pincer pour zoomer, tourner pour pivoter.':'<b>Glisser</b> avec la souris : déplacer la vue (ou touches <b>ZQSD</b>).<br><b>Molette</b> : zoomer.<br><b>Clic droit + glisser</b> : tourner (ou <b>A</b> / <b>E</b>).'},
   {s:'#build',t:'Construire',x:()=>`Choisis un onglet (Habitat, Nourriture…), puis une carte, et ${MOB?'touche':'clique sur'} un terrain libre. L’aperçu est vert quand l’emplacement est bon. ${MOB?'Le bouton « Tourner »':'La touche <b>R</b>'} tourne le bâtiment, la flèche « FAÇADE » montre l’entrée.`},
@@ -1827,14 +1924,15 @@ const TUTO=[
   {s:'#cats',t:'Les routes',x:'Dans l’onglet <b>Décor</b>, pose des <b>routes pavées</b> en glissant le doigt ou la souris. Un bâtiment relié à l’Hôtel de ville par une route <b>produit 20 % de plus</b>, et les habitants marchent plus vite dessus.'},
   {s:'#collectAll',t:'Récolter',x:()=>`Les bâtiments de production remplissent un stock : une bulle apparaît au-dessus d’eux. ${MOB?'Touche':'Clique sur'} le bâtiment pour récolter, ou utilise ce bouton pour <b>tout récolter</b> d’un coup. Les arbres et rochers donnent aussi du bois et de la pierre.`},
   {s:'#cards',t:'Limites de construction',x:'Chaque bâtiment a un nombre maximum, affiché en haut de sa carte (par exemple 2/2). Quand la limite est atteinte, la carte indique en jaune le <b>niveau d’Hôtel de ville</b> qui en débloque d’autres. La fiche de l’Hôtel de ville montre aussi ce que débloque le niveau suivant.'},
-  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste, ou avec « Voir » pour aller dessus. Chaque niveau change le style du bâtiment, jusqu’au niveau 50. L’Hôtel de ville limite le niveau des autres bâtiments (5 niveaux par niveau d’HDV). Les styles plus nobles demandent des matériaux plus nobles : <b>pierre</b> à partir du niveau 11 et <b>or</b> à partir du niveau 26.`},
+  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste, ou avec « Voir » pour aller dessus. Chaque niveau change le style du bâtiment, jusqu’au niveau 100 (au-delà de 50, ce sont les styles <b>Légendaires</b>). L’Hôtel de ville (50 niveaux) limite le niveau des autres bâtiments : <b>2 niveaux de plus par niveau d’HDV</b>. Les styles plus nobles demandent des matériaux plus nobles : <b>pierre</b> à partir du niveau 11 et <b>or</b> à partir du niveau 26.`},
   {s:'#r-nourriture',t:'La nourriture',x:'Les habitants mangent en continu, et chaque <b>naissance</b> coûte de la nourriture. Plusieurs bâtiments en demandent aussi pour être construits. Au-dessus de <b>50 % de réserves</b>, ton village est <b>bien nourri</b> : +10 % de production, plus de bonheur et une population qui grandit plus vite. À 0, c’est la famine !'},
   {t:'Banquets',x:()=>`${MOB?'Touche':'Clique sur'} une <b>Taverne</b> ou une <b>Place du village</b> pour organiser un <b>banquet</b> : tu dépenses de la nourriture et un peu d’or pour <b>+15 % de bonheur</b> pendant 3 minutes.`},
   {t:'Tes habitants',x:()=>`Les habitants vivent dans les maisons, travaillent le jour, sortent le soir et dorment la nuit. ${MOB?'Touche':'Clique sur'} un habitant pour voir son <b>nom</b>, son métier, son logement et son humeur, et le <b>suivre</b> avec la caméra.`},
   {t:'Production en chaîne et quartiers',x:'Les bâtiments s’entraident : un <b>moulin près des fermes</b>, une <b>boulangerie près du moulin</b>, une <b>boucherie près de l’élevage</b>… jusqu’à +50 %. Les maisons veulent de l’<b>eau</b>, des <b>commerces</b>, des <b>loisirs</b>, un lieu de <b>culte</b>, une <b>école</b> et la <b>santé</b> à proximité : chaque besoin couvert donne +10 % d’habitants. Tout est indiqué dans la fiche du bâtiment.'},
   {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
   {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
-  {s:'#cats',t:'Merveilles et territoire',x:'L’onglet <b>Merveilles</b> propose 4 grands monuments sur 3×3 cases (Phare, Cathédrale, Colisée, Tour de l’horloge), chacun avec un gros bonus. Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b> : chênes millénaires, filons d’or et cristaux.'},
+  {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
+  {s:'#cats',t:'Les 5 merveilles',x:'L’onglet <b>Merveilles</b> contient 5 grands monuments sur 3×3 cases, à bâtir <b>l’un après l’autre</b> : Grand phare (HDV 10), Tour de l’horloge (HDV 20), Cathédrale (HDV 30), Colisée (HDV 40) et Château royal (HDV 50). Pour chacune, il faut aussi avoir <b>fini toutes les améliorations</b> permises par ce niveau d’HDV. Elles joueront un rôle très important plus tard !'},
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
@@ -1864,7 +1962,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=21;let updShown=false;
+const GAME_VERSION=22;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -1879,7 +1977,7 @@ function themePreviews(t){if(PREV[t])return PREV[t];const keep=theme;theme=t;for
   const out=[];for(const l of[3,18,33,48]){const g=model('maison',l,null,2);ts.add(g);renderer.render(ts,tc);out.push(cv.toDataURL());ts.remove(g);disposeGroup(g)}
   theme=keep;for(const k in STC)delete STC[k];resize();return PREV[t]=out}
 function chooseTheme(title,cb){const m=$('mbox');dashOpen=false;m.classList.add('wide');
-  m.innerHTML=`<h2>${title}</h2><p class="dsub">Chaque style garde 50 niveaux d’évolution : tes bâtiments changent d’apparence à chaque amélioration. Tu pourras changer de style plus tard depuis le menu.</p>
+  m.innerHTML=`<h2>${title}</h2><p class="dsub">Chaque style garde 50 niveaux d’évolution, suivis de 50 niveaux Légendaires : tes bâtiments changent d’apparence à chaque amélioration. Tu pourras changer de style plus tard depuis le menu.</p>
   <div class="themes">${Object.entries(THEMES).map(([k,T])=>`<button class="theme${k===theme?' on':''}" data-th="${k}"><span class="tprev">${themePreviews(k).map((u,i)=>`<img src="${u}" alt="" title="Niveau ${[3,18,33,48][i]}">`).join('')}</span><b>${T.n}</b><small>${T.d}</small></button>`).join('')}</div>`;
   $('modal').hidden=false;m.onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;closeModal();cb(b.dataset.th)}}
 
@@ -1903,7 +2001,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   if(hoverDirty&&playing){hoverDirty=false;hover(hoverX,hoverY)}
   syncVillagers();updateVillagers(gdt);updateSprites(now/1000,dt);updateRotation(dt,now/1000);updateLife(gdt,now/1000);updateParts(dt);updateFloats(dt);
   if(follow&&selV&&vill.includes(selV)){target.x+=(selV.x-target.x)*Math.min(1,dt*3);target.z+=(selV.z-target.z)*Math.min(1,dt*3)}
-  borderTick();evtTick(dt);audioTick(dt);
+  borderTick();evtTick(dt);audioTick(dt);batchTick();
   cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
   hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;m.innerHTML=dashOpen==='upg'?upgHTML():dashHTML();m.scrollTop=st}}}

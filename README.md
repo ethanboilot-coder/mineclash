@@ -30,7 +30,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
   - Services : École, Dispensaire, Caserne de pompiers, Bibliothèque
   - Décor : Routes pavées, Place du village, Parc, Lampadaires, Bancs, Massifs de fleurs, Statues, Clôtures
 - **5 styles de village** au choix (Européen classique, Méditerranée, Nordique, Orient, Fantastique), modifiables à tout moment.
-- **50 niveaux par bâtiment**, limités à 5 niveaux par niveau d'Hôtel de ville, avec un style différent à chaque niveau, de la Hutte au style Céleste, en passant par les styles Normand, Cyclades, Norvège, Cathédrale, Pagode et Byzantin.
+- **100 niveaux par bâtiment** (dont 50 styles Légendaires), limités par le niveau de l'Hôtel de ville (50 niveaux), avec un style différent à chaque niveau, de la Hutte au style Céleste, en passant par les styles Normand, Cyclades, Norvège, Cathédrale, Pagode et Byzantin.
 - **Économie** : or, bois, pierre et nourriture. Les habitants paient l'impôt, travaillent dans les bâtiments de production et ont besoin de nourriture et de bonheur.
 - **Habitants avec une maison et un métier** : ils vont travailler le jour, sortent le soir (taverne, église, marché, place…) et rentrent dormir la nuit, en suivant les routes.
 - **Réseau de routes** : un bâtiment relié à l'Hôtel de ville par une route produit 20 % de plus. Les routes et les clôtures se tracent en glissant la souris.
@@ -45,7 +45,8 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - **Habitants nommés** : clique sur un habitant pour voir son nom, son métier, son logement et son humeur, et le suivre avec la caméra.
 - **Production en chaîne** : moulin près des fermes, boulangerie près du moulin, boucherie près de l'élevage… jusqu'à +50 %.
 - **Besoins des quartiers** : eau, commerces, loisirs, culte, école et santé près des maisons (+10 % d'habitants chacun et plus de bonheur).
-- **4 merveilles** (3×3 cases) : Grand phare, Cathédrale, Colisée et Tour de l'horloge, chacune avec un bonus.
+- **5 merveilles** (3×3 cases) à débloquer l'une après l'autre (HDV 10, 20, 30, 40 et 50, toutes les améliorations du palier terminées) : Grand phare, Tour de l'horloge, Cathédrale, Colisée et Château royal.
+- **Nouveaux bâtiments** : Manoir, Auberge, Rucher, Vignoble, Menuiserie, Tuilerie, Banque, Thermes, Théâtre et Université.
 - **Territoire** à agrandir depuis l'Hôtel de ville, et **ressources rares** au loin : chênes millénaires, filons d'or et cristaux.
 - **26 succès** récompensés, visibles dans le tableau de bord, avec le journal du village.
 - **Pillards en option** (Menu → Options), avec tours d'archers et remparts.
