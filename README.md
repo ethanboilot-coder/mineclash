@@ -11,10 +11,15 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Le jeu
 
 - **Monde plat et infini** généré autour de la caméra, avec plaines, forêts, lacs, désert, toundra et plateaux rocheux.
-- **9 bâtiments** : Hôtel de ville, Maison, Ferme, Scierie, Carrière, Mine d'or, Entrepôt, Parc, Tour d'archers.
+- **Plus de 30 bâtiments**, rangés en 5 catégories :
+  - Habitat : Maison, Maisons en rangée, Puits et fontaine, Taverne, Église
+  - Nourriture : Ferme, Boulangerie, Moulin à vent, Boucherie, Élevage (avec des vaches, moutons et cochons qui se promènent), Port de pêche, Jardin et verger
+  - Artisanat : Scierie, Carrière, Mine d'or, Forge, Marché (échanges de ressources), Entrepôt
+  - Services : École, Dispensaire, Caserne de pompiers, Bibliothèque
+  - Décor : Routes pavées, Place du village, Parc, Lampadaires, Bancs, Massifs de fleurs, Statues, Clôtures
 - **50 niveaux par bâtiment**, avec un style différent à chaque niveau, de la Hutte au style Céleste, en passant par les styles Normand, Cyclades, Norvège, Cathédrale, Pagode et Byzantin.
 - **Économie** : or, bois, pierre et nourriture. Les habitants paient l'impôt, travaillent dans les bâtiments de production et ont besoin de nourriture et de bonheur.
-- **Raids de pillards** repoussés par les tours et l'Hôtel de ville.
+- **Vie du village** : fumée des cheminées, lampadaires et fenêtres allumés la nuit, habitants plus rapides sur les routes.
 - **Cycle jour-nuit**, habitants qui se promènent puis rentrent chez eux le soir.
 - **Rotation des bâtiments** animée, avec une flèche qui indique la façade.
 - Objectifs avec récompenses et sauvegarde automatique dans le navigateur.
