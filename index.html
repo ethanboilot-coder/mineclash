@@ -85,7 +85,6 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
   <div id="sub">
     <button id="vname" class="pnl" title="Renommer le village">Mon village</button>
-    <div id="speed" class="pnl"><button data-s="0" title="Pause (Espace)">Pause</button><button data-s="1" class="on">×1</button><button data-s="2">×2</button><button data-s="3">×3</button></div>
     <div id="quest" class="pnl"></div>
     <div id="raid" class="pnl"><span id="raidTxt">Raid dans 3:20</span><button class="btn red" id="raidGo">Lancer</button></div>
   </div>
@@ -212,7 +211,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
       <div><b>Clic bâtiment</b> : récolter + améliorer</div>
       <div><b>Clic arbre / rocher</b> : bois, pierre</div>
       <div><b>R</b> : tourner · <b>U</b> : améliorer (50 niveaux, 50 styles)</div>
-      <div><b>Espace</b> : pause · glisser pour tracer des routes</div>
+      <div><b>Glisser</b> : tracer des routes</div>
     </div>
   </div>
 </div>
@@ -990,7 +989,7 @@ function moveTo(b,i){if(bioK(i)==='eau')return toast("Impossible de construire d
 
 /* ---------- vitesse, nom, tableau de bord ---------- */
 let speed=1,vname='Mon village',dashOpen=false;
-function setSpeed(s){speed=s;document.querySelectorAll('#speed button').forEach(b=>b.classList.toggle('on',+b.dataset.s===s))}
+function setSpeed(){speed=1}
 function happyParts(){const hl=hallL();let bn=0,conn=0;for(const b of blds){const v=HAP[b.t];if(v&&b.l>=1)bn+=v*(DEF[b.t].maxl===1?1:b.l);if((b.t==='maison'||b.t==='immeuble')&&isConn(b))conn++}
   return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0]]}
 function villageStats(){let jobs=0;const prod={or:0,bois:0,pierre:0,nourriture:0};let nb=0,nc=0;
@@ -1119,7 +1118,7 @@ function up(e){const had=P.has(e.pointerId);P.delete(e.pointerId);if(!had)return
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();dist=clamp(dist*Math.exp(e.deltaY*.001),4,34)},{passive:false});
 const keys=new Set();
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(playing){save();toast('Partie sauvegardée')}return}keys.add(k);if(k==='r'&&playing&&e.target===document.body)rotate();if(k==='u'&&playing&&sel&&e.target===document.body)upgrade(sel);if(k===' '&&playing&&e.target===document.body){e.preventDefault();setSpeed(speed?0:1)}if(k==='escape'){if(!$('modal').hidden)closeModal();else{setMode('select');select(null)}}});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k==='s'&&(e.ctrlKey||e.metaKey)){e.preventDefault();if(playing){save();toast('Partie sauvegardée')}return}keys.add(k);if(k==='r'&&playing&&e.target===document.body)rotate();if(k==='u'&&playing&&sel&&e.target===document.body)upgrade(sel);if(k==='escape'){if(!$('modal').hidden)closeModal();else{setMode('select');select(null)}}});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
 addEventListener('blur',()=>keys.clear());
 function keysTick(dt){const s=500*dt;let dx=0,dy=0;
@@ -1140,7 +1139,6 @@ function setMode(m,t){mode=m;buildType=m==='build'?t:null;if(m!=='move')moving=n
   hoverDirty=true}
 document.querySelectorAll('#tools [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('dashBtn').addEventListener('click',openDash);$('vname').addEventListener('click',renameVillage);
-$('speed').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)setSpeed(+b.dataset.s)});
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
 $('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
 function buildCards(){$('cats').innerHTML=CATS.map((c,k)=>`<button data-c="${k}" class="${k===cat&&!$('build').classList.contains('collapsed')?'on':''}">${c[0]}</button>`).join('')+`<button id="bToggle" data-t="1">${$('build').classList.contains('collapsed')?'▴ Ouvrir':'▾ Réduire'}</button>`;$('cards').innerHTML=CATS[cat][1].map(t=>`<button class="card" data-t="${t}"><em></em><img alt="" src="${DEF[t].img||''}"><b>${DEF[t].n}</b>${costHtml(DEF[t].cost(1))}<span class="why"></span></button>`).join('')}

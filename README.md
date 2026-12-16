@@ -34,7 +34,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - **Habitants avec une maison et un métier** : ils vont travailler le jour, sortent le soir (taverne, église, marché, place…) et rentrent dormir la nuit, en suivant les routes.
 - **Réseau de routes** : un bâtiment relié à l'Hôtel de ville par une route produit 20 % de plus. Les routes et les clôtures se tracent en glissant la souris.
 - **Tableau de bord** : population, emplois, bilan de nourriture et d'or par minute, détail du bonheur et conseils.
-- **Déplacer les bâtiments**, **vitesse du jeu** (pause, ×1, ×2, ×3) et **nom du village** modifiable.
+- **Déplacer les bâtiments** et **nom du village** modifiable.
 - **Vie du village** : fumée des cheminées, lampadaires et fenêtres allumés la nuit, habitants plus rapides sur les routes.
 - **Cycle jour-nuit**, habitants qui se promènent puis rentrent chez eux le soir.
 - **Rotation des bâtiments** animée, avec une flèche qui indique la façade.
@@ -50,7 +50,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 | Récolter, sélectionner | clic sur un bâtiment, un arbre ou un rocher | toucher |
 | Tourner un bâtiment | R | bouton « Tourner » |
 | Améliorer | U | bouton « Améliorer » |
-| Pause | Espace | bouton « Pause » |
 | Tracer des routes | glisser avec la route sélectionnée | glisser |
 | Annuler | Échap | bouton « Annuler » |
 
