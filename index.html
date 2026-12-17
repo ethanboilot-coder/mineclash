@@ -1075,8 +1075,11 @@ document.documentElement.style.setProperty('--woodbg',`url(${(()=>{const c=docum
 function iconTex(k){const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#fff8e6';g.strokeStyle='#3a2616';g.lineWidth=4;g.beginPath();g.arc(32,32,29,0,7);g.fill();g.stroke();const ic=document.createElement('canvas');ic.width=ic.height=64;drawIcon(k,ic.getContext('2d'));g.drawImage(ic,9,7,46,46);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
 const ICON={};RES.forEach(k=>ICON[k]=new THREE.SpriteMaterial({map:iconTex(k),transparent:true,toneMapped:false}));
 const UPMAT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');g.fillStyle='#120c07';g.beginPath();g.arc(32,32,29,0,7);g.fill();g.fillStyle='#5cb82e';g.beginPath();g.arc(32,32,24,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.moveTo(32,13);g.lineTo(49,33);g.lineTo(39,33);g.lineTo(39,50);g.lineTo(25,50);g.lineTo(25,33);g.lineTo(15,33);g.closePath();g.fill();const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.SpriteMaterial({map:t,transparent:true,toneMapped:false,depthTest:false})})();
-function barSprite(){const c=document.createElement('canvas');c.width=128;c.height=24;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false}));s.renderOrder=5;s.scale.set(.9,.17,1);s.userData={c,t,p:-1};return s}
-function drawBar(s,p){const q=Math.round(p*60);if(s.userData.p===q)return;s.userData.p=q;const g=s.userData.c.getContext('2d');g.clearRect(0,0,128,24);g.fillStyle='#120c07';g.fillRect(0,0,128,24);g.fillStyle='#3b2d20';g.fillRect(3,3,122,18);g.fillStyle='#6fd13a';g.fillRect(3,3,122*p,18);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(3,3,122*p,5);s.userData.t.needsUpdate=true}
+function barSprite(){const c=document.createElement('canvas');c.width=192;c.height=72;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false,sizeAttenuation:false}));s.renderOrder=5;s.scale.set(.14,.0525,1);s.userData={c,t,p:-1,tx:''};return s}
+const barTime=t=>{t=Math.max(0,Math.ceil(t));const h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;return h?`${h} h ${String(m).padStart(2,'0')}`:m?`${m} min ${String(sec).padStart(2,'0')}`:`${sec} s`};
+function drawBar(s,p,txt=''){const q=Math.round(p*60);if(s.userData.p===q&&s.userData.tx===txt)return;s.userData.p=q;s.userData.tx=txt;const g=s.userData.c.getContext('2d'),X=32,Y=46;g.clearRect(0,0,192,72);
+  if(txt){let fs=27;g.font=`800 ${fs}px Nunito,system-ui,sans-serif`;while(g.measureText(txt).width>184&&fs>14){fs--;g.font=`800 ${fs}px Nunito,system-ui,sans-serif`}g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=6;g.strokeStyle='#120c07';g.strokeText(txt,96,20);g.fillStyle='#fff6dc';g.fillText(txt,96,20)}
+  g.fillStyle='#120c07';g.fillRect(X,Y,128,24);g.fillStyle='#3b2d20';g.fillRect(X+3,Y+3,122,18);g.fillStyle='#6fd13a';g.fillRect(X+3,Y+3,122*p,18);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X+3,Y+3,122*p,5);s.userData.t.needsUpdate=true}
 
 /* ---------- buildings ---------- */
 function makeVisual(b){
@@ -1947,7 +1950,7 @@ function dayVisual(now){const td=(time%DAY)/DAY,a=td*Math.PI*2,s=Math.sin(a);
   const n=s<-.04;if(n!==night){night=n;winMat.emissive.set(n?0xffb54a:0x000000);MAT.stained.emissive.set(n?0xb070ff:0x000000);MAT.lamp.emissive.set(n?0xffc860:0x000000)}seasonVisual();
   waterNormal.offset.set(now*.00002,now*.000013)}
 let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;const bz=busy()<builders();for(const b of blds){if(!b.bar&&!b.spin.length)continue;const x=wx(b.i),y=tileH(b.i)+b.h,z=wz(b.i);
-  if(!b.bar){}else if(b.state!=='ok'){b.bar.visible=true;b.bar.position.set(x,y+.3,z);drawBar(b.bar,1-b.tl/b.tt)}else b.bar.visible=false;
+  if(!b.bar){}else if(b.state!=='ok'){b.bar.visible=true;b.bar.position.set(x,y+.42,z);let rem=b.tl;if(b.goal&&b.state==='up')for(let l=b.l+2;l<=b.goal;l++)rem+=DEF[b.t].time(l);drawBar(b.bar,1-b.tl/b.tt,barTime(rem)+(b.goal&&b.state==='up'?` · niv ${b.goal}`:''))}else b.bar.visible=false;
   if(b.bub){const show=b.state==='ok'&&b.st>=Math.min(10,bufCap(b)*.15);b.bub.visible=show;if(show){const full=b.st>=bufCap(b)-.5;const s=full?.6:.45;b.bub.scale.set(s,s,1);b.bub.position.set(x,y+(b.up&&b.up.visible?.85:.35)+Math.sin(t*3+b.id)*.07,z)}}
   if(b.up){if(chk)b.upCan=b.state==='ok'&&b.l<capOf(b.t)&&bz&&canPay(DEF[b.t].cost(b.l+1));const can=b.upCan;b.up.visible=!!can;if(can)b.up.position.set(x,y+.32+Math.abs(Math.sin(t*2.5+b.id))*.08,z)}
   for(const m of b.spin){if(m.userData.spin==='bob'){if(m.userData.y0==null)m.userData.y0=m.position.y;m.position.y=m.userData.y0+Math.sin(t*2+b.id)*.012;m.rotation.z=Math.sin(t*1.6+b.id)*.06}else if(m.userData.spin==='beam')m.rotateY(dt*1.1);else m.rotateY(dt*14)}}}
@@ -2120,7 +2123,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=24;let updShown=false;
+const GAME_VERSION=25;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
