@@ -106,3 +106,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 36
 - Bouton « Tout réparer » dans l'onglet Réparables : répare tous les bâtiments endommagés et éteint les incendies d'un coup.
+
+## Version 37
+- Les remparts se construisent aussi sur l'eau : fondations de pierre moussue avec arches, toujours reliés aux remparts voisins.
