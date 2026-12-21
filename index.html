@@ -412,6 +412,32 @@ const ovlAt=i=>ovl.get(i)||null,ovlFree=(i,sl)=>!(ovl.get(i)&&ovl.get(i)[sl]);
 function ovlAdd(b){if(!ovl.has(b.i))ovl.set(b.i,{});ovl.get(b.i)[b.slot]=b}
 function ovlDel(b){const o=ovl.get(b.i);if(o&&o[b.slot]===b){delete o[b.slot];if(!Object.keys(o).length)ovl.delete(b.i)}}
 function chooseSlot(t,i,fx,fz){const kind=OVL[t];const L=SLOTS[kind].map(sl=>{const p=slotOff(t,sl);return{sl,d:Math.hypot(p[0]-fx,p[1]-fz)}}).sort((a,b)=>a.d-b.d);for(const c of L)if(ovlFree(i,c.sl))return c.sl;return null}
+/* obstacles des décorations : cercles ou segments (en coordonnées locales de la décoration) */
+const OBS={fontaine:{c:.4},statue:{c:.17},statueor:{c:.19},lampadaire:{c:.07},arche:{p:[[-.38,0,.11],[.38,0,.11]]},banc:{s:.17,w:.07},fleurs:{s:.29,w:.16},haie:{s:.5,w:.15},cloture:{s:.5,w:.05}};
+const BLOCKEDGE={haie:1,cloture:1};
+function ovlPos(b){const so=slotOff(b.t,b.slot);return{x:wx(b.i)+so[0],z:wz(b.i)+so[1],r:b.g?b.g.rotation.y:(SLOTR[b.slot]??b.rot??0)}}
+function obsList(x,z){const out=[],cx=Math.floor(x),cz=Math.floor(z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const o=ovl.get(key(cx+dx,cz+dz));if(o)for(const sl in o)out.push(o[sl])}return out}
+function pushOut(px,pz,b,rad){const O=OBS[b.t];if(!O)return null;const P=ovlPos(b),c=Math.cos(P.r),sn=Math.sin(P.r);
+  const loc=(lx,lz)=>[P.x+lx*c+lz*sn,P.z-lx*sn+lz*c];let best=null;
+  const test=(qx,qz,r)=>{const dx=px-qx,dz=pz-qz,d=Math.hypot(dx,dz),m=r+rad;if(d<m){const k=d>1e-4?(m-d)/d:0;const nx=d>1e-4?px+dx*k+0:qx+m,nz=d>1e-4?pz+dz*k:qz;best=[nx,nz]}};
+  if(O.c)test(P.x,P.z,O.c);
+  else if(O.p){for(const[lx,lz,r]of O.p){const q=loc(lx,lz);test(q[0],q[1],r);if(best){px=best[0];pz=best[1]}}}
+  else if(O.s){const ax=loc(-O.s,0),bx=loc(O.s,0),vx=bx[0]-ax[0],vz=bx[1]-ax[1],t=clamp(((px-ax[0])*vx+(pz-ax[1])*vz)/(vx*vx+vz*vz),0,1);test(ax[0]+vx*t,ax[1]+vz*t,O.w)}
+  return best}
+function avoid(v,skip){let x=v.x,z=v.z;for(const b of obsList(x,z)){if(b===skip)continue;const r=pushOut(x,z,b,.06);if(r){x=r[0];z=r[1]}}v.x=x;v.z=z}
+const blockedAt=(x,z,sl)=>{const o=ovl.get(key(x,z));return !!(o&&o[sl]&&BLOCKEDGE[o[sl].t])};
+function edgeBlocked(x,z,dx,dz){if(dx===1&&(blockedAt(x,z,'e1')||blockedAt(x+1,z,'e3')))return true;if(dx===-1&&(blockedAt(x,z,'e3')||blockedAt(x-1,z,'e1')))return true;
+  if(dz===1&&(blockedAt(x,z,'e2')||blockedAt(x,z+1,'e0')))return true;if(dz===-1&&(blockedAt(x,z,'e0')||blockedAt(x,z-1,'e2')))return true;return false}
+const centerObs=k=>{const o=ovl.get(k);return o&&o.m&&OBS[o.m.t]?o.m:null};
+/* places assises : bancs et bords de fontaine */
+const SEATS=new Map();
+function seatsOf(b){const P=ovlPos(b),c=Math.cos(P.r),sn=Math.sin(P.r),L=[];
+  if(b.t==='banc')for(const lx of[-.07,.07]){const lz=.07;L.push({x:P.x+lx*c+lz*sn,z:P.z-lx*sn+lz*c,ry:P.r,ax:P.x+.0*c+.3*sn,az:P.z+.3*c})}
+  else if(b.t==='fontaine')for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,ox=Math.sin(a),oz=Math.cos(a);L.push({x:P.x+ox*.37,z:P.z+oz*.37,ry:a,ax:P.x+ox*.62,az:P.z+oz*.62})}
+  return L}
+function freeSeat(v){const C=blds.filter(b=>(b.t==='banc'||b.t==='fontaine')&&Math.abs(wx(b.i)-v.x)+Math.abs(wz(b.i)-v.z)<18);for(let n=0;n<6&&C.length;n++){const b=C[Math.floor(Math.random()*C.length)],S=seatsOf(b);
+  for(let k=0;k<S.length;k++){const id=b.id+':'+k,o=SEATS.get(id);if(!o||o===v||!vill.includes(o)||o.seat?.id!==id)return{b,k,id,...S[k]}}}return null}
+function leaveSeat(v){if(v.seat){if(SEATS.get(v.seat.id)===v)SEATS.delete(v.seat.id);v.seat=null}v.sit=false}
 const ovlBase=k=>{const b=occ.get(k);return !b||b.t==='route'||b.t==='pont'||b.t==='place'};
 const hk=(k,n)=>hash2(kx(k)*73+n,kz(k)*91-n*7,seed);
 let dov=new Map();const bioCache=new Map();
@@ -1129,7 +1155,7 @@ function makeVisual(b){
 }
   if(!b.bub&&DEF[b.t].prod){b.bub=new THREE.Sprite(ICON[DEF[b.t].prod]);b.bub.scale.set(.45,.45,1);fx.add(b.bub)}
   b.animals=[];if(b.t==='elevage'&&b.state!=='build'){const n=2+Math.min(5,Math.floor(b.l/6));for(let k=0;k<n;k++){const a=animal(k);a.position.set(-.05+Math.random()*.4,0,-.1+Math.random()*.45);a.userData={tx:a.position.x,tz:a.position.z,w:Math.random()*3,ph:Math.random()*6};g.add(a);b.animals.push(a)}}
-  b.smokeT=Math.random();markB(b)}
+  b.smokeT=Math.random();markB(b);if(b.t==='lampadaire')lampVer++}
 /* regroupement des bâtiments par zone (moins d'appels de dessin) */
 const batchG=new THREE.Group();scene.add(batchG);const BATCH=new Map(),batchDirty=new Set();
 const markB=b=>{if(b&&b.i!=null)batchDirty.add(chunkId(b.i))};
@@ -1163,7 +1189,7 @@ function updateLife(dt,t){
     const sm=b.g&&b.g.userData.smoke;if(sm&&sm.length&&b.state==='ok'&&puffs.length<140){b.smokeT-=dt;if(b.smokeT<=0){b.smokeT=.45+Math.random()*.3;for(const p of sm){smV.set(p[0],p[1],p[2]);b.g.localToWorld(smV);const m=new THREE.Mesh(GEO.particle,smokeMat);m.position.copy(smV);m.scale.setScalar(1.2);scene.add(m);puffs.push({m,t:0})}}}}
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
 function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);return b}
-function removeBuilding(b){netDirty=true;markB(b);bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
+function removeBuilding(b){netDirty=true;markB(b);if(OVL[b.t])for(const v of vill)if(v.seat&&v.seat.b===b){leaveSeat(v);v.leisT=0}bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
 function finish(b){const wasBuild=b.state==='build';if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   const more=!wasBuild&&b.goal&&b.l<b.goal&&b.l<maxOf(b.t);
   if(!more){toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);delete b.goal}
@@ -1271,11 +1297,12 @@ function findPath(x0,z0,x1,z1){const sk=key(x0,z0),gk=key(x1,z1);if(sk===gk)retu
   while(open.size&&n++<3500){const k=open.pop();if(k===gk){const p=[];let c=gk;while(c!==sk){p.push(c);c=from.get(c)}return p.reverse()}
     const x=kx(k),z=kz(k),gc=g.get(k);
     for(const[dx,dz,m]of D){const nx=x+dx,nz=z+dz;if(Math.abs(nx-x0)>40||Math.abs(nz-z0)>40)continue;let c=tileCost(nx,nz,sk,gk);if(c===Infinity)continue;
+      if(ovl.size){if(dx&&dz){if(edgeBlocked(x,z,dx,0)||edgeBlocked(x,z,0,dz)||edgeBlocked(x+dx,z,0,dz)||edgeBlocked(x,z+dz,dx,0))continue}else if(edgeBlocked(x,z,dx,dz))continue}
       if(dx&&dz&&(tileCost(x+dx,z,sk,gk)===Infinity||tileCost(x,z+dz,sk,gk)===Infinity))continue;const nk=key(nx,nz),ng=gc+c*m;
       if(ng<(g.get(nk)??Infinity)){g.set(nk,ng);from.set(nk,k);open.push(nk,ng+(Math.abs(x1-nx)+Math.abs(z1-nz))*.3)}}}
   return null}
 const door=b=>{const r=b.rot||0;return{x:wx(b.i)+Math.sin(r)*.56,z:wz(b.i)+Math.cos(r)*.56}};
-const LEISURE=['taverne','eglise','place','parc','marche','puits','jardin','statue','banc','fleurs'];
+const LEISURE=['taverne','eglise','place','parc','marche','puits','jardin','theatre','thermes','auberge'];
 function assignVillagers(){const homes=blds.filter(b=>b.l>=1&&(b.t==='maison'||b.t==='immeuble'));if(!homes.length&&hall())homes.push(hall());
   const per=blds.filter(b=>DEF[b.t].prod&&b.l>=1&&b.state==='ok').map(b=>[b,jobsOf(b)]),jobs=[];
   for(let s=0;s<20;s++)for(const[b,w]of per)if(s<w)jobs.push(b);
@@ -1285,10 +1312,14 @@ function goalOf(v){const h=(hourNow()+v.off+24)%24;
   if(h<6.5||h>=21.5)return{b:v.home,kind:'home'};
   if(h>=7&&h<17&&v.job)return{b:v.job,kind:'work'};
   if(h>=8&&h<15&&ageCat(v.age||30)==='enfant'){const sc=schoolOf(v);if(sc)return{b:sc,kind:'work'}}
-  if(!v.leis||v.leisT<=0||!blds.includes(v.leis)){const L=blds.filter(b=>LEISURE.includes(b.t)&&b.l>=1);v.leis=L.length&&Math.random()<.85?L[Math.floor(Math.random()*L.length)]:v.home;v.leisT=6+Math.random()*10}
+  if(!v.leis||v.leisT<=0||!blds.includes(v.leis)){leaveSeat(v);const st=Math.random()<.45?freeSeat(v):null;if(st){v.seat=st;SEATS.set(st.id,v);v.leis=st.b;v.leisT=12+Math.random()*20}else{const L=blds.filter(b=>LEISURE.includes(b.t)&&b.l>=1);v.leis=L.length&&Math.random()<.85?L[Math.floor(Math.random()*L.length)]:v.home;v.leisT=6+Math.random()*10}}
   return{b:v.leis,kind:'leisure'}}
-function routeTo(v,b){if(!b){v.path=[];return}const dp=door(b),sx=Math.floor(v.x),sz=Math.floor(v.z);const tx=Math.floor(dp.x),tz=Math.floor(dp.z);
-  const p=findPath(sx,sz,tx,tz);v.path=(p||[]).map(k=>({x:kx(k)+.5,z:kz(k)+.5}));if(v.path.length)v.path.pop();
+function routeTo(v,b){if(!b){v.path=[];return}const seat=v.kind==='leisure'&&v.seat&&v.seat.b===b?v.seat:null;if(!seat&&v.kind!=='leisure')leaveSeat(v);
+  const dp=seat?{x:seat.ax,z:seat.az}:door(b),sx=Math.floor(v.x),sz=Math.floor(v.z);const tx=Math.floor(dp.x),tz=Math.floor(dp.z);
+  const p=findPath(sx,sz,tx,tz),keys=p||[];v.path=keys.map(k=>({x:kx(k)+.5,z:kz(k)+.5}));if(v.path.length)v.path.pop();
+  for(let n=0;n<v.path.length;n++){const w=v.path[n],k=kAt(w.x,w.z);if(!centerObs(k))continue;const pr=n?v.path[n-1]:{x:v.x,z:v.z},nx=v.path[n+1]||dp;let dx=nx.x-pr.x,dz=nx.z-pr.z;const d=Math.hypot(dx,dz)||1;
+    const px=-dz/d,pz=dx/d,sg=(n+(v.off>0?1:0))%2?1:-1;w.x+=px*.44*sg;w.z+=pz*.44*sg}
+  if(seat){v.path.push({x:seat.ax,z:seat.az});v.path.push({x:seat.x,z:seat.z,seat:1});return}
   const a=Math.random()*Math.PI*2,r=v.kind==='leisure'?.12+Math.random()*.25:0;v.path.push({x:dp.x+Math.cos(a)*r,z:dp.z+Math.sin(a)*r})}
 
 let assignT=0;
@@ -1299,10 +1330,14 @@ function updateVillagers(dt){
     if(G.b!==v.goal||G.kind!==v.kind){v.goal=G.b;v.kind=G.kind;if(v.inside&&v.at){const d0=door(v.at);v.x=d0.x;v.z=d0.z}v.inside=false;v.at=null;routeTo(v,G.b)}
     if(v.inside){v.g.visible=false;continue}
     const t=v.path&&v.path[0];
-    if(t){const dx=t.x-v.x,dz=t.z-v.z,d=Math.hypot(dx,dz);const s=Math.min(d,.8*dt*(isRoad(kAt(v.x,v.z))?1.9:1));if(d<.03)v.path.shift();else{v.x+=dx/d*s;v.z+=dz/d*s;v.ph+=dt*11;v.g.rotation.y=Math.atan2(dx,dz)}}
+    if(t){v.sit=false;const dx=t.x-v.x,dz=t.z-v.z,d=Math.hypot(dx,dz);const s=Math.min(d,.8*dt*(isRoad(kAt(v.x,v.z))?1.9:1));
+      if(d<(t.seat?.03:.07)){v.path.shift();v.stk=0}else{const ox=v.x,oz=v.z;v.x+=dx/d*s;v.z+=dz/d*s;if(ovl.size&&!t.seat)avoid(v,null);v.ph+=dt*11;v.g.rotation.y=Math.atan2(dx,dz);
+        const mv=Math.hypot(v.x-ox,v.z-oz);v.stk=mv<s*.25?(v.stk||0)+dt:0;if(v.stk>1.2){v.stk=0;if(v.path.length>1)v.path.shift();else{v.x+=(Math.random()-.5)*.2;v.z+=(Math.random()-.5)*.2}}}}
     else if(v.goal&&(v.kind==='home'||v.kind==='work')){v.inside=true;v.at=v.goal;v.g.visible=false;continue}
-    else{v.wait=(v.wait||0)-dt;if(v.wait<=0&&v.goal){v.wait=2+Math.random()*3;const dp=door(v.goal),a=Math.random()*6.28;v.path=[{x:dp.x+Math.cos(a)*.3,z:dp.z+Math.sin(a)*.3}]}}
-    v.g.visible=true;v.g.position.set(v.x,groundY(v.x,v.z)+(t?Math.abs(Math.sin(v.ph))*.025:0),v.z)}}
+    else if(v.seat&&v.kind==='leisure'&&v.seat.b===v.goal&&blds.includes(v.seat.b)){v.sit=true;v.x=v.seat.x;v.z=v.seat.z;v.g.rotation.y=v.seat.ry}
+    else{v.wait=(v.wait||0)-dt;if(v.wait<=0&&v.goal){v.wait=2+Math.random()*3;const dp=OVL[v.goal.t]?ovlPos(v.goal):door(v.goal),a=Math.random()*6.28;const r0=OVL[v.goal.t]?.55:.3;v.path=[{x:dp.x+Math.cos(a)*r0,z:dp.z+Math.sin(a)*r0}]}}
+    v.g.visible=true;const sitY=v.sit?-.01:0;v.g.position.set(v.x,groundY(v.x,v.z)+sitY+(t?Math.abs(Math.sin(v.ph))*.025:0),v.z);
+    const L0=v.g.children[0];if(L0)L0.scale.y=v.sit?.35:1}}
 
 /* ---------- déplacer un bâtiment ---------- */
 let moving=null;
@@ -2135,6 +2170,19 @@ const SKY={day:['#3f86d8','#bfe0f5'],dusk:['#3a4f8a','#f4a56c'],night:['#040a1a'
 const sk={};for(const k in SKY)sk[k]=SKY[k].map(c=>new THREE.Color(c));
 const cT=new THREE.Color(),cH=new THREE.Color(),cS=new THREE.Color();
 let night=false;
+/* éclairage des lampadaires */
+const lampGlow=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,214,140,1)');gr.addColorStop(.35,'rgba(255,190,110,.55)');gr.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);return t})();
+const LMAX=400,poolMat=new THREE.MeshBasicMaterial({map:lampGlow,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,fog:false}),haloMat=poolMat.clone();
+const poolGeo=new THREE.PlaneGeometry(1.9,1.9).rotateX(-Math.PI/2),haloGeo=new THREE.PlaneGeometry(.42,.42);
+const pools=new THREE.InstancedMesh(poolGeo,poolMat,LMAX),halos=new THREE.InstancedMesh(haloGeo,haloMat,LMAX);pools.count=halos.count=0;pools.frustumCulled=halos.frustumCulled=false;pools.renderOrder=2;halos.renderOrder=6;scene.add(pools,halos);
+const plights=[];for(let k=0;k<(MOB?2:4);k++){const L=new THREE.PointLight(0xffc070,0,3.4,2);scene.add(L);plights.push(L)}
+let lampVer=0,lampBuilt=-1;const LM4=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LS=new THREE.Vector3(1,1,1),LP=new THREE.Vector3();
+function lampTick(s){const k=1-sstep(-.1,.05,s);MAT.lamp.emissive.setRGB(1,.78,.38).multiplyScalar(k*1.4);
+  const L=blds.filter(b=>b.t==='lampadaire'&&b.g);if(lampBuilt!==lampVer+L.length){lampBuilt=lampVer+L.length;pools.count=Math.min(LMAX,L.length);for(let i=0;i<pools.count;i++){const p=L[i].g.position;LP.set(p.x,tileH(L[i].i)+.02,p.z);LM4.compose(LP,LQ,LS);pools.setMatrixAt(i,LM4)}pools.instanceMatrix.needsUpdate=true}
+  poolMat.opacity=.5*k;haloMat.opacity=.9*k;pools.visible=halos.visible=k>.01;
+  if(k>.01){halos.count=pools.count;LQ.copy(camera.quaternion);for(let i=0;i<halos.count;i++){const p=L[i].g.position;LP.set(p.x,tileH(L[i].i)+.48,p.z);LM4.compose(LP,LQ,LS);halos.setMatrixAt(i,LM4)}halos.instanceMatrix.needsUpdate=true;
+    const near=L.map(b=>[b,(b.g.position.x-target.x)**2+(b.g.position.z-target.z)**2]).sort((a,b)=>a[1]-b[1]);plights.forEach((pl,j)=>{const e=near[j];if(e){pl.position.set(e[0].g.position.x,tileH(e[0].i)+.5,e[0].g.position.z);pl.intensity=1.3*k}else pl.intensity=0})}
+  else plights.forEach(pl=>pl.intensity=0)}
 function dayVisual(now){const td=(time%DAY)/DAY,a=td*Math.PI*2,s=Math.sin(a);
   const dir=new THREE.Vector3(Math.cos(a),Math.max(.06,s),.42).normalize();
   sun.position.copy(target).addScaledVector(dir,90);sun.target.position.copy(target);
@@ -2146,7 +2194,7 @@ function dayVisual(now){const td=(time%DAY)/DAY,a=td*Math.PI*2,s=Math.sin(a);
   skyU.top.value.copy(cT);skyU.hor.value.copy(cH);skyU.sunDir.value.copy(dir);cS.setRGB(1,.85,.6).multiplyScalar(sstep(-.05,.1,s));skyU.sunCol.value.copy(cS);
   scene.fog.color.copy(cH).convertSRGBToLinear();
   renderer.toneMappingExposure=(.85+.15*dayK)*(1-.12*ck);BEAMMAT.opacity=s<.05?.17:.05;
-  const n=s<-.04;if(n!==night){night=n;winMat.emissive.set(n?0xffb54a:0x000000);MAT.stained.emissive.set(n?0xb070ff:0x000000);MAT.lamp.emissive.set(n?0xffc860:0x000000)}seasonVisual();
+  const n=s<-.04;if(n!==night){night=n;winMat.emissive.set(n?0xffb54a:0x000000);MAT.stained.emissive.set(n?0xb070ff:0x000000)}lampTick(s);seasonVisual();
   waterNormal.offset.set(now*.00002,now*.000013)}
 let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;const bz=busy()<builders();for(const b of blds){if(!b.bar&&!b.spin.length)continue;const x=wx(b.i),y=tileH(b.i)+b.h,z=wz(b.i);
   if(!b.bar){}else if(b.state!=='ok'){b.bar.visible=true;b.bar.position.set(x,y+.42,z);let rem=b.tl;if(b.goal&&b.state==='up')for(let l=b.l+2;l<=b.goal;l++)rem+=DEF[b.t].time(l);drawBar(b.bar,1-b.tl/b.tt,barTime(rem)+(b.goal&&b.state==='up'?` · niv ${b.goal}`:''))}else b.bar.visible=false;
@@ -2287,7 +2335,7 @@ const TUTO=[
   {t:'Production en chaîne et quartiers',x:'Les bâtiments s’entraident : un <b>moulin près des fermes</b>, une <b>boulangerie près du moulin</b>, une <b>boucherie près de l’élevage</b>… jusqu’à +50 %. Les maisons veulent de l’<b>eau</b>, des <b>commerces</b>, des <b>loisirs</b>, un lieu de <b>culte</b>, une <b>école</b> et la <b>santé</b> à proximité : chaque besoin couvert donne +10 % d’habitants. Tout est indiqué dans la fiche du bâtiment.'},
   {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
   {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
-  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Les <b>décorations</b> (lampadaires, bancs, fleurs, haies, clôtures, statues, fontaines, arches) se posent <b>par-dessus les routes</b> : les lampadaires dans les coins, les bancs, fleurs, haies et clôtures sur les bords, les fontaines et statues au centre. Vise le coin ou le bord voulu, plusieurs décorations tiennent sur une même case.'},
+  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Les <b>décorations</b> (lampadaires, bancs, fleurs, haies, clôtures, statues, fontaines, arches) se posent <b>par-dessus les routes</b> : les lampadaires dans les coins, les bancs, fleurs, haies et clôtures sur les bords, les fontaines et statues au centre. Vise le coin ou le bord voulu, plusieurs décorations tiennent sur une même case. Les habitants contournent les décorations, s’assoient sur les bancs et au bord des fontaines, et les lampadaires éclairent la rue dès la tombée de la nuit.'},
   {t:'Copier un bâtiment',x:()=>`Dans la fiche d’un bâtiment, <b>Copier</b> en construit un autre directement au <b>même niveau</b> (dans la limite de ton Hôtel de ville). Tu paies le total des niveaux avec 10 % de réduction, et le chantier dure un peu plus longtemps.`},
   {t:'Familles et générations',x:()=>`Chaque maison abrite une <b>famille</b>. Les habitants grandissent : les <b>enfants</b> vont à l’école, les <b>adultes</b> travaillent, les <b>anciens</b> profitent de leur retraite, puis une nouvelle génération prend le relais. ${MOB?'Touche':'Clique sur'} un habitant pour voir son âge et sa famille. Des chevaux circulent sur tes routes, des oiseaux survolent le village et des chats se promènent sur les toits.`},
   {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
@@ -2325,7 +2373,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=27;let updShown=false;
+const GAME_VERSION=28;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
