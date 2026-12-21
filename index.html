@@ -86,6 +86,7 @@ body.photo .ui,body.photo #evt,body.photo #toasts{display:none!important}
 .ach{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(190px,100%),1fr));gap:6px}.ach div{background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;font-size:12.5px;opacity:.45}.ach div.ok{opacity:1;box-shadow:inset 0 0 0 1px rgba(255,211,90,.5)}.ach b{display:block;color:var(--gold);font-size:13.5px}
 .tgl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}.tgl .btn{font-size:14px;padding:6px 12px}
 @media (max-width:760px){#evt{top:auto;bottom:calc(var(--bh,184px) + 8px);right:8px;left:66px;width:auto}}
+#homeArr{position:fixed;z-index:3;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;border:3px solid var(--edge);background:#4a3a2b;color:#ffd35a;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.4);padding:0}#homeArr[hidden]{display:none}#homeArr svg{width:30px;height:30px}#homeArr span{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font:800 11px Nunito,sans-serif;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}body.battle #homeArr{display:none}
 #miniWrap{position:fixed;right:8px;bottom:calc(var(--bh,190px) + 10px);z-index:3;padding:4px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}#miniWrap canvas{width:150px;height:150px;border-radius:6px;cursor:pointer;image-rendering:pixelated}#miniWrap.closed canvas{display:none}#miniT{font:800 12px Nunito,sans-serif;color:#fff;background:#4a3a2b;border:2px solid var(--edge);border-radius:7px;padding:3px 8px}
 @media (max-width:760px){#miniWrap canvas{width:120px;height:120px}}
 #battle{position:fixed;inset:0;z-index:6;touch-action:none}#battle[hidden]{display:none}
@@ -2397,7 +2398,22 @@ let mmT=0,mmOpen=!MOB;
 function drawMini(){const c=$('mini');if(!c||$('miniWrap').classList.contains('closed'))return;const g=c.getContext('2d'),N=c.width,R0=32,s=N/(R0*2),cx=Math.floor(target.x),cz=Math.floor(target.z);
   for(let x=-R0;x<R0;x++)for(let z=-R0;z<R0;z++){const k=key(cx+x,cz+z),b=occ.get(k);g.fillStyle=b?(b.t==='route'||b.t==='pont'?'#b8b0a0':b.t==='hall'?'#ffd35a':DEF[b.t].ds||['tour','canon','mortier','tourmage','baliste','rempart'].includes(b.t)?'#c84a3a':'#e8e0d0'):(BCOL[bioAt(cx+x,cz+z)]||'#6fa04a');g.fillRect((x+R0)*s,(z+R0)*s,Math.ceil(s),Math.ceil(s))}
   for(const v of vill){if(!v.g.visible)continue;g.fillStyle='#3a8ad8';g.fillRect((v.x-cx+R0)*s-1,(v.z-cz+R0)*s-1,2,2)}
-  g.strokeStyle='#fff';g.lineWidth=1.5;const vw=dist*1.1*s;g.strokeRect(N/2-vw/2,N/2-vw/2,vw,vw)}
+  g.strokeStyle='#fff';g.lineWidth=1.5;const vw=dist*1.1*s;g.strokeRect(N/2-vw/2,N/2-vw/2,vw,vw);
+  const h=hall();if(h){const dx=wx(h.i)-target.x,dz=wz(h.i)-target.z;if(Math.max(Math.abs(dx),Math.abs(dz))>R0-2){const a=Math.atan2(dz,dx),k=(R0-4)/Math.max(Math.abs(dx),Math.abs(dz)),px=N/2+dx*k*s,pz=N/2+dz*k*s;
+    g.save();g.translate(px,pz);g.rotate(a);g.fillStyle='#ffd35a';g.strokeStyle='#3a2a1a';g.lineWidth=2;g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-3,0);g.lineTo(-7,7);g.closePath();g.stroke();g.fill();g.restore()}}}
+/* flèche vers le village quand on s'en éloigne */
+let homeFly=false;const _hv=new THREE.Vector3();
+{const b=document.createElement('button');b.id='homeArr';b.hidden=true;b.title='Retourner au village';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M21 12 6 4l3 8-3 8z" fill="currentColor" stroke="#2a1d12" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span>';document.body.appendChild(b);
+  b.addEventListener('click',()=>{homeFly=true;follow=false;sfx('click')})}
+function homeTick(dt){const el=$('homeArr'),h=hall();if(!h||!playing){el.hidden=true;homeFly=false;return}const hx=wx(h.i),hz=wz(h.i);
+  if(homeFly){const k=Math.min(1,dt*4);target.x+=(hx-target.x)*k;target.z+=(hz-target.z)*k;if(Math.hypot(hx-target.x,hz-target.z)<.3)homeFly=false}
+  const d=Math.hypot(hx-target.x,hz-target.z);_hv.set(hx,.5,hz).project(camera);const behind=_hv.z>1,W=innerWidth,Hh=innerHeight;
+  let sx=_hv.x,sy=-_hv.y;if(behind){sx=-sx;sy=-sy}const onScr=!behind&&Math.abs(sx)<.92&&Math.abs(sy)<.92;
+  if(d<14||onScr){el.hidden=true;return}el.hidden=false;
+  const bh=parseFloat(getComputedStyle(document.body).getPropertyValue('--bh'))||190,top=MOB?150:140,bot=bh+(MOB?60:48),lf=MOB?100:115,rt=MOB?40:70;
+  const cx=(lf+W-rt)/2,cy=(top+Hh-bot)/2;let dx=sx*W/2+W/2-cx,dy=sy*Hh/2+Hh/2-cy;if(Math.abs(dx)<1e-3&&Math.abs(dy)<1e-3)dy=1;
+  const kk=Math.min((W-rt-cx)/Math.max(1e-3,Math.abs(dx)),(Hh-bot-cy)/Math.max(1e-3,Math.abs(dy)));const px=cx+dx*kk,py=cy+dy*kk;
+  el.style.transform=`translate(${px}px,${py}px)`;el.querySelector('svg').style.transform=`rotate(${Math.atan2(dy,dx)}rad)`;el.querySelector('span').textContent=`Village · ${Math.round(d)} m`}
 function miniTick(dt){mmT-=dt;if(mmT<=0){mmT=.6;drawMini()}}
 
 /* ---------- plans de quartier ---------- */
@@ -2662,7 +2678,7 @@ const TUTO=[
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
-  {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
+  {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
   {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
 ];
@@ -2689,7 +2705,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=33;let updShown=false;
+const GAME_VERSION=34;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -2729,7 +2745,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   if(hoverDirty&&playing){hoverDirty=false;hover(hoverX,hoverY)}
   syncVillagers();updateVillagers(gdt);updateSprites(now/1000,dt);updateRotation(dt,now/1000);updateLife(gdt,now/1000);updateParts(dt);updateFloats(dt);
   if(follow&&selV&&vill.includes(selV)){target.x+=(selV.x-target.x)*Math.min(1,dt*3);target.z+=(selV.z-target.z)*Math.min(1,dt*3)}
-  borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing){lifeTick(dt,now/1000);festTick(dt,now/1000);miniTick(dt)}
+  borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing){lifeTick(dt,now/1000);festTick(dt,now/1000);miniTick(dt)}homeTick(dt);
   cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
   hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;m.innerHTML=dashOpen==='upg'?upgHTML():dashOpen==='adv'?advHTML(advSel):dashHTML();m.scrollTop=st}}}

@@ -96,3 +96,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Version 33
 - Les remparts posés côte à côte se relient automatiquement (angles, croisements en T ou en +), dans ton village comme chez l'ennemi.
 - Les enceintes des villages ennemis sont maintenant fermées ; un rempart détruit sépare proprement ses voisins.
+
+## Version 34
+- Quand on s'éloigne du village, une flèche au bord de l'écran (et sur la mini-carte) montre sa direction et sa distance ; un clic ramène la caméra au village.
