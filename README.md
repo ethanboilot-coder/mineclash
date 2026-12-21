@@ -92,3 +92,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 32
 - Les villages ennemis de l'aventure sont entourés d'un paysage (forêts, lac, chemins, collines, montagnes, campement) qui suit la saison de ton village : fleurs au printemps, citrouilles et feuilles qui tombent en automne, neige et bonhommes de neige en hiver.
+
+## Version 33
+- Les remparts posés côte à côte se relient automatiquement (angles, croisements en T ou en +), dans ton village comme chez l'ennemi.
+- Les enceintes des villages ennemis sont maintenant fermées ; un rempart détruit sépare proprement ses voisins.
