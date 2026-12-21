@@ -103,3 +103,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Version 35
 - Mini-carte : une flèche jaune avec la distance indique la direction du village quand on s'en éloigne ; la toucher ramène au village.
 - Liste des bâtiments : nouvel onglet « Réparables » (bâtiments endommagés ou en feu), et les améliorations qui demandent un Hôtel de ville plus haut ne sont plus affichées.
+
+## Version 36
+- Bouton « Tout réparer » dans l'onglet Réparables : répare tous les bâtiments endommagés et éteint les incendies d'un coup.
