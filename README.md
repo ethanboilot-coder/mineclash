@@ -109,3 +109,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 37
 - Les remparts se construisent aussi sur l'eau : fondations de pierre moussue avec arches, toujours reliés aux remparts voisins.
+
+## Version 38
+- Les décorations ne bloquent plus la construction : un bâtiment posé sur une case décorée les cache dessous ; elles réapparaissent quand il est déplacé ou démoli.
+- Déplacer un rempart raccorde correctement ses voisins.

@@ -420,7 +420,7 @@ function chooseSlot(t,i,fx,fz){const kind=OVL[t];const L=SLOTS[kind].map(sl=>{co
 const OBS={fontaine:{c:.4},statue:{c:.17},statueor:{c:.19},lampadaire:{c:.07},arche:{p:[[-.38,0,.11],[.38,0,.11]]},banc:{s:.17,w:.07},fleurs:{s:.29,w:.16},haie:{s:.5,w:.15},cloture:{s:.5,w:.05}};
 const BLOCKEDGE={haie:1,cloture:1};
 function ovlPos(b){const so=slotOff(b.t,b.slot);return{x:wx(b.i)+so[0],z:wz(b.i)+so[1],r:b.g?b.g.rotation.y:(SLOTR[b.slot]??b.rot??0)}}
-function obsList(x,z){const out=[],cx=Math.floor(x),cz=Math.floor(z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const o=ovl.get(key(cx+dx,cz+dz));if(o)for(const sl in o)out.push(o[sl])}return out}
+function obsList(x,z){const out=[],cx=Math.floor(x),cz=Math.floor(z);for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const o=ovl.get(key(cx+dx,cz+dz));if(o)for(const sl in o)if(!o[sl].hid)out.push(o[sl])}return out}
 function pushOut(px,pz,b,rad){const O=OBS[b.t];if(!O)return null;const P=ovlPos(b),c=Math.cos(P.r),sn=Math.sin(P.r);
   const loc=(lx,lz)=>[P.x+lx*c+lz*sn,P.z-lx*sn+lz*c];let best=null;
   const test=(qx,qz,r)=>{const dx=px-qx,dz=pz-qz,d=Math.hypot(dx,dz),m=r+rad;if(d<m){const k=d>1e-4?(m-d)/d:0;const nx=d>1e-4?px+dx*k+0:qx+m,nz=d>1e-4?pz+dz*k:qz;best=[nx,nz]}};
@@ -429,20 +429,22 @@ function pushOut(px,pz,b,rad){const O=OBS[b.t];if(!O)return null;const P=ovlPos(
   else if(O.s){const ax=loc(-O.s,0),bx=loc(O.s,0),vx=bx[0]-ax[0],vz=bx[1]-ax[1],t=clamp(((px-ax[0])*vx+(pz-ax[1])*vz)/(vx*vx+vz*vz),0,1);test(ax[0]+vx*t,ax[1]+vz*t,O.w)}
   return best}
 function avoid(v,skip){let x=v.x,z=v.z;for(const b of obsList(x,z)){if(b===skip)continue;const r=pushOut(x,z,b,.06);if(r){x=r[0];z=r[1]}}v.x=x;v.z=z}
-const blockedAt=(x,z,sl)=>{const o=ovl.get(key(x,z));return !!(o&&o[sl]&&BLOCKEDGE[o[sl].t])};
+const blockedAt=(x,z,sl)=>{const o=ovl.get(key(x,z));return !!(o&&o[sl]&&!o[sl].hid&&BLOCKEDGE[o[sl].t])};
 function edgeBlocked(x,z,dx,dz){if(dx===1&&(blockedAt(x,z,'e1')||blockedAt(x+1,z,'e3')))return true;if(dx===-1&&(blockedAt(x,z,'e3')||blockedAt(x-1,z,'e1')))return true;
   if(dz===1&&(blockedAt(x,z,'e2')||blockedAt(x,z+1,'e0')))return true;if(dz===-1&&(blockedAt(x,z,'e0')||blockedAt(x,z-1,'e2')))return true;return false}
-const centerObs=k=>{const o=ovl.get(k);return o&&o.m&&OBS[o.m.t]?o.m:null};
+const centerObs=k=>{const o=ovl.get(k);return o&&o.m&&!o.m.hid&&OBS[o.m.t]?o.m:null};
 /* places assises : bancs et bords de fontaine */
 const SEATS=new Map();
 function seatsOf(b){const P=ovlPos(b),c=Math.cos(P.r),sn=Math.sin(P.r),L=[];
   if(b.t==='banc')for(const lx of[-.07,.07]){const lz=.07;L.push({x:P.x+lx*c+lz*sn,z:P.z-lx*sn+lz*c,ry:P.r,ax:P.x+.0*c+.3*sn,az:P.z+.3*c})}
   else if(b.t==='fontaine')for(let k=0;k<6;k++){const a=k/6*Math.PI*2+.3,ox=Math.sin(a),oz=Math.cos(a);L.push({x:P.x+ox*.37,z:P.z+oz*.37,ry:a,ax:P.x+ox*.62,az:P.z+oz*.62})}
   return L}
-function freeSeat(v){const C=blds.filter(b=>(b.t==='banc'||b.t==='fontaine')&&Math.abs(wx(b.i)-v.x)+Math.abs(wz(b.i)-v.z)<18);for(let n=0;n<6&&C.length;n++){const b=C[Math.floor(Math.random()*C.length)],S=seatsOf(b);
+function freeSeat(v){const C=blds.filter(b=>(b.t==='banc'||b.t==='fontaine')&&!b.hid&&Math.abs(wx(b.i)-v.x)+Math.abs(wz(b.i)-v.z)<18);for(let n=0;n<6&&C.length;n++){const b=C[Math.floor(Math.random()*C.length)],S=seatsOf(b);
   for(let k=0;k<S.length;k++){const id=b.id+':'+k,o=SEATS.get(id);if(!o||o===v||!vill.includes(o)||o.seat?.id!==id)return{b,k,id,...S[k]}}}return null}
 function leaveSeat(v){if(v.seat){if(SEATS.get(v.seat.id)===v)SEATS.delete(v.seat.id);v.seat=null}v.sit=false}
 const ovlBase=k=>{const b=occ.get(k);return !b||b.t==='route'||b.t==='pont'||b.t==='place'};
+/* décorations recouvertes par un bâtiment : cachées dessous, elles réapparaissent si le bâtiment part */
+function ovlSync(k){const o=ovl.get(k);if(!o)return;const h=!ovlBase(k);for(const sl in o){const d=o[sl];if(!!d.hid===h)continue;d.hid=h;if(d.g)d.g.visible=!h;if(h)for(const v of vill)if(v.seat&&v.seat.b===d){leaveSeat(v);v.leisT=0}markB(d);if(d.t==='lampadaire')lampVer++}}
 const hk=(k,n)=>hash2(kx(k)*73+n,kz(k)*91-n*7,seed);
 let dov=new Map();const bioCache=new Map();
 function bioAt(x,z){const k=key(x,z);let b=bioCache.get(k);if(b)return b;
@@ -1167,7 +1169,7 @@ function wallNb(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[
 function makeVisual(b){
   if(b.g){bGroup.remove(b.g);disposeGroup(b.g)}
   let wm=-1;if(b.t==='rempart'){wm=wallMask(b.i);WALLM=(wm===3||wm===12)?0:wm;WALLW=bioK(b.i)==='eau'?1:0}
-  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;WALLM=0;WALLW=0;const so=OVL[b.t]?slotOff(b.t,b.slot):[0,0];g.position.set(wx(b.i)+so[0],tileH(b.i),wz(b.i)+so[1]);g.rotation.y=OVL[b.t]&&SLOTR[b.slot]!=null?SLOTR[b.slot]:b.rot||0;if(wm>0)g.rotation.y=wm===12?Math.PI/2:0;g.userData.b=b;bGroup.add(g);b.g=g;
+  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;WALLM=0;WALLW=0;const so=OVL[b.t]?slotOff(b.t,b.slot):[0,0];g.position.set(wx(b.i)+so[0],tileH(b.i),wz(b.i)+so[1]);g.rotation.y=OVL[b.t]&&SLOTR[b.slot]!=null?SLOTR[b.slot]:b.rot||0;if(wm>0)g.rotation.y=wm===12?Math.PI/2:0;g.userData.b=b;bGroup.add(g);b.g=g;if(OVL[b.t]){b.hid=!ovlBase(b.i);g.visible=!b.hid}
   b.spin=[];g.traverse(o=>{if(o.userData.spin)b.spin.push(o)});
   b.h=new THREE.Box3().setFromObject(g).max.y-g.position.y;
   if(DEF[b.t].instant){}else{if(!b.bar){b.bar=barSprite();fx.add(b.bar)}
@@ -1180,7 +1182,7 @@ const batchG=new THREE.Group();scene.add(batchG);const BATCH=new Map(),batchDirt
 const markB=b=>{if(b&&b.i!=null)batchDirty.add(chunkId(b.i))};
 function setSolo(b,on){b.solo=on;if(b.g)for(const c of b.g.children)if(c.userData.st)c.visible=on;markB(b)}
 function rebuildCell(id){const old=BATCH.get(id);if(old)for(const m of old){batchG.remove(m);m.geometry.dispose()}
-  const by=new Map();for(const b of blds){if(!b.g||chunkId(b.i)!==id)continue;if(b.solo){for(const c of b.g.children)if(c.userData.st)c.visible=true;continue}
+  const by=new Map();for(const b of blds){if(!b.g||chunkId(b.i)!==id||b.hid)continue;if(b.solo){for(const c of b.g.children)if(c.userData.st)c.visible=true;continue}
     b.g.updateMatrixWorld(true);for(const c of b.g.children)if(c.isMesh&&c.userData.st){const bm=batchMat(c.material);if(!by.has(bm))by.set(bm,[]);by.get(bm).push({g:c.geometry.clone().applyMatrix4(c.matrixWorld),c:bm===c.material?null:c.material.color});c.visible=false}}
   const list=[];for(const[m,gs]of by){const me=new THREE.Mesh(mergeCol(gs,m.vertexColors),m);for(const x of gs)x.g.dispose();me.castShadow=true;me.receiveShadow=true;me.matrixAutoUpdate=false;batchG.add(me);list.push(me)}
   if(list.length)BATCH.set(id,list);else BATCH.delete(id)}
@@ -1207,8 +1209,8 @@ function updateLife(dt,t){
       if(d<.02){u.w=1+Math.random()*4;u.tx=-.05+Math.random()*.4;u.tz=-.1+Math.random()*.45;continue}a.position.x+=dx/d*dt*.1;a.position.z+=dz/d*dt*.1;a.rotation.y=Math.atan2(dz,-dx)+Math.PI;a.position.y=Math.abs(Math.sin(t*9+u.ph))*.01}
     const sm=b.g&&b.g.userData.smoke;if(sm&&sm.length&&b.state==='ok'&&puffs.length<140){b.smokeT-=dt;if(b.smokeT<=0){b.smokeT=.45+Math.random()*.3;for(const p of sm){smV.set(p[0],p[1],p[2]);b.g.localToWorld(smV);const m=new THREE.Mesh(GEO.particle,smokeMat);m.position.copy(smV);m.scale.setScalar(1.2);scene.add(m);puffs.push({m,t:0})}}}}
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
-function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);if(b.t==='rempart')wallNb(b.i);return b}
-function removeBuilding(b){netDirty=true;markB(b);if(OVL[b.t])for(const v of vill)if(v.seat&&v.seat.b===b){leaveSeat(v);v.leisT=0}bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(b.t==='rempart')wallNb(b.i);if(sel===b)select(null)}
+function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else{for(const k of tilesOf(b.t,b.i))occ.set(k,b);for(const k of tilesOf(b.t,b.i))ovlSync(k)}makeVisual(b);if(b.t==='rempart')wallNb(b.i);return b}
+function removeBuilding(b){netDirty=true;markB(b);if(OVL[b.t])for(const v of vill)if(v.seat&&v.seat.b===b){leaveSeat(v);v.leisT=0}bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else{for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);for(const k of tilesOf(b.t,b.i))ovlSync(k)}if(b.t==='rempart')wallNb(b.i);if(sel===b)select(null)}
 function finish(b){const wasBuild=b.state==='build';if(!DEF[b.t].instant)notify(wasBuild?'Construction terminée':'Amélioration terminée',DEF[b.t].n+(wasBuild?' est construit(e).':' est au niveau '+(b.l+1)+'.'));if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   const more=!wasBuild&&b.goal&&b.l<b.goal&&b.l<maxOf(b.t);
   if(!more){toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);delete b.goal}
@@ -1222,8 +1224,7 @@ function tryPlace(i,quiet){
     const sl=chooseSlot(t,i,PFRAC[0],PFRAC[1]);if(!sl)return quiet?0:toast('Plus de place pour cette décoration sur cette case',1);
     const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);if(decorAt(i))harvest(i,true);pay(c);sfx('click');
     const b=addBuilding({t,i,l:1,state:'ok',tl:0,tt:1,rot:ghostRot,slot:sl});dirtyCh.add(chunkId(i));pushUndo({type:'place',b,cost:c});burst(b.g.position.x,tileH(i)+.2,b.g.position.z,'#d8c79a',4);return b}
-  if(t!=='route'&&!d.onWater&&TT.some(k=>ovl.has(k)))return quiet?0:toast('Retire d’abord les décorations de cette case',1);
-  if(t==='route'){const ob=occ.get(i);if(ob&&ob.t==='route'){if((ob.rs||0)===roadStyle)return 0;const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);pay(c);ob.rs=roadStyle;makeVisual(ob);sfx('click');return ob}}
+    if(t==='route'){const ob=occ.get(i);if(ob&&ob.t==='route'){if((ob.rs||0)===roadStyle)return 0;const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);pay(c);ob.rs=roadStyle;makeVisual(ob);sfx('click');return ob}}
   if(d.onWater){if(!TT.every(isWaterK))return quiet?0:toast("Un pont se pose sur l'eau (lac ou canal)",1)}
   else if(!d.anyWater&&TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
   if(TT.some(k=>occ.has(k)&&!(d.onWater&&occ.get(k).t==='canal')))return quiet?0:toast(d.wonder?'Une merveille a besoin de 3×3 cases libres':'Cet emplacement est déjà occupé',1);
@@ -1363,13 +1364,13 @@ function updateVillagers(dt){
 let moving=null;
 function moveTo(b,i,noUndo,rotO){if(OVL[b.t]){const from=b.i,fs=b.slot;if(!ovlBase(i)||(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont')))return toast('Les décorations se posent sur les routes, les places ou l’herbe',1);
     ovlDel(b);const sl=noUndo&&rotO&&rotO.slot&&ovlFree(i,rotO.slot)?rotO.slot:chooseSlot(b.t,i,PFRAC[0],PFRAC[1]);if(!sl){ovlAdd(b);return toast('Plus de place pour cette décoration sur cette case',1)}
-    if(!noUndo)pushUndo({type:'move',b,from,rot:{slot:fs,r:b.rot}});markB(b);const oi=b.i;b.i=i;b.slot=sl;if(!noUndo)b.rot=ghostRot;else if(rotO&&rotO.r!=null)b.rot=rotO.r;ovlAdd(b);if(decorAt(i))harvest(i,true);makeVisual(b);if(b.t==='rempart'){wallNb(oi);wallNb(i)}dirtyCh.add(chunkId(i));
+    if(!noUndo)pushUndo({type:'move',b,from,rot:{slot:fs,r:b.rot}});markB(b);const oi=b.i;b.i=i;b.slot=sl;if(!noUndo)b.rot=ghostRot;else if(rotO&&rotO.r!=null)b.rot=rotO.r;ovlAdd(b);if(decorAt(i))harvest(i,true);makeVisual(b);dirtyCh.add(chunkId(i));
     if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}return}const TT=tilesOf(b.t,i);if(DEF[b.t].onWater?!TT.every(isWaterK):!DEF[b.t].anyWater&&TT.some(k=>bioK(k)==='eau'))return toast(DEF[b.t].onWater?"Un pont se pose sur l'eau":"Impossible de construire dans l'eau",1);if(TT.some(k=>occ.has(k)&&occ.get(k)!==b))return toast('Cet emplacement est déjà occupé',1);
   if(!noUndo&&!inTerr(b.t,i))return toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
   let rot=rotO!=null?rotO:ghostRot;if(DEF[b.t].water&&rotO==null){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!noUndo)pushUndo({type:'move',b,from:b.i,rot:b.rot||0});
-  markB(b);for(const k of TT)if(decorAt(k))harvest(k,true);for(const k of tilesOf(b.t,b.i)){dirtyCh.add(chunkId(k));if(occ.get(k)===b)occ.delete(k)}b.i=i;b.rot=rot;for(const k of TT){occ.set(k,b);dirtyCh.add(chunkId(k))}netDirty=true;
-  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;markB(b);burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
+  markB(b);for(const k of TT)if(decorAt(k))harvest(k,true);const OT=tilesOf(b.t,b.i),oi=b.i;for(const k of OT){dirtyCh.add(chunkId(k));if(occ.get(k)===b)occ.delete(k)}b.i=i;b.rot=rot;for(const k of TT){occ.set(k,b);dirtyCh.add(chunkId(k))}netDirty=true;for(const k of OT)ovlSync(k);for(const k of TT)ovlSync(k);
+  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;markB(b);if(b.t==='rempart'){makeVisual(b);wallNb(oi);wallNb(i)}burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
 
 /* ---------- vitesse, nom, tableau de bord ---------- */
 let speed=1,vname='Mon village',dashOpen=false;
@@ -1515,7 +1516,7 @@ function pick(cx,cy){const r=cv.getBoundingClientRect();ndc.set((cx-r.left)/r.wi
   const hits=ray.intersectObjects([bGroup,...near],true);
   for(const h of hits){if(g&&h.distance>g.t+.05)break;let o=h.object;const u=o.userData;
     if(u.kind==='decor'){best={kind:'decor',i:u.map[h.instanceId],p:h.point};break}
-    while(o&&!o.userData.b)o=o.parent;if(o){best={kind:'bld',b:o.userData.b,i:o.userData.b.i,p:h.point};break}}
+    while(o&&!o.userData.b)o=o.parent;if(o&&o.userData.b.hid)continue;if(o){best={kind:'bld',b:o.userData.b,i:o.userData.b.i,p:h.point};break}}
   if(best)return best;if(!g)return null;
   return{kind:'ground',i:kAt(g.p.x,g.p.z),p:g.p}}
 function sqLine(c){const s=.5,pts=[[-s,0,-s],[s,0,-s],[s,0,s],[-s,0,s],[-s,0,-s]].map(p=>new THREE.Vector3(...p));const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,toneMapped:false}));l.visible=false;scene.add(l);return l}
@@ -2525,7 +2526,7 @@ const poolGeo=new THREE.PlaneGeometry(1.5,1.5).rotateX(-Math.PI/2),haloGeo=new T
 const pools=new THREE.InstancedMesh(poolGeo,poolMat,LMAX),halos={visible:false};pools.count=0;pools.frustumCulled=false;pools.renderOrder=2;scene.add(pools);
 let lampVer=0,lampBuilt=-1;const LM4=new THREE.Matrix4(),LQ=new THREE.Quaternion(),LS=new THREE.Vector3(1,1,1),LP=new THREE.Vector3();
 function lampTick(s){const k=1-sstep(-.1,.05,s);MAT.lamp.emissive.setRGB(1,.78,.38).multiplyScalar(k*1.4);
-  const L=blds.filter(b=>b.t==='lampadaire'&&b.g);if(lampBuilt!==lampVer+L.length){lampBuilt=lampVer+L.length;pools.count=Math.min(LMAX,L.length);for(let i=0;i<pools.count;i++){const p=L[i].g.position;LP.set(p.x,tileH(L[i].i)+.02,p.z);LM4.compose(LP,LQ,LS);pools.setMatrixAt(i,LM4)}pools.instanceMatrix.needsUpdate=true}
+  const L=blds.filter(b=>b.t==='lampadaire'&&b.g&&!b.hid);if(lampBuilt!==lampVer+L.length){lampBuilt=lampVer+L.length;pools.count=Math.min(LMAX,L.length);for(let i=0;i<pools.count;i++){const p=L[i].g.position;LP.set(p.x,tileH(L[i].i)+.02,p.z);LM4.compose(LP,LQ,LS);pools.setMatrixAt(i,LM4)}pools.instanceMatrix.needsUpdate=true}
   poolMat.opacity=.55*k;pools.visible=k>.01;halos.visible=false}
 function dayVisual(now){const td=(time%DAY)/DAY,a=td*Math.PI*2,s=Math.sin(a);
   const dir=new THREE.Vector3(Math.cos(a),Math.max(.06,s),.42).normalize();
@@ -2680,7 +2681,7 @@ const TUTO=[
   {t:'Le village vit',x:'Les bûcherons coupent les arbres près de la scierie, les mineurs cassent les rochers, les fermiers travaillent dans les champs et les marchands tiennent leur étal. Au <b>marché</b>, les prix montent et baissent toutes les 25 s : vends quand c’est cher ! Attention aux <b>crues</b> près des lacs (les canaux protègent) et aux <b>sécheresses</b> en été (puits, fontaines et canaux gardent les champs verts). À Noël, Halloween et aux moissons, le village se décore.'},
   {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
   {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
-  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Les <b>décorations</b> (lampadaires, bancs, fleurs, haies, clôtures, statues, fontaines, arches) se posent <b>par-dessus les routes</b> : les lampadaires dans les coins, les bancs, fleurs, haies et clôtures sur les bords, les fontaines et statues au centre. Vise le coin ou le bord voulu, plusieurs décorations tiennent sur une même case. Les habitants contournent les décorations, s’assoient sur les bancs et au bord des fontaines, et la nuit chaque lampadaire dessine un rond de lumière au sol.'},
+  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Les <b>décorations</b> (lampadaires, bancs, fleurs, haies, clôtures, statues, fontaines, arches) se posent <b>par-dessus les routes</b> : les lampadaires dans les coins, les bancs, fleurs, haies et clôtures sur les bords, les fontaines et statues au centre. Vise le coin ou le bord voulu, plusieurs décorations tiennent sur une même case. Elles ne gênent jamais tes constructions : un bâtiment posé sur une case décorée les cache dessous, et elles réapparaissent s’il est déplacé ou démoli. Les habitants contournent les décorations, s’assoient sur les bancs et au bord des fontaines, et la nuit chaque lampadaire dessine un rond de lumière au sol.'},
   {t:'Copier un bâtiment',x:()=>`Dans la fiche d’un bâtiment, <b>Copier</b> en construit un autre directement au <b>même niveau</b> (dans la limite de ton Hôtel de ville). Tu paies le total des niveaux avec 10 % de réduction, et le chantier dure un peu plus longtemps.`},
   {t:'Familles et générations',x:()=>`Chaque maison abrite une <b>famille</b>. Les habitants grandissent : les <b>enfants</b> vont à l’école, les <b>adultes</b> travaillent, les <b>anciens</b> profitent de leur retraite, puis une nouvelle génération prend le relais. ${MOB?'Touche':'Clique sur'} un habitant pour voir son âge et sa famille. Des chevaux circulent sur tes routes, des oiseaux survolent le village et des chats se promènent sur les toits.`},
   {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
@@ -2720,7 +2721,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=37;let updShown=false;
+const GAME_VERSION=38;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
