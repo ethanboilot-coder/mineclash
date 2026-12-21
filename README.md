@@ -153,3 +153,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Version 46
 - Aménager le village : menu de 3 configurations (nouvelle, modifier, appliquer, supprimer). Une nouvelle configuration part de la carte vide avec tous les bâtiments dans la barre du bas.
 - La caméra ne tourne plus toute seule pendant l'aménagement.
+
+## Version 47
+- Absence : le village continue de tourner jusqu'à 7 jours (améliorations en chaîne, file d'attente, formation, expéditions, production à moitié) ; journal récapitulatif au retour.
