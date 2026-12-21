@@ -119,3 +119,12 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 40
 - Raids plus espacés : 13 à 18 minutes entre deux raids, 10 minutes avant le premier.
+
+## Version 41
+- Routes jointives : la bordure ne reste que sur les côtés sans route voisine.
+- Habitants : caractère, goûts, rêve, souvenirs ; demandes (« ! ») à exaucer près de chez eux.
+- Visiteurs : marchand ambulant, barde, espion. Quêtes du jour avec coffres.
+- Collection d'objets rares et Musée ; Prestige après le Château royal (bonus permanents, style « Royaume du prestige »).
+- Rivière, Écluse, Moulin à eau, Port marchand avec navire ; canaux et rivières raccordés.
+- Ballon et Défense aérienne ; chefs de Morgrath tous les 50 villages avec scènes ; équipement des troupes selon le niveau.
+- Photo de nuit et feux d'artifice, file d'attente d'améliorations, journal d'absence, sons d'ambiance selon l'endroit.
