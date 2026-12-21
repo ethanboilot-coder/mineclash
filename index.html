@@ -900,6 +900,28 @@ function model(t,l,ghost,v){
     for(const[bit,dx,dz]of[[1,1,0],[2,-1,0],[4,0,1],[8,0,-1]]){if(m&bit){if(dx){B('dark',.2,.03,.64,dx*.41,0,0);B('water',.2,.03,.62,dx*.41,.04,0)}else{B('dark',.64,.03,.2,0,0,dz*.41);B('water',.62,.03,.2,0,.04,dz*.41)}}else if(dx)bank(.18,.64,dx*.41,0);else bank(.64,.18,0,dz*.41)}
     for(const sx of[-1,1])for(const sz of[-1,1])bank(.18,.18,sx*.41,sz*.41);
     if(nat)for(const[x,z]of[[-.4,-.38],[.38,.41],[.41,-.4]])for(let k=0;k<3;k++)Cy('#6f8f3a',.006,.008,.14+k*.03,x+k*.02,.09,z,4);break}
+  case 'allee':{const m=GARM<0?15:GARM,BX='#3f6a2e';B('#cdbd98',1,.025,1,0,-.012,0);for(let k=0;k<6;k++)B('#b8a882',.06,.006,.06,((v*7+k*13)%9-4)*.09,.013,((v*3+k*7)%9-4)*.09);
+    if(!(m&4))B(BX,1,.11,.12,0,0,.44);if(!(m&8))B(BX,1,.11,.12,0,0,-.44);if(!(m&1))B(BX,.12,.11,1,.44,0,0);if(!(m&2))B(BX,.12,.11,1,-.44,0,0);break}
+  case 'bassin':{const m=GARM<0?0:GARM,RM='#e8e2d4';B('#2a4a5a',1,.02,1,0,-.04,0);B('water',1,.02,1,0,-.01,0);if(!(m&4))B(RM,1,.08,.1,0,-.02,.45);if(!(m&8))B(RM,1,.08,.1,0,-.02,-.45);if(!(m&1))B(RM,.1,.08,1,.45,-.02,0);if(!(m&2))B(RM,.1,.08,1,-.45,-.02,0);
+    for(let k=0;k<2;k++){const x=((v*5+k*11)%7-3)*.09,z=((v*3+k*17)%7-3)*.09;Cy('#4a8a3a',.07,.07,.008,x,.01,z,8);if((v+k)%2)S('#ff9ac0',.022,x+.02,.03,z)}break}
+  case 'gazon':{B('#5a9636',1,.02,1,0,-.008,0);for(let k=0;k<4;k++)B(k%2?'#6aa842':'#579235',1,.004,.25,0,.012,-.375+k*.25);const h=(v*2654435761>>>0)%7;if(h===0){Cy('trunk',.02,.025,.1,0,0,0,6);S('#3f7a2e',.13,0,.22,0)}else if(h===1){Cy('trunk',.02,.025,.06,0,0,0,6);Co('#3f7a2e',.12,.36,0,.05,0,10)}break}
+  case 'guilde':{B(BS,.7,.12,.6,0,0,0);B(W,.64,.4,.54,0,.12,0);roof(RF,W,.64,.54,.26,0,.52,0,true);B('beam',.11,.2,.02,0,.12,.28);win(-.2,.32,.27,'z+',TM);win(.2,.32,.27,'z+',TM);
+    B('wood',.28,.03,.18,.0,.2,.42);B('#e8dcb0',.22,.005,.14,0,.23,.42);add(new THREE.CylinderGeometry(.018,.026,.26,8),'gold',.26,.62,.1,0,0,-1);Cy('wood',.01,.01,.2,.22,.42,.1,5);flag(-.28,.52,-.2,'#3a8a4a',.36);break}
+  case 'monument':{const t=MONV,met=['#a8743a','#c8ccd2','#f2c84b','#f2c84b','#ffe27a'][t],ped=t>=3?'#f0ece0':'stone';B(BS,.62,.05,.62,0,0,0);B(ped,.4,.26,.4,0,.05,0);B(ped,.46,.04,.46,0,.31,0);
+    Cy(met,.04,.05,.18,0,.35,0,10);Cy(met,.07,.09,.2,0,.53,0,10);S(met,.06,0,.79,0);add(new THREE.CylinderGeometry(.02,.02,.2,6),met,.1,.8,0,0,0,-.5);add(new THREE.CylinderGeometry(.02,.02,.18,6),met,-.08,.6,0,0,0,.2);Co(met,.11,.24,0,.4,-.05,8);
+    if(t>=1)add(new THREE.CylinderGeometry(.008,.008,.24,5),'metal',.17,.98,0,0,0,-.2);if(t>=2)for(let k=0;k<5;k++)Co('gold',.014,.05,Math.cos(k*1.256)*.045,.83,Math.sin(k*1.256)*.045,4);
+    if(t>=3){add(new THREE.TorusGeometry(.24,.02,6,20),'#4a8a3a',0,.33,0,Math.PI/2,0,0);for(const[x,z]of[[-.27,-.27],[.27,-.27],[-.27,.27],[.27,.27]]){Cy('stone',.04,.05,.08,x,.05,z,8);S('#e85a8a',.04,x,.16,z)}}
+    if(t>=4)for(const[x,z]of[[-.28,0],[.28,0]]){Cy('gold',.02,.025,.4,x,.05,z,8);S('#ffb040',.035,x,.48,z)}break}
+  case 'ruine':{const Rv=RUINV||{k:'tour'},k=Rv.k,ok=Rv.rest,st='stone',mo='#5f7a3a';
+    if(k==='tour'){if(ok){Cy(st,.24,.28,.9,0,0,0,12);for(let a=0;a<8;a++)B(st,.07,.08,.07,Math.cos(a*.785)*.23,.9,Math.sin(a*.785)*.23);Co(RF,.3,.32,0,.98,0,12);B('beam',.1,.18,.02,0,0,.27);win(0,.55,.25,'z+',TM);flag(0,1.28,0,'cloth')}
+      else{Cy(st,.24,.28,.38,0,0,0,12);for(let a=0;a<6;a++)B(st,.08,.08+.09*(a%3),.08,Math.cos(a)*.23,.38,Math.sin(a)*.23);for(const[x,z]of[[.36,.2],[-.32,.3],[.2,-.38]])B(st,.12,.06,.1,x,0,z,.6);B(mo,.3,.015,.3,0,.385,0)}}
+    else if(k==='temple'){B(st,.82,.08,.72,0,0,0);for(let c=0;c<6;c++){const x=-.3+(c%3)*.3,z=c<3?-.25:.25,h=ok?.5:[.5,.18,.32,.08,.44,.22][c];Cy('#ece6d6',.04,.045,h,x,.08,z,10)}
+      if(ok){B('#ece6d6',.82,.06,.72,0,.58,0);roof('#d8cfbd','#ece6d6',.82,.72,.18,0,.64,0,false);B('gold',.1,.1,.01,0,.66,.36)}else{add(boxUV(.09,.09,.45),'#ece6d6',.1,.12,.0,0,.6,Math.PI/2);B(mo,.4,.012,.3,-.1,.08,0)}}
+    else{if(ok){B(BS,.64,.1,.54,0,0,0);B(W,.58,k==='manoir'?.6:.4,.48,0,.1,0);const hh=k==='manoir'?.7:.5;roof(RF,W,.58,.48,.24,0,hh,0,true);B('beam',.1,.18,.02,0,.1,.245);win(-.17,.3,.24,'z+',TM);win(.17,.3,.24,'z+',TM);if(k==='manoir'){win(-.17,.52,.24,'z+',TM);win(.17,.52,.24,'z+',TM);B('stone',.08,.3,.08,.2,hh,-.1)}
+        if(k==='moulin')add(bladesGeo(4,.36,.07),'wood',0,.42,.27,Math.PI/2,0,0,1,1,1,true);if(k==='chapelle'){B(W,.16,.38,.16,0,.5,-.12);Co(RF,.13,.26,0,.88,-.12,4,Math.PI/4);Cy('gold',.01,.01,.12,0,1.12,-.12,4)}}
+      else{B(st,.6,.3,.07,0,0,-.24);B(st,.07,.42,.48,-.27,0,0);B(st,.07,.2,.3,.27,0,.08);B(st,.3,.14,.07,.12,0,.24);for(const[x,z]of[[.1,.05],[-.05,-.1],[.32,.34]])B(st,.1,.06,.08,x,0,z,.5);B(mo,.5,.012,.4,0,.005,0);
+        if(k==='moulin')add(boxUV(.05,.02,.4),'wood',.3,.02,.3,0,.8,0);if(k==='chapelle')B(st,.16,.5,.16,-.2,0,-.18);if(k==='manoir')B(st,.08,.6,.08,.2,0,-.18)}}
+    for(const[x,z]of[[-.38,.36],[.4,-.3]])Cy('#4f6a2e',.01,.012,.16,x,0,z,4);break}
   case 'ecluse':{B('dark',1,.03,.64,0,0,0);B('water',1,.03,.62,0,.02,0);for(const k of[-1,1]){B('stone',1,.26,.18,0,0,k*.41);B('stone',1.04,.03,.22,0,.26,k*.41);for(const x of[-.4,.4])Cy('metal',.025,.03,.1,x,.29,k*.41,8)}
     for(const gx of[-.22,.22]){B('wood',.05,.3,.62,gx,-.02,0);B('beam',.07,.04,.68,gx,.28,0)}B('wood',.5,.02,.12,0,.3,0);add(new THREE.TorusGeometry(.06,.012,6,12),'wood',.22,.42,.43,0,Math.PI/2,0);break}
   case 'moulineau':{B(BS,.56,.14,.5,0,0,-.1);B(W,.5,.34,.44,0,.14,-.1);roof(RF,W,.5,.44,.22,0,.48,-.1,false);win(-.12,.3,.12,'z+',TM);B('beam',.09,.16,.02,.12,.14,.125);
@@ -1097,6 +1119,12 @@ Object.assign(DEF,{
   portm:{n:'Port marchand',d:"Au bord d'un lac : son navire part commercer au loin et revient chargé d'or, encore et encore.",prod:'or',rate:.5,workers:3,cost:l=>sc({bois:260,pierre:120,or:150},l),time:l=>10+3*l,count:h=>Math.min(3,Math.floor(h/8)),unlock:8,water:1},
   musee:{n:'Musée',d:"Expose ta collection d'objets rares : +1 de bonheur par objet (jusqu'à +20). Touche-le pour voir la collection.",cost:l=>sc({pierre:300,or:250,bois:120},l),time:l=>12+3*l,count:()=>1,unlock:7},
   dca:{n:'Défense aérienne',d:"Batterie de flèches enflammées tournée vers le ciel : redoutable contre les dragons et les ballons, mais ne vise pas les troupes au sol.",cost:l=>sc({or:400,pierre:300},l),time:l=>18+3*l,count:h=>h<14?0:Math.min(4,1+Math.floor((h-14)/8)),unlock:14},
+  guilde:{n:'Guilde des explorateurs',d:"Ses explorateurs partent dans le brouillard découvrir le monde : trésors, objets rares et bâtiments abandonnés à restaurer. Plus elle est haute, plus elle envoie d'explorateurs (jusqu'à 4).",cost:l=>sc({bois:150,or:100,nourriture:80},l),time:l=>8+3*l,count:()=>1,unlock:3},
+  monument:{n:'Monument du maire',d:"Une statue à ton nom qui évolue avec le score du village : bronze, argent, or, marbre, puis légende.",cost:()=>({pierre:250,or:150}),time:()=>30,count:()=>1,unlock:2,maxl:1},
+  ruine:{n:'Bâtiment abandonné',d:"Découvert par tes explorateurs. Restaure-le pour profiter de ses bienfaits : chaque bâtiment restauré ajoute aussi +3 % de production au village.",cost:()=>({}),time:()=>0,count:()=>0,unlock:999,instant:1,maxl:1},
+  allee:{n:'Allée de jardin',d:"Chemin de gravier bordé de buis : dessine-le comme une route pour tracer tes parcs. Les bordures se raccordent toutes seules.",cost:()=>({pierre:3,bois:1}),time:()=>0,count:()=>600,unlock:2,instant:1,maxl:1},
+  bassin:{n:'Bassin',d:"Bassin d'agrément avec nénuphars : dessine-le case par case, les rebords se raccordent tout seuls.",cost:()=>({pierre:12}),time:()=>0,count:()=>300,unlock:3,instant:1,maxl:1},
+  gazon:{n:'Pelouse',d:"Gazon tondu en bandes, avec parfois un topiaire : parfait pour le cœur d'un parc.",cost:()=>({bois:2}),time:()=>0,count:()=>800,unlock:1,instant:1,maxl:1},
   canal:{n:'Canal',d:"Petit cours d'eau bordé de pierre : compte comme point d'eau pour les maisons, aide les fermes voisines et peut accueillir un port ou un pont.",cost:()=>({pierre:15}),time:()=>0,count:()=>400,unlock:3,instant:1,maxl:1},
   fontaine:{n:'Fontaine',d:"Se pose au centre d'une case, même sur une route : bonheur et eau pour le quartier.",cost:()=>({pierre:60,or:20}),time:()=>0,count:()=>60,unlock:2,instant:1,maxl:1},
   arche:{n:'Arche',d:"Se pose au centre d'une route pour marquer l'entrée d'une rue. Tourne-la avec R.",cost:()=>({pierre:40}),time:()=>0,count:()=>60,unlock:3,instant:1,maxl:1},
@@ -1105,7 +1133,7 @@ Object.assign(DEF,{
   statueor:{n:'Statue dorée',d:"Statue d'or massif à poser au centre d'une case, même sur une route.",cost:()=>({or:250,pierre:40}),time:()=>0,count:()=>30,unlock:6,instant:1,maxl:1},
   cloture:{n:'Clôture',d:"Se pose sur le bord d'une case : borde tes routes et tes champs.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
-const HAP={camp:.5,fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
+const HAP={allee:.3,bassin:1,gazon:.2,monument:5,guilde:1,camp:.5,fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
 /* ===================== VERSION 41 : HABITANTS, VISITEURS, QUÊTES, COLLECTION, PRESTIGE ===================== */
 /* ---------- prestige (garde entre les mondes) ---------- */
 const PKEY='mineclash-prestige';
@@ -1235,7 +1263,7 @@ function shipTick(dt){for(const b of blds){if(b.t!=='portm'||b.l<1||b.state==='b
     if(s.i!==b.i||s.rot!==b.rot){s.i=b.i;s.rot=b.rot;const dx=Math.round(Math.sin(b.rot||0)),dz=Math.round(Math.cos(b.rot||0));let n=1;while(n<14&&isWaterK(key(kx(b.i)+dx*(n+1),kz(b.i)+dz*(n+1))))n++;s.n=n;s.dx=dx;s.dz=dz}
     const sp=1+.15*cnt('ecluse');s.t+=dt*sp;const T=60,u=(s.t%T)/T;let d,away=false;if(u<.3)d=u/.3;else if(u<.6){d=1;away=true}else d=1-(u-.6)/.4;
     if(u>=.6&&!s.paid){s.paid=1;const gld=Math.round(20+12*b.l);b.st=Math.min(bufCap(b),(b.st||0)+gld)}if(u<.6)s.paid=0;
-    const D=.7+d*(s.n-.2),x=wx(b.i)+s.dx*D,z=wz(b.i)+s.dz*D;s.g.visible=!(away&&s.n>4);s.g.position.set(x,-.07+Math.sin(performance.now()/600+b.id)*.015,z);s.g.rotation.y=Math.atan2(s.dx,s.dz)+(u>=.6?Math.PI:0)}
+    const D=.7+d*(s.n-.2),x=wx(b.i)+s.dx*D,z=wz(b.i)+s.dz*D;s.g.visible=!(away&&s.n>4)&&!expOf(b);s.g.position.set(x,-.07+Math.sin(performance.now()/600+b.id)*.015,z);s.g.rotation.y=Math.atan2(s.dx,s.dz)+(u>=.6?Math.PI:0)}
   for(const[id,s]of ships)if(!blds.some(b=>b.id===id&&b.t==='portm')){scene.remove(s.g);ships.delete(id)}}
 
 /* ---------- photo de nuit et feux d'artifice ---------- */
@@ -1283,10 +1311,122 @@ function zoneSound(dt){zoneT-=dt;if(zoneT>0||!settings.sound||!AU.ctx||AU.ctx.st
   if(!night&&near(b=>b.t==='marche'||b.t==='taverne'))noiz(1.1,.05,700,'amb',0,'bandpass');
   if(near(b=>b.t==='forge'||b.t==='armurerie'))tone(1200+Math.random()*200,.25,'triangle',.02,'amb')}
 
-const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher','moulineau']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot','portm']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque','musee']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal','riviere','ecluse']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
+/* ===================== VERSION 43 : EXPLORATION, RUINES, EXPÉDITIONS, MONUMENT, JARDINS, CARTE, DÉFIS ===================== */
+/* ---------- brouillard ---------- */
+const FC=8;let FOG=null;const fogK=(cx,cz)=>cx+','+cz;
+function fogInit(){if(FOG)return;FOG=new Set(stats.fog||[]);const h=hall();if(!FOG.size&&h){const r=Math.ceil((terrR()+14)/FC),hx=Math.floor(kx(h.i)/FC),hz=Math.floor(kz(h.i)/FC);for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)FOG.add(fogK(hx+x,hz+z));stats.fog=[...FOG]}}
+function explored(x,z){if(!FOG)return true;if(FOG.has(fogK(Math.floor(x/FC),Math.floor(z/FC))))return true;const h=hall();return h&&Math.max(Math.abs(x-kx(h.i)),Math.abs(z-kz(h.i)))<=terrR()+2}
+const fogTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,8,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.62,'rgba(250,252,255,.96)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  g.globalCompositeOperation='source-atop';for(let k=0;k<16;k++){const x=20+Math.random()*88,y=20+Math.random()*88,r=10+Math.random()*22,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(200,210,222,.5)');q.addColorStop(1,'rgba(200,210,222,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
+const FOGMAX=441,fogMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({map:fogTex,transparent:true,depthWrite:false,color:lin('#e8edf2'),emissive:lin('#2a3038')}),FOGMAX);
+fogMesh.geometry.rotateX(-Math.PI/2);fogMesh.count=0;fogMesh.frustumCulled=false;fogMesh.renderOrder=3;scene.add(fogMesh);
+let fogT=0,fogSig='',fogDirty=true;const FGM=new THREE.Matrix4(),FGQ=new THREE.Quaternion(),FGS=new THREE.Vector3(),FGP=new THREE.Vector3(),FGY=new THREE.Vector3(0,1,0);
+function fogTick(dt){fogT-=dt;if(fogT>0||!FOG)return;fogT=.4;const cx=Math.floor(target.x/FC),cz=Math.floor(target.z/FC),sig=cx+','+cz+','+FOG.size;if(sig===fogSig&&!fogDirty)return;fogSig=sig;fogDirty=false;let n=0;const R0=10,h=hall();
+  for(let x=-R0;x<=R0;x++)for(let z=-R0;z<=R0;z++){const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z)))continue;if(h&&Math.max(Math.abs(X*FC+4-kx(h.i)),Math.abs(Z*FC+4-kz(h.i)))<=terrR()+2)continue;if(n>=FOGMAX)break;
+    const s=FC*1.75,hs=(X*73856093^Z*19349663)>>>0;FGQ.setFromAxisAngle(FGY,(hs%628)/100);FGS.set(s,1,s);FGP.set(X*FC+FC/2,2.2+(hs%7)*.25,Z*FC+FC/2);FGM.compose(FGP,FGQ,FGS);fogMesh.setMatrixAt(n++,FGM)}
+  fogMesh.count=n;fogMesh.instanceMatrix.needsUpdate=true}
+fogMesh.visible=true;
+
+/* ---------- ruines ---------- */
+const RUINK={tour:['Tour de guet','Les explorateurs voient plus loin : la tour dévoile le brouillard tout autour.'],moulin:['Vieux moulin','Ses meules remises en état rapportent de la nourriture chaque jour.'],chapelle:['Chapelle','Ses cloches réjouissent le village : +4 de bonheur.'],manoir:['Manoir abandonné','Ses caves cachaient un trésor, et il rapporte de l’or chaque jour.'],temple:['Temple ancien','Un objet de collection dort sous son autel.']};
+const RUK=Object.keys(RUINK);let RUINV=null;
+const ruinName=b=>(b.rest?'':'')+(RUINK[b.rk]||RUINK.tour)[0]+(b.rest?' (restauré)':' en ruine');
+const ruinCost=b=>{const h=Math.max(2,hallL());return{pierre:120*h,bois:90*h,or:60*h}};
+const restoredN=k=>blds.filter(b=>b.t==='ruine'&&b.rest&&(!k||b.rk===k)).length;
+function restoreRuin(b){if(b.rest)return;const c=ruinCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.rest=1;makeVisual(b);sfx('done');burst(wx(b.i),tileH(b.i)+.4,wz(b.i),'#ffe08a',20);
+  const h=hallL();if(b.rk==='tour')revealAround(Math.floor(kx(b.i)/FC),Math.floor(kz(b.i)/FC),2,false);if(b.rk==='manoir')gain({or:400*h});if(b.rk==='temple')giveItem(null,'sous l’autel du temple');
+  showEvt(`${RUINK[b.rk][0]} restauré(e) !`,RUINK[b.rk][1]+' Chaque bâtiment restauré ajoute aussi +3 % de production au village.',[],8);logEvt(`${RUINK[b.rk][0]} restauré(e)`);stats.restored=(stats.restored||0)+1;panelSig=''}
+let ruinDay=0;function ruinTick(dt){ruinDay+=dt;if(ruinDay<60)return;ruinDay=0;const m=restoredN('moulin'),o=restoredN('manoir');if(m||o)gain({nourriture:m*15*Math.max(1,hallL()),or:o*10*Math.max(1,hallL())})}
+
+/* ---------- découvertes ---------- */
+function revealCell(cx,cz,quiet){const k=fogK(cx,cz);if(FOG.has(k))return false;FOG.add(k);stats.fog=[...FOG];fogDirty=true;if(quiet)return true;
+  const h=hall();if(!h)return true;const dist=Math.hypot(cx*FC-kx(h.i),cz*FC-kz(h.i));const r=Math.random();
+  if(r<.2&&dist>terrR()+6){for(let t=0;t<20;t++){const i=key(cx*FC+1+Math.floor(Math.random()*6),cz*FC+1+Math.floor(Math.random()*6));if(occ.has(i)||bioK(i)==='eau')continue;if(decorAt(i))harvest(i,true);
+      const rk=RUK[Math.floor(Math.random()*RUK.length)],b=addBuilding({t:'ruine',i,l:1,state:'ok',tl:0,tt:1,rot:Math.floor(Math.random()*4)*Math.PI/2,rk});dirtyCh.add(chunkId(i));
+      showEvt('Bâtiment abandonné découvert !',`Tes explorateurs ont trouvé : <b>${RUINK[rk][0]} en ruine</b>. Restaure-le pour en profiter.`,[['Voir','gold',()=>{focusOn(b);select(b)}]],10);logEvt(`Découverte : ${RUINK[rk][0]} en ruine`);break}}
+  else if(r<.34){const g={or:Math.round((40+30*hallL())*(1+dist/60))};gain(g);toast(`Les explorateurs ont trouvé un coffre : +${fmt(g.or)} or`);sfx('coin')}
+  else if(r<.38)giveItem(null,'trouvé par les explorateurs');
+  return true}
+function revealAround(cx,cz,r,quiet){for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++)revealCell(cx+x,cz+z,quiet)}
+
+/* ---------- explorateurs ---------- */
+const explorers=[];let expT=0;
+function nearestFog(fx,fz){const cx=Math.floor(fx/FC),cz=Math.floor(fz/FC);for(let r=1;r<40;r++){let best=null,bd=1e9;for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++){if(Math.max(Math.abs(x),Math.abs(z))!==r)continue;const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z))||explorers.some(e=>e.cell===fogK(X,Z)))continue;const d=x*x+z*z+Math.random()*2;if(d<bd){bd=d;best=[X,Z]}}if(best)return best}return null}
+function exploreTick(dt){if(!FOG)return;const G=blds.filter(b=>b.t==='guilde'&&b.l>=1&&b.state!=='build');const want=G.reduce((a,b)=>a+Math.min(4,1+Math.floor(b.l/5)),0);
+  while(explorers.length>want){const e=explorers.pop();scene.remove(e.g)}
+  while(explorers.length<want){const b=G[explorers.length%G.length];const g=figure([['legs','#4a3a2a'],['body','#3a6a3a'],['head',SKIN[2]],['hair','#6a4a2a'],['spear','#5a3f2a']]);const d0=door(b);g.position.set(d0.x,0,d0.z);scene.add(g);explorers.push({g,b,x:d0.x,z:d0.z,st:'rest',t:2+Math.random()*4,ph:0})}
+  const sp=1.8*(1+.15*restoredN('tour'));
+  for(const e of explorers){if(!blds.includes(e.b)){e.b=G[0];if(!e.b)continue}
+    if(e.st==='rest'){e.g.visible=false;e.t-=dt;if(e.t<=0){const c=nearestFog(wx(e.b.i),wz(e.b.i));if(!c){e.t=10;continue}e.cell=fogK(c[0],c[1]);e.c=c;e.tx=c[0]*FC+FC/2;e.tz=c[1]*FC+FC/2;e.st='out';const d0=door(e.b);e.x=d0.x;e.z=d0.z;e.g.visible=true}continue}
+    const dx=e.tx-e.x,dz=e.tz-e.z,d=Math.hypot(dx,dz);
+    if(d<.3){if(e.st==='out'){revealCell(e.c[0],e.c[1]);if(e.b.l>=10)for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]])if(Math.random()<.3)revealCell(e.c[0]+a,e.c[1]+c);e.cell=null;e.st='back';const d0=door(e.b);e.tx=d0.x;e.tz=d0.z;stats.explored=(stats.explored||0)+1}else{e.st='rest';e.t=4}continue}
+    const s=Math.min(d,dt*sp);e.x+=dx/d*s;e.z+=dz/d*s;e.ph+=dt*10;e.g.rotation.y=Math.atan2(dx,dz);e.g.position.set(e.x,groundY(e.x,e.z)+Math.abs(Math.sin(e.ph))*.03,e.z)}}
+
+/* ---------- expéditions en bateau ---------- */
+const EXPD=[{k:'ile',n:'Île aux Mouettes',t:300,c:h=>({nourriture:80*h}),r:h=>({or:180*h,bois:120*h}),p:.15},{k:'arch',n:'Archipel des Brumes',t:900,c:h=>({nourriture:200*h,or:80*h}),r:h=>({or:500*h,pierre:300*h,bois:200*h}),p:.35},{k:'loin',n:'Terres lointaines',t:2700,c:h=>({nourriture:500*h,or:300*h}),r:h=>({or:1600*h,pierre:900*h,bois:900*h,nourriture:400*h}),p:.75}];
+const expOf=b=>(stats.exps||{})[b.id];
+function expTick(dt){const E=stats.exps;if(!E)return;for(const id in E){const x=E[id];x.left-=dt;if(x.left<=0){delete E[id];const D=EXPD.find(d=>d.k===x.k),h=Math.max(1,x.h||hallL()),r=D.r(h);gain(r);sfx('done');
+  showEvt(`Retour d’expédition : ${D.n}`,`Ton navire rapporte ${costHtml(r)}.`,[],10);notify('Expédition terminée',`Retour de ${D.n}`);logEvt(`Retour d’expédition : ${D.n}`);if(Math.random()<D.p)setTimeout(()=>giveItem(null,'rapporté de '+D.n),700);panelSig=''}}}
+function openExped(b){const m=$('mbox'),h=Math.max(1,hallL());dashOpen=false;m.classList.add('wide');$('modal').hidden=false;const cur=expOf(b);
+  m.innerHTML=`<button class="x" id="dashX">×</button><h2>Expéditions en bateau</h2><p class="dsub">Le navire du port marchand part vers des terres lointaines et revient chargé de trésors. Plus c’est loin, plus c’est long… et plus il y a de chances de rapporter un objet de collection.</p>
+  ${cur?`<p>Le navire est en route vers <b>${EXPD.find(d=>d.k===cur.k).n}</b> : retour dans <b>${fmtTime(cur.left)}</b>.</p>`:`<div class="ulist">${EXPD.map(D=>`<div class="urow ok"><span style="font-size:24px;width:34px;text-align:center">${D.k==='ile'?'🏝️':D.k==='arch'?'🗺️':'🌋'}</span><div class="ui1"><b>${D.n}</b> · ${fmtTime(D.t)}<br><span class="st">Rapporte ${costHtml(D.r(h))} · objet rare ${Math.round(D.p*100)} %</span></div><button class="btn gold" data-ex="${D.k}">Partir ${costHtml(D.c(h))}</button></div>`).join('')}</div>`}`;
+  m.onclick=e=>{if(e.target.closest('#dashX'))return closeModal();const x=e.target.closest('[data-ex]');if(x){const D=EXPD.find(d=>d.k===x.dataset.ex),c=D.c(h);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);(stats.exps=stats.exps||{})[b.id]={k:D.k,left:D.t,h};sfx('bell');toast(`Le navire part vers ${D.n}`);closeModal();panelSig=''}}}
+
+/* ---------- monument du maire ---------- */
+const MON=[[0,'Bronze'],[400,'Argent'],[1500,'Or'],[5000,'Marbre et or'],[15000,'Légende']];
+const monTier=()=>{const s=villageScore();let t=0;MON.forEach((m,k)=>{if(s>=m[0])t=k});return t};
+let MONV=0,monT=0;const plaques=new Map();
+function plaqueTex(n,tier){const c=document.createElement('canvas');c.width=256;c.height=96;const g=c.getContext('2d');g.fillStyle=tier>=2?'#c8a030':'#5a4430';g.fillRect(0,0,256,96);g.strokeStyle='#2a1a0a';g.lineWidth=6;g.strokeRect(3,3,250,90);g.fillStyle=tier>=2?'#3a2600':'#f2e2c0';g.textAlign='center';g.font='800 30px Nunito,sans-serif';g.fillText(n.slice(0,16),128,46);g.font='700 18px Nunito,sans-serif';g.fillText('Maire de '+String(vname).slice(0,16),128,76);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t}
+function monTick(dt){monT-=dt;if(monT>0)return;monT=2;const tier=monTier();for(const b of blds){if(b.t!=='monument'||b.state==='build')continue;if(b.mt!==tier){b.mt=tier;makeVisual(b)}
+    let p=plaques.get(b.id);const key2=(stats.maire||'Le Maire')+'|'+tier+'|'+vname+'|'+b.i+'|'+(b.rot||0);if(!p||p.k!==key2){if(p){scene.remove(p.m);p.m.material.map.dispose();p.m.material.dispose()}
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(.3,.11),new THREE.MeshLambertMaterial({map:plaqueTex(stats.maire||'Le Maire',tier)}));const r=b.rot||0;m.position.set(wx(b.i)+Math.sin(r)*.205,tileH(b.i)+.13+tier*.012,wz(b.i)+Math.cos(r)*.205);m.rotation.y=r;scene.add(m);p={m,k:key2};plaques.set(b.id,p)}}
+  for(const[id,p]of plaques)if(!blds.some(b=>b.id===id&&b.t==='monument')){scene.remove(p.m);plaques.delete(id)}}
+function askMayor(){const m=$('mbox');dashOpen=false;m.classList.remove('wide');$('modal').hidden=false;m.innerHTML=`<h2>Monument du maire</h2><p>Quel nom graver sur la plaque ?</p><input id="mayorIn" maxlength="16" value="${esc(stats.maire||'')}" placeholder="Ton nom" style="width:100%;padding:10px;border-radius:8px;border:2px solid #6a4a2a;font:700 16px Nunito,sans-serif"><div class="tbtns"><button class="btn gold" id="mayorOk">Graver</button></div>`;
+  setTimeout(()=>$('mayorIn')&&$('mayorIn').focus(),50);m.onclick=e=>{if(e.target.id==='mayorOk'){const v=$('mayorIn').value.trim();if(v){stats.maire=v;monT=0;toast('Nom gravé sur le monument')}closeModal()}}}
+
+/* ---------- troupes autour du feu de camp ---------- */
+const campFolk=new THREE.Group();scene.add(campFolk);let cfSig='',cfT=0;const cfUnits=[];
+function campFolkTick(dt){cfT-=dt;if(cfT<=0){cfT=1;const C=blds.filter(b=>b.t==='camp'&&b.l>=1&&b.state!=='build');const list=[];for(const t of TK)for(let k=0;k<Math.min(army[t]||0,40);k++)list.push(t);
+    const sig=C.map(b=>b.id+':'+b.i+':'+(b.rot||0)).join(',')+'|'+TK.map(t=>Math.min(army[t]||0,40)).join(',');if(sig!==cfSig){cfSig=sig;for(const u of cfUnits)campFolk.remove(u.g);cfUnits.length=0;
+      if(C.length){const per=Math.ceil(Math.min(list.length,C.length*10)/C.length);let idx=0;for(const b of C){const n=Math.min(per,list.length-idx,10);for(let k=0;k<n;k++){const t=list[idx++];if(t==='dragon'||t==='ballon'){if(k>0)continue}
+        const g=troopModel(t);troopGear(g,t,tLvl(t));const w=new THREE.Group();w.add(g);const big=t==='dragon'||t==='ballon';w.scale.setScalar(big?.32:.62);const a=k/Math.max(1,n)*Math.PI*2+.3,r=big?1.15:.74+(k%2)*.12;
+        const x=wx(b.i)+Math.cos(a)*r,z=wz(b.i)+Math.sin(a)*r;w.position.set(x,tileH(b.i),z);w.rotation.y=Math.atan2(wx(b.i)-x,wz(b.i)-z);campFolk.add(w);cfUnits.push({g:w,ph:Math.random()*6,y:tileH(b.i),sit:t!=='geant'&&k%3===0})}}}}}
+  const tt=performance.now()/1000;for(const u of cfUnits){u.g.position.y=u.y+(u.sit?-.04:Math.abs(Math.sin(tt*1.3+u.ph))*.008);u.g.children[0].rotation.x=u.sit?-.15:Math.sin(tt*.8+u.ph)*.04}}
+
+/* ---------- carte de la vallée ---------- */
+const REGN=['Les Prés de l’Aube','La Forêt des Murmures','Les Collines de Fer','Les Marais de Brume','La Vallée des Géants','Les Bois des Corbeaux','Les Plaines Brûlées','Les Forges Rouillées','Les Cols Gelés','La Marche du Général','Le Bois d’Ombre','La Citadelle des Cendres'];
+const REGC=['#7fb04a','#3f7a3a','#9a8a6a','#5a7a6a','#8aa05a','#3a5a40','#b0703a','#7a6a6a','#c8d8e8','#8a6a5a','#3a3a4a','#5a3a3a'];
+let regSel=null;
+function valleyHTML(){const nx=Math.min(CAMP_MAX,camp.best+1),maxR=Math.ceil(CAMP_MAX/50)-1;if(regSel==null)regSel=Math.floor((nx-1)/50);regSel=clamp(regSel,0,maxR);const r=regSel,n0=r*50+1;
+  const pts=[];for(let i=0;i<50;i++){const row=Math.floor(i/10),c=i%10,x=60+(row%2?9-c:c)*98,y=40+row*52;pts.push([x,y])}
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0]+' '+p[1]).join(' ');
+  const dots=pts.map(([x,y],i)=>{const n=n0+i;if(n>CAMP_MAX)return '';const s=camp.stars[n]||0,op=levelOpen(n),ch=chiefOf(n),cur=n===nx;
+    const fill=s?'#f5c84e':cur?'#ff8a4a':op?'#4a8ad0':'#6a6a6a';return `<g ${op?`data-atk="${n}" style="cursor:pointer"`:''}><title>Village n°${n} · niveau ennemi ${eLvl(n)}${ch?' · '+ch.n:''}</title>${cur?`<circle cx="${x}" cy="${y}" r="20" fill="none" stroke="#ff8a4a" stroke-width="3"><animate attributeName="r" values="16;23;16" dur="1.4s" repeatCount="indefinite"/></circle>`:''}<circle cx="${x}" cy="${y}" r="${ch?17:13}" fill="${fill}" stroke="#2a1a0a" stroke-width="3"/>
+      <text x="${x}" y="${y+(ch?6:5)}" text-anchor="middle" font-size="${ch?17:12}" font-weight="800" fill="#1a1208">${ch?'👹':n%10===0?n:''}</text>${s?`<text x="${x}" y="${y-18}" text-anchor="middle" font-size="11" fill="#ffd35a">${'★'.repeat(s)}</text>`:''}</g>`}).join('');
+  const deco=Array.from({length:18},(_,k)=>{const x=(k*137+r*61)%960+20,y=(k*89+r*37)%260+20;return `<text x="${x}" y="${y}" font-size="16" opacity=".45">${['🌲','🌳','⛰️','🌾','🪨','🏚️'][(k+r)%6]}</text>`}).join('');
+  return `<h3>Carte de la vallée</h3><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px"><button class="btn dark" data-reg="${r-1}" ${r<=0?'disabled':''}>◀</button><b>Région ${r+1} · ${REGN[r]} <small style="opacity:.7">(villages ${n0} à ${Math.min(CAMP_MAX,n0+49)})</small></b><button class="btn dark" data-reg="${r+1}" ${r>=maxR||!levelOpen(n0+50)&&camp.best<n0+49?'disabled':''}>▶</button></div>
+  <svg viewBox="0 0 1000 300" style="width:100%;border-radius:12px;background:${REGC[r]};box-shadow:inset 0 0 40px rgba(0,0,0,.45)">${deco}<path d="${path}" fill="none" stroke="#e8d8b0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><path d="${path}" fill="none" stroke="#8a6a3a" stroke-width="2" stroke-dasharray="6 8"/>${dots}</svg>
+  <p class="dnote">Touche un village ouvert sur la carte pour l’attaquer. 👹 = un chef de Morgrath.</p>`}
+
+/* ---------- défis spéciaux ---------- */
+const CHAL={archer:{n:'Archères seulement',ic:'🏹',d:'Gagne au moins 1 étoile avec uniquement des archères.',need:1},speed:{n:'Éclair',ic:'⚡',d:'Gagne au moins 1 étoile en moins de 60 secondes.',need:1},pur:{n:'Sans magie ni héros',ic:'🚫',d:'Gagne 2 étoiles sans sort ni héros.',need:2},three:{n:'Écrasement',ic:'💥',d:'Obtiens 3 étoiles sur ton dernier village conquis.',need:3}};
+function chalState(){const dk=dayKey();if(!stats.chal||stats.chal.d!==dk)stats.chal={d:dk,done:{}};return stats.chal}
+const chalVillage=k=>k==='three'?Math.max(1,camp.best):Math.max(1,camp.best-3);
+function chalHTML(){if(camp.best<3)return '';const S=chalState();return `<h3>Défis du jour</h3><div class="ulist">${Object.entries(CHAL).map(([k,c])=>`<div class="urow ${S.done[k]?'':'ok'}"><span style="font-size:24px;width:34px;text-align:center">${c.ic}</span><div class="ui1"><b>${c.n}</b> · village n°${chalVillage(k)}<br><span class="st">${c.d} Récompense : un coffre et de l’or.</span></div>${S.done[k]?'<button class="btn dark" disabled>Réussi ✓</button>':`<button class="btn gold" data-chal="${k}">Relever</button>`}</div>`).join('')}</div>`}
+function chalAllow(sel){const B=BAT;if(!B||!B.chal)return true;if(B.chal==='archer'&&sel!=='archer'){toastOnce('Défi : archères seulement !');return false}if(B.chal==='pur'&&(sel.startsWith('s_')||sel.startsWith('h_'))){toastOnce('Défi : ni sort ni héros !');return false}return true}
+function chalEnd(st){const B=BAT;if(!B||!B.chal||B.rp)return '';const c=CHAL[B.chal],ok=st>=c.need&&(B.chal!=='speed'||B.simT<=60);if(!ok)return `<p class="dnote">Défi « ${c.n} » raté… réessaie !</p>`;const S=chalState();if(S.done[B.chal])return '';S.done[B.chal]=1;stats.chalWins=(stats.chalWins||0)+1;
+  const g={or:300*Math.max(1,hallL())};gain(g);setTimeout(()=>openChest(2,'Coffre de défi'),900);return `<p class="dnote" style="color:var(--gold)">Défi « ${c.n} » réussi ! +${fmt(g.or)} or et un coffre.</p>`}
+
+function panelExtra(b){if(b.t==='ruine'&&!b.rest)return `<button class="btn gold" data-act="restore">Restaurer ${costHtml(ruinCost(b))}</button>`;if(b.t==='portm'&&b.l>=1)return `<button class="btn blue" data-act="exped">${expOf(b)?'Expédition en cours':'Expédition'}</button>`;if(b.t==='monument')return `<button class="btn blue" data-act="mayor">Graver le nom</button>`;return ''}
+/* ---------- jardins ---------- */
+const GARJ={allee:{allee:1,route:1,place:1,pont:1},bassin:{bassin:1}};
+const garMask=b=>{const x=kx(b.i),z=kz(b.i),J=GARJ[b.t],W=k=>{const o=occ.get(k);return !!(o&&J[o.t])};return(W(key(x+1,z))?1:0)|(W(key(x-1,z))?2:0)|(W(key(x,z+1))?4:0)|(W(key(x,z-1))?8:0)};
+let GARM=-1;
+
+const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher','moulineau']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot','portm']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque','musee','guilde']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal','riviere','ecluse','allee','gazon','bassin','monument']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
 let CATS=CATS0;const refreshCats=()=>{CATS=[...CATS0,['Armée',['caserne','camp','armurerie','toursorts']],['Défense',['tour','canon','mortier','tourmage','baliste','dca','rempart','bombe','ressort']]];if(cat>=CATS.length)cat=0};
 let cat=0;
-const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1)*(relic(1)?.9:1)*(1-Math.min(.3,.04*presL())),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')))*(1+.1*presL());
+const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1)*(relic(1)?.9:1)*(1-Math.min(.3,.04*presL())),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')))*(1+.1*presL())*(1+Math.min(.3,.03*restoredN()));
 for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round((t0(l)+(DEF[t].instant||DEF[t].wonder?0:.04*l*l))*timeMult()))}
 const maxOf=t=>t==='hall'?HALLMAX:(DEF[t].maxl||MAXL);
 const WONDERS=['phare','horloge','cathedrale','colisee','chateau'];
@@ -1373,17 +1513,17 @@ function drawBar(s,p,txt=''){const q=Math.round(p*60);if(s.userData.p===q&&s.use
   g.fillStyle='#120c07';g.fillRect(X,Y,128,24);g.fillStyle='#3b2d20';g.fillRect(X+3,Y+3,122,18);g.fillStyle='#6fd13a';g.fillRect(X+3,Y+3,122*p,18);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(X+3,Y+3,122*p,5);s.userData.t.needsUpdate=true}
 
 /* ---------- buildings ---------- */
-const ROADJ={route:1,pont:1,place:1},isRoadJ=k=>{const o=occ.get(k);return !!(o&&ROADJ[o.t])};
+const ROADJ={route:1,pont:1,place:1,allee:1},isRoadJ=k=>{const o=occ.get(k);return !!(o&&ROADJ[o.t])};
 const roadMask=i=>{const x=kx(i),z=kz(i);return(isRoadJ(key(x+1,z))?1:0)|(isRoadJ(key(x-1,z))?2:0)|(isRoadJ(key(x,z+1))?4:0)|(isRoadJ(key(x,z-1))?8:0)};
 const watMask=i=>{const x=kx(i),z=kz(i),W=k=>isWaterK(k)||(occ.get(k)&&occ.get(k).t==='pont');return(W(key(x+1,z))?1:0)|(W(key(x-1,z))?2:0)|(W(key(x,z+1))?4:0)|(W(key(x,z-1))?8:0)};
-function roadNb(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=occ.get(key(x+dx,z+dz));if(o&&(o.t==='route'||WATERT[o.t])&&o.g)makeVisual(o)}}
+function roadNb(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=occ.get(key(x+dx,z+dz));if(o&&(o.t==='route'||WATERT[o.t]||GARJ[o.t])&&o.g)makeVisual(o)}}
 const isWall=k=>{const o=occ.get(k);return o&&o.t==='rempart'};
 const wallMask=i=>{const x=kx(i),z=kz(i);return(isWall(key(x+1,z))?1:0)|(isWall(key(x-1,z))?2:0)|(isWall(key(x,z+1))?4:0)|(isWall(key(x,z-1))?8:0)};
 function wallNb(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[1,0],[-1,0],[0,1],[0,-1]]){const o=occ.get(key(x+dx,z+dz));if(o&&o.t==='rempart'&&o.g)makeVisual(o)}}
 function makeVisual(b){
   if(b.g){bGroup.remove(b.g);disposeGroup(b.g)}
-  let wm=-1;if(b.t==='rempart'){wm=wallMask(b.i);WALLM=(wm===3||wm===12)?0:wm;WALLW=bioK(b.i)==='eau'?1:0}if(b.t==='route')ROADM=roadMask(b.i);let cm2=-1;if(WATERT[b.t]){cm2=watMask(b.i);CANM=cm2}
-  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;WALLM=0;WALLW=0;CANM=-1;const rm=ROADM;ROADM=-1;const so=OVL[b.t]?slotOff(b.t,b.slot):[0,0];g.position.set(wx(b.i)+so[0],tileH(b.i),wz(b.i)+so[1]);g.rotation.y=OVL[b.t]&&SLOTR[b.slot]!=null?SLOTR[b.slot]:b.rot||0;if(wm>0)g.rotation.y=wm===12?Math.PI/2:0;if(rm>=0)g.rotation.y=0;if(cm2>=0)g.rotation.y=b.t==='ecluse'?((cm2&12)&&!(cm2&3)?Math.PI/2:0):0;g.userData.b=b;bGroup.add(g);b.g=g;if(OVL[b.t]){b.hid=!ovlBase(b.i);g.visible=!b.hid}
+  let wm=-1;if(b.t==='rempart'){wm=wallMask(b.i);WALLM=(wm===3||wm===12)?0:wm;WALLW=bioK(b.i)==='eau'?1:0}if(b.t==='route')ROADM=roadMask(b.i);if(GARJ[b.t])GARM=garMask(b);if(b.t==='ruine')RUINV={k:b.rk,rest:b.rest};if(b.t==='monument')MONV=b.mt||0;let cm2=-1;if(WATERT[b.t]){cm2=watMask(b.i);CANM=cm2}
+  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;WALLM=0;WALLW=0;CANM=-1;const gm2=GARM;GARM=-1;RUINV=null;MONV=0;const rm=ROADM;ROADM=-1;const so=OVL[b.t]?slotOff(b.t,b.slot):[0,0];g.position.set(wx(b.i)+so[0],tileH(b.i),wz(b.i)+so[1]);g.rotation.y=OVL[b.t]&&SLOTR[b.slot]!=null?SLOTR[b.slot]:b.rot||0;if(wm>0)g.rotation.y=wm===12?Math.PI/2:0;if(rm>=0||gm2>=0)g.rotation.y=0;if(cm2>=0)g.rotation.y=b.t==='ecluse'?((cm2&12)&&!(cm2&3)?Math.PI/2:0):0;g.userData.b=b;bGroup.add(g);b.g=g;if(OVL[b.t]){b.hid=!ovlBase(b.i);g.visible=!b.hid}
   b.spin=[];g.traverse(o=>{if(o.userData.spin)b.spin.push(o)});
   b.h=new THREE.Box3().setFromObject(g).max.y-g.position.y;
   if(DEF[b.t].instant){}else{if(!b.bar){b.bar=barSprite();fx.add(b.bar)}
@@ -1423,9 +1563,9 @@ function updateLife(dt,t){
       if(d<.02){u.w=1+Math.random()*4;u.tx=-.05+Math.random()*.4;u.tz=-.1+Math.random()*.45;continue}a.position.x+=dx/d*dt*.1;a.position.z+=dz/d*dt*.1;a.rotation.y=Math.atan2(dz,-dx)+Math.PI;a.position.y=Math.abs(Math.sin(t*9+u.ph))*.01}
     const sm=b.g&&b.g.userData.smoke;if(sm&&sm.length&&b.state==='ok'&&puffs.length<140){b.smokeT-=dt;if(b.smokeT<=0){b.smokeT=.45+Math.random()*.3;for(const p of sm){smV.set(p[0],p[1],p[2]);b.g.localToWorld(smV);const m=new THREE.Mesh(GEO.particle,smokeMat);m.position.copy(smV);m.scale.setScalar(1.2);scene.add(m);puffs.push({m,t:0})}}}}
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
-function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else{for(const k of tilesOf(b.t,b.i))occ.set(k,b);for(const k of tilesOf(b.t,b.i))ovlSync(k)}makeVisual(b);if(b.t==='rempart')wallNb(b.i);if(ROADJ[b.t]||WATERT[b.t])for(const k of tilesOf(b.t,b.i))roadNb(k);return b}
-function removeBuilding(b){netDirty=true;markB(b);if(OVL[b.t])for(const v of vill)if(v.seat&&v.seat.b===b){leaveSeat(v);v.leisT=0}bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else{for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);for(const k of tilesOf(b.t,b.i))ovlSync(k)}if(b.t==='rempart')wallNb(b.i);if(ROADJ[b.t]||WATERT[b.t])for(const k of tilesOf(b.t,b.i))roadNb(k);if(sel===b)select(null)}
-function finish(b){const wasBuild=b.state==='build';stats.qbuilt=(stats.qbuilt||0)+1;if(!DEF[b.t].instant)notify(wasBuild?'Construction terminée':'Amélioration terminée',DEF[b.t].n+(wasBuild?' est construit(e).':' est au niveau '+(b.l+1)+'.'));if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
+function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else{for(const k of tilesOf(b.t,b.i))occ.set(k,b);for(const k of tilesOf(b.t,b.i))ovlSync(k)}makeVisual(b);if(b.t==='rempart')wallNb(b.i);if(ROADJ[b.t]||WATERT[b.t]||GARJ[b.t])for(const k of tilesOf(b.t,b.i))roadNb(k);return b}
+function removeBuilding(b){netDirty=true;markB(b);if(OVL[b.t])for(const v of vill)if(v.seat&&v.seat.b===b){leaveSeat(v);v.leisT=0}bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else{for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);for(const k of tilesOf(b.t,b.i))ovlSync(k)}if(b.t==='rempart')wallNb(b.i);if(ROADJ[b.t]||WATERT[b.t]||GARJ[b.t])for(const k of tilesOf(b.t,b.i))roadNb(k);if(sel===b)select(null)}
+function finish(b){const wasBuild=b.state==='build';if(b.t==='monument'&&!stats.maire)setTimeout(askMayor,700);stats.qbuilt=(stats.qbuilt||0)+1;if(!DEF[b.t].instant)notify(wasBuild?'Construction terminée':'Amélioration terminée',DEF[b.t].n+(wasBuild?' est construit(e).':' est au niveau '+(b.l+1)+'.'));if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   const more=!wasBuild&&b.goal&&b.l<b.goal&&b.l<maxOf(b.t);
   if(!more){toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);delete b.goal}
   else{b.state='up';b.tt=b.tl=DEF[b.t].time(b.l+1)}panelSig=''}
@@ -1521,7 +1661,7 @@ const isConn=b=>{if(netDirty)computeNet();return connected.has(b.i)};
 const needsRoad=t=>!!(DEF[t].prod||t==='maison'||t==='immeuble');
 
 /* ---------- habitants : logement, travail, loisirs ---------- */
-const PASS={route:.3,pont:.3,place:.5,marche:.6,canal:1.4,riviere:1.6,ecluse:1.4,haie:3,fontaine:2,parterre:1.2,arche:.5};
+const PASS={route:.3,pont:.3,place:.5,marche:.6,canal:1.4,riviere:1.6,ecluse:1.4,allee:.3,gazon:.8,bassin:3,haie:3,fontaine:2,parterre:1.2,arche:.5};
 class Heap{constructor(){this.a=[]}push(n,p){const a=this.a;a.push([p,n]);let i=a.length-1;while(i>0){const j=(i-1)>>1;if(a[j][0]<=a[i][0])break;[a[i],a[j]]=[a[j],a[i]];i=j}}
   pop(){const a=this.a,top=a[0],last=a.pop();if(a.length){a[0]=last;let i=0;for(;;){let l=2*i+1,r=l+1,m=i;if(l<a.length&&a[l][0]<a[m][0])m=l;if(r<a.length&&a[r][0]<a[m][0])m=r;if(m===i)break;[a[i],a[m]]=[a[m],a[i]];i=m}}return top[1]}get size(){return this.a.length}}
 function tileCost(x,z,startK,goalK){const k=key(x,z);if(k===startK||k===goalK)return 1;if(bioAt(x,z)==='eau'){const ob=occ.get(k);return ob&&ob.t==='pont'?.3:Infinity}const b=occ.get(k);
@@ -1584,13 +1724,13 @@ function moveTo(b,i,noUndo,rotO){if(OVL[b.t]){const from=b.i,fs=b.slot;if(!ovlBa
   let rot=rotO!=null?rotO:ghostRot;if(DEF[b.t].water&&rotO==null){const w=waterDir(i);if(w==null)return toast(`${DEF[b.t].n} : à poser au bord de l'eau (lac, canal ou rivière)`,1);rot=w}
   if(!noUndo)pushUndo({type:'move',b,from:b.i,rot:b.rot||0});
   markB(b);for(const k of TT)if(decorAt(k))harvest(k,true);const OT=tilesOf(b.t,b.i),oi=b.i;for(const k of OT){dirtyCh.add(chunkId(k));if(occ.get(k)===b)occ.delete(k)}b.i=i;b.rot=rot;for(const k of TT){occ.set(k,b);dirtyCh.add(chunkId(k))}netDirty=true;for(const k of OT)ovlSync(k);for(const k of TT)ovlSync(k);
-  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;markB(b);if(b.t==='rempart'){makeVisual(b);wallNb(oi);wallNb(i)}if(ROADJ[b.t]||WATERT[b.t]){for(const k of OT)roadNb(k);for(const k of TT)roadNb(k)}burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
+  b.g.position.set(wx(i),tileH(i),wz(i));b.g.rotation.y=rot;markB(b);if(b.t==='rempart'){makeVisual(b);wallNb(oi);wallNb(i)}if(ROADJ[b.t]||WATERT[b.t]||GARJ[b.t]){for(const k of OT)roadNb(k);for(const k of TT)roadNb(k)}burst(wx(i),.3,wz(i),'#d8c79a',12);if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}}
 
 /* ---------- vitesse, nom, tableau de bord ---------- */
 let speed=1,vname='Mon village',dashOpen=false;
 function setSpeed(){speed=1}
 function happyParts(){const hl=hallL();let bn=0,conn=0;for(const b of blds){const v=HAP[b.t];if(v&&b.l>=1)bn+=v*(DEF[b.t].maxl===1?1:b.l);if((b.t==='maison'||b.t==='immeuble')&&isConn(b))conn++}
-  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Reliques',relic(2)?10:0],['Collection du musée',cnt('musee')?Math.min(20,collN()):0],['Barde de passage',bardT>0?(bardBig?15:8):0],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
+  return[['Base',50+2*hl],['Lieux de vie et décor',Math.min(60,bn)],['Maisons raccordées aux routes',Math.min(20,conn)],['Logements serrés',-(countOf('maison')*2.5+countOf('immeuble')*5)],['Famine',R.nourriture<=0?-35:0],['Village bien nourri',wellFed()?6:0],['Quartiers bien équipés',Math.min(15,qBonus())],['Fête ou banquet',feteT>0?15:0],['Reliques',relic(2)?10:0],['Collection du musée',cnt('musee')?Math.min(20,collN()):0],['Barde de passage',bardT>0?(bardBig?15:8):0],['Chapelles restaurées',4*restoredN('chapelle')],['Bâtiments endommagés',-5*blds.filter(b=>b.broken||b.fire).length]]}
 function qBonus(){let n=0,m=0;for(const b of blds)if((b.t==='maison'||b.t==='immeuble'||b.t==='manoir')&&b.l>=1){n++;m+=b.met||0}return n?Math.round(m/n*2.5):0}
 function chainHint(t,i){const c=chainInfo(t,i).filter(x=>x.ok);return c.length?` · <span class="tag">Chaîne +${Math.round(c.reduce((a,x)=>a+x.bn,0)*100)} %</span>`:''}
 function villageStats(){let jobs=0;const prod={or:0,bois:0,pierre:0,nourriture:0};let nb=0,nc=0;
@@ -1851,7 +1991,7 @@ function statLines(t,l,i){const d=DEF[t],a=[];
 function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager();
   if(!sel||!blds.includes(sel)){el.hidden=true;selBox.visible=false;if(ring){scene.remove(ring);ring=null}sel=null;return}
   const b=sel,d=DEF[b.t],max=maxOf(b.t);selBox.visible=true;selBox.position.set(wx(b.i),tileH(b.i)+.06,wz(b.i));
-  const sig=[b.id,b.l,b.state,hallL(),feteT>0,b.t==='marche'?JSON.stringify(PRICE):'',b.flood>0,isConn(b),theme,!!b.fire,!!b.broken,b.chainB,b.met,terrR()].join('|');
+  const sig=[b.id,b.l,b.state,hallL(),feteT>0,b.t==='marche'?JSON.stringify(PRICE):'',b.flood>0,isConn(b),theme,!!b.fire,!!b.broken,b.chainB,b.met,terrR(),b.rest,b.mt,expOf(b)?1:0].join('|');
   if(sig!==panelSig){panelSig=sig;el.hidden=false;
     const cur=b.l?statLines(b.t,b.l,b.i):[],nxt=b.l<max?statLines(b.t,b.l+1,b.i):null;
     const dl=cur.map((s,k)=>`<dt>${s[0]}</dt><dd>${s[1]}${nxt&&b.state==='ok'&&nxt[k][1]!==s[1]?` <i>→ ${nxt[k][1]}</i>`:''}</dd>`).join('');
@@ -1868,11 +2008,11 @@ function renderPanel(){const el=$('panel');if(selV&&!sel)return renderVillager()
     let act='';
     if(b.state!=='ok')act=`<div class="bar"><span id="pBar"></span></div><div id="pTime" style="font-size:13px;opacity:.8"></div><div class="row"><button class="btn gold" data-act="rush" id="pRush"></button></div>`;
     else{act=`${d.prod?`<div style="font-size:14px">Stock : <b id="pSt"></b></div><div class="bar"><span id="pStBar"></span></div>`:''}
-      <div class="row">${d.prod?'<button class="btn blue" data-act="collect">Récolter</button>':''}${b.t==='musee'&&b.l>=1?'<button class="btn gold" data-act="coll">Collection</button>':''}
+      <div class="row">${d.prod?'<button class="btn blue" data-act="collect">Récolter</button>':''}${b.t==='musee'&&b.l>=1?'<button class="btn gold" data-act="coll">Collection</button>':''}${panelExtra(b)}
       ${b.l<max&&b.l>=capOf(b.t)?`<button class="btn dark" disabled>HDV niveau ${hallFor(b.l+1)} requis</button>`:b.l<max?`<button class="btn" data-act="up" id="pUp">Améliorer ${costHtml(d.cost(b.l+1))}</button>`:`<button class="btn dark" disabled>Niveau max</button>`}</div>
       ${b.t==='marche'?`<p style="margin:10px 0 4px"><b>Échanges</b> (100 unités) · les prix changent toutes les 25 s</p>${['bois','pierre','nourriture'].map(r=>`<div class="row"><span style="min-width:22px">${trend(r)}</span><button class="btn dark" data-act="sell" data-r="${r}">Vendre ${costHtml({[r]:100})} → ${costHtml({or:mkSell(b,r)})}</button><button class="btn dark" data-act="buy" data-r="${r}">Acheter ← ${costHtml({or:mkBuy(b,r)})}</button></div>`).join('')}`:''}
-      <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'&&!d.wonder?'<button class="btn dark" data-act="copy">Copier</button>':''}${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
-    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${['caserne','camp','armurerie','toursorts'].includes(b.t)&&b.l>=1?'<div class="row" style="margin-top:8px"><button class="btn gold" data-act="army">Ouvrir l’armée et la campagne</button></div>':''}${banq}${nxH}${terr}`}
+      <div class="row"><button class="btn dark" data-act="rot">Tourner (R)</button><button class="btn dark" data-act="move">Déplacer</button>${b.t!=='hall'&&!d.wonder&&b.t!=='ruine'&&b.t!=='monument'?'<button class="btn dark" data-act="copy">Copier</button>':''}${b.t!=='hall'?'<button class="btn red" data-act="demo">Démolir</button>':''}</div>`}
+    el.innerHTML=`<button class="x" data-act="close" aria-label="Fermer">×</button><h2>${b.t==='ruine'?ruinName(b):d.n}</h2><div class="lv">${b.state==='build'?'En construction':'Niveau '+b.l+(b.state==='up'?' · amélioration en cours':'')} · max ${b.t==='hall'?max:Math.min(max,capOf(b.t))}${b.t!=='hall'&&capOf(b.t)<max?` (HDV niv. ${hallL()})`:''}</div>${b.l?`<div class="lv">Style <b>${styleOf(b.l).n}</b> · ${styleOf(b.l).fam}${b.l<MAXL?` — prochain : ${styleOf(b.l+1).n}`:''}</div>`:''}<p>${d.d}</p>${hz}${bonus}${road}${chain}${nds}<dl>${dl}</dl>${act}${['caserne','camp','armurerie','toursorts'].includes(b.t)&&b.l>=1?'<div class="row" style="margin-top:8px"><button class="btn gold" data-act="army">Ouvrir l’armée et la campagne</button></div>':''}${banq}${nxH}${terr}`}
   if(b.state!=='ok'){const p=1-b.tl/b.tt;const s=$('pBar');if(s)s.style.width=(p*100).toFixed(1)+'%';const tt=$('pTime');if(tt)tt.textContent=`Encore ${Math.ceil(b.tl)} s`;const r=$('pRush');if(r){r.innerHTML=`Accélérer ${costHtml({or:rushCost(b)})}`;r.disabled=R.or<rushCost(b)}}
   else{if(d.prod){$('pSt').textContent=`${Math.floor(b.st)} / ${Math.floor(bufCap(b))}`;$('pStBar').style.width=(b.st/bufCap(b)*100).toFixed(1)+'%'}
     const u=$('pUp');if(u)u.disabled=!canPay(d.cost(b.l+1))||busy()>=builders();
@@ -1887,7 +2027,7 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-act]');i
   else if(a.dataset.act==='fire'){if(b.fire)extinguish(b)}
   else if(a.dataset.act==='repair'){const c=repairCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.broken=false;panelSig='';sfx('build');toast(`${DEF[b.t].n} réparé(e)`)}
   else if(a.dataset.act==='expand'){const c=expandCost();if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);stats.terr=terrR()+4;stats.exp=(stats.exp||0)+1;panelSig='';sfx('done');toast(`Territoire agrandi : ${terrR()*2+1}×${terrR()*2+1} cases`);logEvt('Territoire agrandi')}
-  else if(a.dataset.act==='collect'){if(!collect(b))toast('Rien à récolter')}else if(a.dataset.act==='coll')openCollection()
+  else if(a.dataset.act==='collect'){if(!collect(b))toast('Rien à récolter')}else if(a.dataset.act==='coll')openCollection();else if(a.dataset.act==='restore')restoreRuin(b);else if(a.dataset.act==='exped')openExped(b);else if(a.dataset.act==='mayor')askMayor()
   else if(a.dataset.act==='up')upgrade(b);
   else if(a.dataset.act==='rush')rush(b);
   else if(a.dataset.act==='rot')rotate();
@@ -2270,6 +2410,8 @@ function openAdv(){if(!adv)adv=newAdv();if(cnt('caserne')&&!stats.story0){stats.
     const pv=e.target.closest('[data-pvp]');if(pv){findOpponent();return}
     const rpb=e.target.closest('[data-rp]');if(rpb){const r=(stats.replays||[])[+rpb.dataset.rp];if(r)startBattle(r.mode==='camp'?r.n:r.mode==='boss'?{kind:'boss',n:r.n,week:r.wk}:{kind:'player',lay:r.lay},{replay:r});return}
     const spb=e.target.closest('[data-sp]');if(spb){const k=spb.dataset.sp,S=SPELLS[k];if(spellUsed()>=spellCap())return toast('La tour des sorts est pleine : améliore-la pour stocker plus de sorts',1);if(!canPay(S.cost))return toast('Il manque : '+missing(S.cost),1);pay(S.cost);spellQ.push({t:k,left:S.time});sfx('click');rr();return}
+    const rg=e.target.closest('[data-reg]');if(rg){if(rg.disabled)return;regSel=+rg.dataset.reg;const mb=$('mbox'),sc=mb.scrollTop;mb.innerHTML=advHTML(advSel);mb.scrollTop=sc;return}
+    const chb=e.target.closest('[data-chal]');if(chb){if(!TK.some(t=>(army[t]||0)>0))return toast('Entraîne d’abord des troupes à la Caserne',1);const k=chb.dataset.chal;if(k==='archer'&&!(army.archer>0))return toast('Il te faut des archères pour ce défi',1);startBattle(chalVillage(k),{chal:k});return}
     const at=e.target.closest('[data-atk]');if(at){const n=+at.dataset.atk;if(!TK.some(t=>(army[t]||0)>0))return toast('Entraîne d’abord des troupes à la Caserne',1);const ch=chiefOf(n);if(ch&&!(stats.chiefSeen||{})[n]){(stats.chiefSeen=stats.chiefSeen||{})[n]=1;storyScene(`Chapitre ${ch.i+1} · ${ch.n}`,STORY.before(ch.n)[ch.i],'À l’attaque !',()=>startBattle(n));return}startBattle(n);return}
     const g=e.target.closest('[data-r]');if(g){advSel=+g.dataset.r;sfx('click');m.innerHTML=advHTML(advSel);return}
     const t=e.target.closest('[data-tr]');if(t){const k=t.dataset.tr,c=trainCost(k,adv.hero[k]);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);adv.hero[k]++;sfx('build');m.innerHTML=advHTML(advSel);return}
@@ -2444,8 +2586,8 @@ function startBattle(src,opt={}){if(BAT)return;const rp=opt.replay||null;let V,m
     if(TRAPS[b.t]){b.trap=true;b.armed=true;g.visible=false}}
   const cam2=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,700);
   BAT={V,mode,rp,sc,amb,cam:cam2,sun:sun2,units:[],shots:[],fxp:[],fx:[],t:240,simT:0,acc:0,speed:1,rec:[],sel:null,used:{},heroUsed:{},yaw:.6,pitch:.82,dist:25,tx:0,tz:0,ended:false,hallDown:false,src,
-    lv:rp?rp.lv:Object.assign({},research),hp:rp?rp.hp:(adv?heroPow():0),sl:rp?rp.sl:sLvl(),evq:rp?rp.rec.slice():null};
-  BAT.total=V.B.filter(b=>b.t!=='rempart'&&!b.trap).length;BAT.dead=0;
+    chal:opt.chal||null,lv:rp?rp.lv:Object.assign({},research),hp:rp?rp.hp:(adv?heroPow():0),sl:rp?rp.sl:sLvl(),evq:rp?rp.rec.slice():null};
+  BAT.total=V.B.filter(b=>b.t!=='rempart'&&!b.trap).length;BAT.dead=0;if(BAT.chal==='speed')BAT.t=60;
   if(!rp)BAT.sel=TK.find(t=>(army[t]||0)>0)||null;
   document.body.classList.add('battle');$('battle').hidden=false;closeModal();renderBatHUD();sfx('build');if(!rp)toast('Touche le terrain autour du village pour déployer tes troupes')}
 function batCam(){const B=BAT,c=B.cam;c.aspect=innerWidth/innerHeight;c.updateProjectionMatrix();c.position.set(B.tx+Math.sin(B.yaw)*Math.cos(B.pitch)*B.dist,Math.sin(B.pitch)*B.dist,B.tz+Math.cos(B.yaw)*Math.cos(B.pitch)*B.dist);c.lookAt(B.tx,0,B.tz)}
@@ -2453,6 +2595,7 @@ const batAlive=()=>BAT.V.B.filter(b=>b.hp>0&&!b.trap);
 const tLv2=t=>BAT&&BAT.lv?BAT.lv[t]||1:tLvl(t);
 function deployAt(x,z){const B=BAT;if(!B||B.ended||!B.sel||B.rp)return;const sel=B.sel;
   if(Math.max(Math.abs(x),Math.abs(z))>18)return toastOnce('Déploie tes troupes sur la prairie du village');
+  if(!chalAllow(sel))return;
   if(sel.startsWith('s_')){const k=sel.slice(2);if(!(spells[k]>0))return;spells[k]--;B.used[sel]=(B.used[sel]||0)+1;castSpell(k,x,z);B.rec.push({t:B.simT,k:'s',ty:k,x,z});renderBatHUD();return}
   for(const b of B.V.B)if(b.hp>0&&!b.trap&&Math.max(Math.abs(b.x-x),Math.abs(b.z-z))<1.2)return toastOnce('Déploie tes troupes à l’écart des bâtiments');
   if(sel.startsWith('h_')){const h=sel.slice(2);if(B.heroUsed[h]||!heroOpen(h))return;if(!adv)adv=newAdv();B.heroUsed[h]=1;spawnHero(h,x,z);B.rec.push({t:B.simT,k:'h',ty:h,x,z});renderBatHUD();return}
@@ -2524,7 +2667,7 @@ function endBattle(){const B=BAT;if(B.ended)return;B.ended=true;const st=stars()
     stats.wins=(stats.wins||0)+(st?1:0);stats.weekStars=stats.weekW===weekId()?(stats.weekStars||0)+st:st;stats.weekW=weekId();gain(loot);saveReplay(st,pct)}
   sfx(st?'ach':'fail');
   const nx=B.mode==='camp'&&!B.rp?B.V.n:0;
-  $('batRes').innerHTML=html||`<h2>${st?'Victoire !':'Défaite'}</h2><div style="font-size:42px;letter-spacing:6px">${'★'.repeat(st)}<span style="opacity:.25">${'★'.repeat(3-st)}</span></div><p>${pct} % détruit · ${B.mode==='camp'?'Village n°'+B.V.n:B.mode==='boss'?'Boss de la semaine':esc(B.V.player)}</p><p>Butin : ${costHtml(loot)}</p>${B.chiefTxt?`<p class="dnote">📜 ${B.chiefTxt}</p>`:''}${nx&&st&&nx===camp.best&&nx<CAMP_MAX?`<p class="dnote">Village n°${nx+1} débloqué${chapReq(chapOf(nx+1))&&!cnt(chapReq(chapOf(nx+1)))?` (il faudra d’abord la merveille ${DEF[chapReq(chapOf(nx+1))].n})`:''}.</p>`:''}`;
+  $('batRes').innerHTML=html||`<h2>${st?'Victoire !':'Défaite'}</h2><div style="font-size:42px;letter-spacing:6px">${'★'.repeat(st)}<span style="opacity:.25">${'★'.repeat(3-st)}</span></div><p>${pct} % détruit · ${B.mode==='camp'?'Village n°'+B.V.n:B.mode==='boss'?'Boss de la semaine':esc(B.V.player)}</p><p>Butin : ${costHtml(loot)}</p>${chalEnd(st)}${B.chiefTxt?`<p class="dnote">📜 ${B.chiefTxt}</p>`:''}${nx&&st&&nx===camp.best&&nx<CAMP_MAX?`<p class="dnote">Village n°${nx+1} débloqué${chapReq(chapOf(nx+1))&&!cnt(chapReq(chapOf(nx+1)))?` (il faudra d’abord la merveille ${DEF[chapReq(chapOf(nx+1))].n})`:''}.</p>`:''}`;
   $('batRes').innerHTML+=`<div class="tbtns"><button class="btn gold" id="batBack">Retour au village</button></div>`;$('batRes').hidden=false;$('batBack').onclick=leaveBattle}
 function leaveBattle(){const B=BAT;if(!B)return;B.sc.traverse(o=>{if(o.geometry&&o.geometry!==boxG&&o.geometry!==GEO.particle)o.geometry.dispose()});BAT=null;$('battle').hidden=true;$('batRes').hidden=true;document.body.classList.remove('battle');renderer.shadowMap.needsUpdate=true;save();openAdv()}
 function renderBatHUD(){const B=BAT;if(!B)return;
@@ -2562,7 +2705,7 @@ function campHTML(){const cap=armyCap(),used=armyUsed(),cl=casLvl(),al=armLvl();
   const lv=[];for(let n=Math.max(1,nxt-4);n<=Math.min(CAMP_MAX,nxt+2);n++){const s=camp.stars[n]||0,op=levelOpen(n);lv.push(`<div class="urow ${n===nxt?'ok':''}" style="opacity:${op?1:.45}"><div class="ui1"><b>Village n°${n}</b>${chiefOf(n)?` · <b style="color:#ff9a7a">👹 ${chiefOf(n).n}</b>`:''} · niveau ennemi ${eLvl(n)} <span style="color:var(--gold)">${'★'.repeat(s)}</span><span style="opacity:.3">${'★'.repeat(3-s)}</span><br><span class="st">Butin jusqu’à ${costHtml(lootOf(n))}</span></div>${op?`<button class="btn ${n===nxt?'gold':'dark'}" data-atk="${n}">Attaquer</button>`:''}</div>`)}
   return `<div class="dgrid"><section><h3>Armée · ${used} / ${cap} places</h3><div class="bar"><span style="width:${cap?Math.min(100,used/cap*100):0}%"></span></div>${cap?'':'<p class="dnote">Construis un Feu de camp pour loger tes troupes.</p>'}${q}${rq}</section>
    <section><h3>Campagne · ${camp.best} / ${CAMP_MAX}</h3><p class="dnote">${req&&!cnt(req)?`Le chapitre ${ch+1} (villages ${ch*100+1} à ${ch*100+100}) s’ouvre avec la merveille <b>${DEF[req].n}</b>.`:'Chaque village vaincu débloque le suivant, toujours plus défendu.'}</p></section></div>
-   <h3>Villages ennemis</h3><div class="ulist">${lv.join('')}</div>${extraCampHTML()}<h3>Troupes</h3><div class="ulist">${tr}</div>${spellsHTML()}${heroesHTML()}${replaysHTML()}`}
+   ${valleyHTML()}<div class="ulist">${lv.filter((_,k)=>Math.max(1,nxt-4)+k===nxt).join('')}</div>${chalHTML()}${extraCampHTML()}<h3>Troupes</h3><div class="ulist">${tr}</div>${spellsHTML()}${heroesHTML()}${replaysHTML()}`}
 function extraCampHTML(){const wk=weekId(),done=stats.bossWeek===wk,bl=bossLevel();
   const boss=`<h3>Boss de la semaine</h3><div class="urow ${done?'':'ok'}"><span style="font-size:24px;width:34px;text-align:center">👑</span><div class="ui1"><b>Forteresse du seigneur</b> · niveau ennemi ${eLvl(bl)} · renforcée<br><span class="st">${done?'Déjà vaincu cette semaine : revient lundi':'Une fois par semaine · butin ×4 : '+costHtml(Object.fromEntries(Object.entries(lootOf(bl)).map(([k,v])=>[k,v*4])))}</span></div>${done?'':`<button class="btn gold" data-boss="1">Attaquer</button>`}</div>`;
   const pv=fbUser?`<h3>Villages des joueurs</h3><div class="urow"><span style="font-size:24px;width:34px;text-align:center">🌍</span><div class="ui1"><b>Attaquer un autre joueur</b><br><span class="st">Un village de joueur au score proche du tien (son village ne perd rien).</span></div><button class="btn" data-pvp="1">Chercher</button></div>`:(fbOn()&&!inFrame()?`<p class="dnote">Connecte-toi à ton compte pour attaquer les villages d’autres joueurs.</p>`:`<p class="dnote">Les attaques contre d’autres joueurs s’activeront avec les comptes.</p>`);
@@ -2631,7 +2774,7 @@ function jobTick(v,dt){const b=v.goal,J=JOBVIS[b.t];if(!J)return false;v.task=v.
 const BCOL={eau:'#2f6f9a',plage:'#d8c98a',plaine:'#6fa04a',foret:'#3f7a2e',desert:'#d8b46a',neige:'#e8eef2',montagne:'#8a8478',marais:'#5a6a3a',toundra:'#a8b098'};
 let mmT=0,mmOpen=!MOB;
 function drawMini(){const c=$('mini');if(!c||$('miniWrap').classList.contains('closed'))return;const g=c.getContext('2d'),N=c.width,R0=32,s=N/(R0*2),cx=Math.floor(target.x),cz=Math.floor(target.z);
-  for(let x=-R0;x<R0;x++)for(let z=-R0;z<R0;z++){const k=key(cx+x,cz+z),b=occ.get(k);g.fillStyle=b?(b.t==='route'||b.t==='pont'?'#b8b0a0':b.t==='hall'?'#ffd35a':DEF[b.t].ds||['tour','canon','mortier','tourmage','baliste','rempart'].includes(b.t)?'#c84a3a':'#e8e0d0'):(BCOL[bioAt(cx+x,cz+z)]||'#6fa04a');g.fillRect((x+R0)*s,(z+R0)*s,Math.ceil(s),Math.ceil(s))}
+  for(let x=-R0;x<R0;x++)for(let z=-R0;z<R0;z++){const k=key(cx+x,cz+z),b=occ.get(k);g.fillStyle=!explored(cx+x,cz+z)?'#8a9098':b?(b.t==='route'||b.t==='pont'?'#b8b0a0':b.t==='hall'?'#ffd35a':DEF[b.t].ds||['tour','canon','mortier','tourmage','baliste','rempart'].includes(b.t)?'#c84a3a':'#e8e0d0'):(BCOL[bioAt(cx+x,cz+z)]||'#6fa04a');g.fillRect((x+R0)*s,(z+R0)*s,Math.ceil(s),Math.ceil(s))}
   for(const v of vill){if(!v.g.visible)continue;g.fillStyle='#3a8ad8';g.fillRect((v.x-cx+R0)*s-1,(v.z-cz+R0)*s-1,2,2)}
   g.strokeStyle='#fff';g.lineWidth=1.5;const vw=dist*1.1*s;g.strokeRect(N/2-vw/2,N/2-vw/2,vw,vw);
   const h=hall();if(h){const dx=wx(h.i)-target.x,dz=wz(h.i)-target.z;if(Math.max(Math.abs(dx),Math.abs(dz))>R0-2){const a=Math.atan2(dz,dx),k=(R0-4)/Math.max(Math.abs(dx),Math.abs(dz)),px=N/2+dx*k*s,pz=N/2+dz*k*s;
@@ -2731,7 +2874,7 @@ function gameTick(dt){
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
   for(const k of RES)R[k]=Math.min(capK(k),R[k]);
   if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=780+Math.random()*300}}
-  updateRaid(dt);ageTick(dt);advTick(dt);warTick(dt);spellTick(dt);priceTick(dt);catTick(dt);histTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);reqTick(dt);visitTick(dt);uqTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh();updQBadge()}
+  updateRaid(dt);ageTick(dt);advTick(dt);warTick(dt);spellTick(dt);priceTick(dt);catTick(dt);histTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);reqTick(dt);visitTick(dt);uqTick(dt);exploreTick(dt);expTick(dt);ruinTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh();updQBadge()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&!ovl.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
   saveT-=dt;if(saveT<=0){saveT=10;save()}
@@ -2771,7 +2914,7 @@ let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;co
 /* ---------- save / load ---------- */
 function save(){if(!playing)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
-function clearWorld(){ovl.clear();festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
+function clearWorld(){ovl.clear();FOG=null;fogSig='';fogMesh.count=0;for(const e of explorers)scene.remove(e.g);explorers.length=0;for(const[,p]of plaques)scene.remove(p.m);plaques.clear();for(const[,sh]of ships)scene.remove(sh.g);ships.clear();cfSig='x';if(visitor){scene.remove(visitor.g);visitor=null}festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
@@ -2783,7 +2926,7 @@ function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
   addBuilding({t:'hall',i:best,l:1,state:'ok',tl:0,tt:1,rot:0});applyWorld();try{localStorage.removeItem(KEY)}catch(_){}}
 function loadGame(s){clearWorld();seed=s.seed;dov=new Map(s.dov||[]);
   R=Object.assign({or:0,bois:0,pierre:0,nourriture:0},s.R);pop=s.pop;time=s.time;raidT=s.raidT;wave=s.wave;qi=s.qi;stats=Object.assign({trees:0,raids:0},s.stats);vname=s.name||'Mon village';theme=THEMES[s.theme]?s.theme:'classique';for(const k in STC)delete STC[k];
-  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk,rs:b.rs,tgt:b.tg,fam:b.fam,goal:b.g,slot:b.sl});
+  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk,rs:b.rs,tgt:b.tg,fam:b.fam,goal:b.g,slot:b.sl,rk:b.rk,rest:b.rr});
   adv=s.adv||null;PENDV=(s.va||[]).slice();{const w=s.war||{};army=w.army||{};trainQ=w.trainQ||[];research=w.research||{};resQ=w.resQ||null;camp=w.camp||{stars:[],best:0};spells=w.spells||{};spellQ=w.spellQ||[]}
   evlog.length=0;evlog.push(...(s.evlog||[]));undoStack.length=0;
   if(!stats.terr){let m=12;const h0=s.blds.find(b=>b.t==='hall');if(h0)for(const b of s.blds)m=Math.max(m,Math.abs(kx(b.i)-kx(h0.i))+1,Math.abs(kz(b.i)-kz(h0.i))+1);stats.terr=m}
@@ -2793,7 +2936,7 @@ addEventListener('pagehide',save);
 
 /* ---------- sauvegardes, installation ---------- */
 const SLOTK=n=>'mineclash_slot'+n;let lastSave=0,deferredPrompt=null;
-function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0,rs:b.rs||undefined,tg:b.tgt||undefined,g:b.goal||undefined,sl:b.slot||undefined,fam:b.fam||undefined})),evlog,adv,war:{army,trainQ,research,resQ,camp,spells,spellQ},va:vill.map(v=>[Math.round((v.age||0)*10)/10,Math.round(v.life||80),v.fn,v.tr,v.req?v.req.t:0,v.mem||[]]),R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
+function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0,rs:b.rs||undefined,tg:b.tgt||undefined,g:b.goal||undefined,sl:b.slot||undefined,fam:b.fam||undefined,rk:b.rk||undefined,rr:b.rest?1:undefined})),evlog,adv,war:{army,trainQ,research,resQ,camp,spells,spellQ},va:vill.map(v=>[Math.round((v.age||0)*10)/10,Math.round(v.life||80),v.fn,v.tr,v.req?v.req.t:0,v.mem||[]]),R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
 function readSlot(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&s.v===3?s:null}catch(_){return null}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function slotInfo(s){if(!s)return'<span class="empty">Vide</span>';const d=s.saved?new Date(s.saved):null;
@@ -2924,6 +3067,10 @@ const TUTO=[
   {s:'#advBtn',t:'Campagne, chefs et troupes volantes',x:'La campagne raconte la lutte contre <b>Morgrath, le Seigneur des Cendres</b> : tous les 50 villages, un de ses <b>chefs</b> t’attend, avec une scène avant et après le combat et un trésor à la clé. Le <b>Ballon</b> (Caserne niveau 20) vole au-dessus des remparts et bombarde les défenses ; méfie-toi des <b>Défenses aériennes</b>, que tu peux aussi construire chez toi. Tes troupes changent d’équipement avec leur niveau : <b>fer</b> (10), <b>acier</b> et bouclier (25), <b>or</b> et cape (50).'},
   {t:'Collection, musée et prestige',x:'Les <b>objets de collection</b> se gagnent aux quêtes, chez le marchand, contre les chefs et les boss. Le <b>Musée</b> (Services) les expose : +1 de bonheur par objet. Une fois le <b>Château royal</b> bâti, le <b>Prestige</b> (menu) te fait recommencer un village avec des bonus permanents et un style réservé, en gardant ta collection.'},
   {s:'#photoBtn',t:'Photo de nuit',x:'En mode photo, le bouton <b>Nuit</b> plonge le village dans la nuit, fenêtres et lampadaires allumés, et <b>Feu d’artifice</b> illumine le ciel. Quand tu reviens après une absence, un <b>journal</b> résume ce qui s’est passé (chantiers terminés, ressources produites, troupes formées).'},
+  {t:'Exploration et ruines',x:'Au-delà de ton village, le monde est caché sous le <b>brouillard</b>. Construis la <b>Guilde des explorateurs</b> (Services) : ses explorateurs partent dans le brouillard et le dévoilent zone par zone. Ils trouvent des coffres, des objets rares et des <b>bâtiments abandonnés</b> (tour de guet, vieux moulin, chapelle, manoir, temple). Touche une ruine puis <b>Restaurer</b> : chacune a son bienfait et ajoute +3 % de production au village.'},
+  {t:'Expéditions, monument et feu de camp',x:'Le <b>Port marchand</b> propose des <b>expéditions</b> vers des îles plus ou moins lointaines, qui rapportent des ressources et parfois un objet rare. Le <b>Monument du maire</b> (Décor) porte ton nom et passe du bronze à l’argent, à l’or, au marbre puis à la légende avec le score du village. Tes troupes formées se reposent visiblement autour du <b>Feu de camp</b>.'},
+  {t:'Jardins et parcs',x:'Dans Décor, dessine tes parcs en glissant le doigt : <b>Allées de jardin</b> bordées de buis, <b>Pelouses</b> tondues en bandes et <b>Bassins</b> à nénuphars. Les bordures se raccordent toutes seules, et chaque pièce ajoute un peu de bonheur.'},
+  {s:'#advBtn',t:'Carte de la vallée et défis',x:'Dans l’Aventure, la <b>carte de la vallée</b> montre les villages de chaque région le long d’un chemin : touche un village ouvert pour l’attaquer, et change de région avec les flèches. Les <b>défis du jour</b> (archères seulement, en moins de 60 s, sans magie ni héros, 3 étoiles) rapportent un coffre chacun.'}
 ];
 let tutoI=-1;
 function startTuto(){tutoI=0;$('tuto').hidden=false;showTuto()}
@@ -2948,7 +3095,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=42;let updShown=false;
+const GAME_VERSION=43;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -2988,7 +3135,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   if(hoverDirty&&playing){hoverDirty=false;hover(hoverX,hoverY)}
   syncVillagers();updateVillagers(gdt);updateSprites(now/1000,dt);updateRotation(dt,now/1000);updateLife(gdt,now/1000);updateParts(dt);updateFloats(dt);
   if(follow&&selV&&vill.includes(selV)){target.x+=(selV.x-target.x)*Math.min(1,dt*3);target.z+=(selV.z-target.z)*Math.min(1,dt*3)}
-  borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing){lifeTick(dt,now/1000);festTick(dt,now/1000);miniTick(dt)}homeTick(dt);if(playing){shipTick(dt);fwTick(dt);zoneSound(dt)}
+  borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing){lifeTick(dt,now/1000);festTick(dt,now/1000);miniTick(dt)}homeTick(dt);if(playing){shipTick(dt);fwTick(dt);zoneSound(dt);fogInit();fogTick(dt);monTick(dt);campFolkTick(dt)}
   cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
   hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;if(dashOpen==='q')openQuests();else m.innerHTML=dashOpen==='upg'?upgHTML():dashOpen==='adv'?advHTML(advSel):dashHTML();m.scrollTop=st}}}

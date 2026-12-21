@@ -131,3 +131,11 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 42
 - Correction : le livret de quêtes restait ouvert une seconde puis affichait les succès du tableau de bord.
+
+## Version 43
+- Brouillard sur le monde et Guilde des explorateurs : les explorateurs dévoilent la carte et trouvent coffres, objets rares et bâtiments abandonnés à restaurer (tour de guet, vieux moulin, chapelle, manoir, temple).
+- Expéditions en bateau depuis le Port marchand (3 destinations).
+- Aventure : carte de la vallée de Morgrath par régions, défis du jour.
+- Jardins : allées, pelouses et bassins à dessiner, bordures raccordées.
+- Monument du maire à ton nom, qui évolue avec le score du village.
+- Les troupes formées se reposent autour du Feu de camp.
