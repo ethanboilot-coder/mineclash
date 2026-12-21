@@ -89,3 +89,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Village : fêtes de Noël, Halloween et des moissons, métiers visibles, marché aux prix variables, crues et sécheresses.
 - Confort : mini-carte, plans de quartier, graphiques dans le tableau de bord, notifications.
 - Avec les comptes (Firebase) : attaques d'autres joueurs et clans.
+
+## Version 32
+- Les villages ennemis de l'aventure sont entourés d'un paysage (forêts, lac, chemins, collines, montagnes, campement) qui suit la saison de ton village : fleurs au printemps, citrouilles et feuilles qui tombent en automne, neige et bonhommes de neige en hiver.

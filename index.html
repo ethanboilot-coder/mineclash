@@ -2120,18 +2120,84 @@ function troopModel(t){const T=TROOPS[t];if(t==='dragon'){const g=new THREE.Grou
     t==='h_sorcier'?[['cloak','#2a3aa0'],['hood','#ffd35a'],['spear','#5a3a20'],['tip','#ffb040']]:[['legs','#3a3a4a'],['body',T?T.col:'#888'],['head',SKIN[3]],['hair','#9aa1a6'],['spear','#5a3f2a'],['tip','#c8ccd0']];
   const g=figure(parts);if(t==='cavalier'){const h=horseModel('#5a3a22');h.scale.setScalar(1.6);const grp=new THREE.Group();grp.add(h);g.position.set(0,.3,0);grp.add(g);grp.scale.setScalar(1.25);return grp}
   g.scale.setScalar((T&&T.sc||1)*(t[0]==='h'&&t[1]==='_'?1.7:1.25));return g}
+/* ---------- décor autour des villages ennemis (monde infini, saisons) ---------- */
+const LAWN=[['#6fa140','#66973a'],['#7aa33f','#6f9838'],['#8f9c47','#859240'],['#e3eaee','#d7dfe5'],['#6a8f45','#618540']];
+const BSKY=['#a9d6f2','#8fc6ee','#c3cdd2','#cdd8e2'];
+function battleWorld(sc,V){
+  seasonVisual();const si=seasonIdx(),r=rng32(((V.n||7)*131+(V.boss?977:0)+(V.name?V.name.length*53:0))|0),SEED=Math.floor(r()*1e5),MOBQ=MOB?.5:1;
+  const sky=lin(V.boss?'#c3a8c8':BSKY[si]);sc.fog=new THREE.Fog(sky,60,MOB?190:240);
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(320,20,12),new THREE.MeshBasicMaterial({color:sky,side:THREE.BackSide,fog:false})));
+  const la=r()*Math.PI*2,LX=Math.cos(la)*36,LZ=Math.sin(la)*36,LR=7+r()*3;
+  const roads=[la+Math.PI*(.6+r()*.3),la-Math.PI*(.6+r()*.3)];
+  const roadD=(x,z)=>{let m=1e9;for(const a of roads){const ux=Math.cos(a),uz=Math.sin(a),t=x*ux+z*uz;if(t<17)continue;const w=Math.sin(t*.09+a*3)*3*sstep(20,40,t),p=Math.abs(-x*uz+z*ux-w);m=Math.min(m,p)}return m};
+  const H=(x,z)=>{const d=Math.hypot(x,z),ch=Math.max(Math.abs(x),Math.abs(z));if(ch<20)return 0;let h=sstep(30,75,d)*Math.max(0,fbm(x/28,z/28,SEED,3)-.3)*14+sstep(90,160,d)*fbm(x/60,z/60,SEED+9,2)*18;
+    h*=sstep(20,26,ch);const rd=roadD(x,z);if(rd<4)h*=sstep(1.5,4,rd);const ld=Math.hypot(x-LX,z-LZ);if(ld<LR+6)h=h*sstep(LR,LR+6,ld)-.55*sstep(LR,LR-2.5,ld);return h};
+  const cG=new THREE.Color('#5f8a34'),cF=new THREE.Color('#41672a'),cDirt=new THREE.Color('#8a7350'),cS=new THREE.Color('#d2be8e'),cRock=new THREE.Color('#7a756a'),c=new THREE.Color(),tmp=new THREE.Color();
+  const colAt=(x,z,h)=>{const nz=fbm(x/4,z/4,SEED+3,3),ch=Math.max(Math.abs(x),Math.abs(z));c.copy(cG).lerp(cF,clamp(sstep(24,40,Math.hypot(x,z))*(.4+fbm(x/14,z/14,SEED+4,2)*.6),0,.8));c.multiplyScalar(.86+nz*.28);
+    if(ch>18.2&&ch<19.6)c.lerp(cDirt,.85);const rd=roadD(x,z);if(rd<1.6)c.lerp(cDirt,sstep(1.6,.9,rd));const ld=Math.hypot(x-LX,z-LZ);c.lerp(cS,sstep(LR+2.2,LR+.6,ld));if(h>7)c.lerp(cRock,sstep(7,14,h)*.7);return c};
+  const mk=(size,seg,y0)=>{const g=new THREE.PlaneGeometry(size,size,seg,seg);g.rotateX(-Math.PI/2);const P=g.attributes.position,U=g.attributes.uv,C=new Float32Array(P.count*3);
+    for(let k=0;k<P.count;k++){const x=P.getX(k),z=P.getZ(k),h=H(x,z);P.setY(k,h+y0);U.setXY(k,x/4,z/4);tmp.copy(colAt(x,z,h)).convertSRGBToLinear();C[k*3]=tmp.r;C[k*3+1]=tmp.g;C[k*3+2]=tmp.b}
+    g.setAttribute('color',new THREE.BufferAttribute(C,3));g.computeVertexNormals();const m=new THREE.Mesh(g,terrMat);m.receiveShadow=true;sc.add(m);return m};
+  mk(130,MOB?100:130,0);mk(640,MOB?80:110,-.08);
+  /* pelouse en damier du village */
+  const cv=document.createElement('canvas');cv.width=cv.height=36;const x2=cv.getContext('2d');for(let i=0;i<36;i++)for(let j=0;j<36;j++){x2.fillStyle=LAWN[V.boss&&si!==3?4:si][(i+j)%2];x2.fillRect(i,j,1,1)}
+  const tx=new THREE.CanvasTexture(cv);tx.magFilter=THREE.NearestFilter;tx.encoding=THREE.sRGBEncoding;
+  const lm=new THREE.MeshLambertMaterial({map:tx});
+  const lawn=new THREE.Mesh(new THREE.PlaneGeometry(36,36),lm);lawn.rotation.x=-Math.PI/2;lawn.position.y=.004;lawn.receiveShadow=true;sc.add(lawn);
+  /* lac */
+  const wm=new THREE.MeshStandardMaterial({color:water.material.color.clone(),roughness:si===3?.35:.08,metalness:.1,transparent:true,opacity:water.material.opacity});
+  const lk=new THREE.Mesh(new THREE.CircleGeometry(LR+.6,40),wm);lk.rotation.x=-Math.PI/2;lk.position.set(LX,-.1,LZ);sc.add(lk);
+  /* bornes de la prairie : petites pierres aux coins */
+  const free=(x,z,m=0)=>Math.max(Math.abs(x),Math.abs(z))>20+m&&roadD(x,z)>2.4&&Math.hypot(x-LX,z-LZ)>LR+1.6;
+  const inst={};const add=(d,x,z,s,rot,ci,shadow)=>{for(const[g,m]of DPARTS[d]){const kk=g+'|'+m+'|'+(shadow?1:0);(inst[kk]=inst[kk]||{g,m,sh:shadow,list:[]}).list.push({x,y:H(x,z)-.03,z,s,rot,c:m==='trunk'?null:DCOL[d][ci%DCOL[d].length]})}};
+  const NT=Math.round(1500*MOBQ);
+  for(let k=0;k<NT;k++){const a=r()*Math.PI*2,d=21+Math.pow(r(),1.4)*120,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z))continue;
+    const dens=fbm(x/16,z/16,SEED+11,2);if(r()>.25+dens*1.1)continue;const h=H(x,z),t=h>5||r()<.3+(si===3?.15:0)?2:r()<.06?6:r()<.15?5:r()<.07?4:1;
+    add(t,x,z,(t===6?1:t===4?.8:t===5?.8:.62)+r()*.45,r()*6.28,Math.floor(r()*4),d<34)}
+  for(let k=0;k<40*MOBQ;k++){const a=r()*Math.PI*2,d=20.5+r()*6,x=Math.cos(a)*d,z=Math.sin(a)*d;if(free(x,z,-.3))add(r()<.6?5:4,x,z,.6+r()*.4,r()*6.28,k,true)}
+  for(const kk in inst){const o=inst[kk],m=new THREE.InstancedMesh(GEO[o.g],DMAT[o.m],o.list.length);
+    o.list.forEach((e,k)=>{dummy.position.set(e.x,e.y,e.z);dummy.rotation.set(0,e.rot,0);dummy.scale.setScalar(e.s);dummy.updateMatrix();m.setMatrixAt(k,dummy.matrix);if(e.c)m.setColorAt(k,lin(e.c))});
+    m.castShadow=o.sh;m.receiveShadow=true;sc.add(m)}
+  /* montagnes à l'horizon */
+  const mtM=new THREE.MeshLambertMaterial({color:lin(si===3?'#e6eef4':'#7c8278'),flatShading:true}),capM=new THREE.MeshLambertMaterial({color:lin('#f4f7fa'),flatShading:true});
+  for(let k=0;k<22;k++){const a=k/22*Math.PI*2+r()*.2,d=190+r()*60,h=30+r()*45,w=h*(1+r()*.6),g=new THREE.Group();
+    const m1=new THREE.Mesh(new THREE.ConeGeometry(w,h,6+Math.floor(r()*3)),mtM);m1.position.y=h/2-4;g.add(m1);
+    const m2=new THREE.Mesh(new THREE.ConeGeometry(w*.32,h*.32,6),capM);m2.position.y=h-4-h*.16+.3;g.add(m2);g.position.set(Math.cos(a)*d,0,Math.sin(a)*d);g.rotation.y=r()*6;sc.add(g)}
+  /* fleurs (printemps/été), citrouilles et foin (automne), bonhommes de neige (hiver) */
+  const sph=new THREE.SphereGeometry(1,8,6);
+  if(si<2){const n=Math.round(500*MOBQ),fm=new THREE.InstancedMesh(sph,new THREE.MeshLambertMaterial({color:0xffffff}),n),FC=si===0?['#ff8fb8','#fff27a','#ffffff','#c9a0ff','#ff6b6b']:['#ffd23f','#ff8c42','#ffffff','#e84a5f'];let j=0;
+    for(let k=0;k<n*3&&j<n;k++){const a=r()*Math.PI*2,d=20+r()*45,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,-.5)||fbm(x/7,z/7,SEED+21,2)<.48)continue;
+      dummy.position.set(x,H(x,z)+.08,z);dummy.rotation.set(0,0,0);dummy.scale.setScalar(.07+r()*.04);dummy.updateMatrix();fm.setMatrixAt(j,dummy.matrix);fm.setColorAt(j,lin(FC[Math.floor(r()*FC.length)]));j++}fm.count=j;sc.add(fm)}
+  const prop=(f,n)=>{let j=0;for(let k=0;k<n*6&&j<n;k++){const a=r()*Math.PI*2,d=20.5+r()*14,x=Math.cos(a)*d,z=Math.sin(a)*d;if(!free(x,z,-.4))continue;const g=f();g.position.set(x,H(x,z),z);g.rotation.y=r()*6.28;g.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(g);j++}};
+  if(si===2){const pm=new THREE.MeshLambertMaterial({color:lin('#e07a1f')}),st=new THREE.MeshLambertMaterial({color:lin('#4a6a2a')});
+    prop(()=>{const g=new THREE.Group(),p=new THREE.Mesh(sph,pm);p.scale.set(.32,.24,.32);p.position.y=.22;const s=new THREE.Mesh(new THREE.CylinderGeometry(.03,.04,.14,5),st);s.position.y=.5;g.add(p,s);return g},14);
+    prop(()=>{const g=new THREE.Group(),h=new THREE.Mesh(new THREE.CylinderGeometry(.38,.38,.6,10),MAT.hay);h.rotation.z=Math.PI/2;h.position.y=.38;g.add(h);return g},10)}
+  if(si===3){const wM=new THREE.MeshLambertMaterial({color:lin('#f4f8fb')}),bM=new THREE.MeshLambertMaterial({color:lin('#222')}),oM=new THREE.MeshLambertMaterial({color:lin('#ff8a2a')});
+    prop(()=>{const g=new THREE.Group();[[.42,.38],[.3,.98],[.21,1.42]].forEach(([s,y])=>{const m=new THREE.Mesh(sph,wM);m.scale.setScalar(s);m.position.y=y;g.add(m)});const n=new THREE.Mesh(new THREE.ConeGeometry(.05,.26,6),oM);n.rotation.x=Math.PI/2;n.position.set(0,1.42,.3);g.add(n);
+      for(const sx of[-.08,.08]){const e=new THREE.Mesh(sph,bM);e.scale.setScalar(.03);e.position.set(sx,1.5,.19);g.add(e)}return g},8)}
+  /* campement des gardes à l'orée de la forêt */
+  {const ca=la+Math.PI,cx=Math.cos(ca)*25,cz=Math.sin(ca)*25,clothC=['#b03a2e','#e8dcc0','#2f5fb0'];
+    for(let k=0;k<3;k++){const a=ca+(k-1)*.18,x=Math.cos(a)*(24+r()*2),z=Math.sin(a)*(24+r()*2);if(!free(x,z,-.5))continue;const t=new THREE.Mesh(new THREE.ConeGeometry(.9,1.4,4),new THREE.MeshLambertMaterial({color:lin(clothC[k])}));t.position.set(x,H(x,z)+.7,z);t.rotation.y=r();t.castShadow=true;sc.add(t)}
+    if(free(cx,cz,-.5)){const f=new THREE.Group();for(let k=0;k<4;k++){const l=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,.6,5),DMAT.trunk);l.rotation.z=Math.PI/2;l.rotation.y=k*.8;l.position.y=.06;f.add(l)}
+      const fl=new THREE.Mesh(new THREE.ConeGeometry(.16,.4,6),new THREE.MeshBasicMaterial({color:0xffa040}));fl.position.y=.3;f.add(fl);f.position.set(cx,H(cx,cz),cz);sc.add(f);BAT_FIRE=fl}}
+  /* particules de saison : pétales, rien, feuilles, neige */
+  let amb=null;if(si!==1||V.boss){const n=MOB?220:500,g=new THREE.BufferGeometry(),p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(r()-.5)*70;p[i*3+1]=r()*30;p[i*3+2]=(r()-.5)*70}g.setAttribute('position',new THREE.BufferAttribute(p,3));
+    const col=V.boss&&si===1?'#c9a0ff':['#ffc0d8','#fff','#e08a2a','#ffffff'][si];const pts=new THREE.Points(g,new THREE.PointsMaterial({color:lin(col),size:si===3?3:2.5,sizeAttenuation:false,transparent:true,opacity:si===3?.9:.75,depthWrite:false}));pts.frustumCulled=false;sc.add(pts);
+    amb={pts,p,n,vy:si===3?2.2:si===2?1.4:1,sw:si===3?.4:1.2}}
+  return amb}
+let BAT_FIRE=null;
+function ambTick(dt){const B=BAT;if(BAT_FIRE)BAT_FIRE.scale.setScalar(.85+Math.sin(performance.now()*.02)*.15);const a=B.amb;if(!a)return;const t=performance.now()/1000,p=a.p;
+  for(let i=0;i<a.n;i++){let y=p[i*3+1]-a.vy*dt;p[i*3]+=Math.sin(t+i)*a.sw*dt;if(y<0){y=30;p[i*3]=(Math.random()-.5)*70;p[i*3+2]=(Math.random()-.5)*70}p[i*3+1]=y}a.pts.geometry.attributes.position.needsUpdate=true}
 function startBattle(src,opt={}){if(BAT)return;const rp=opt.replay||null;let V,mode;
   if(typeof src==='number'){V=genVillage(src);mode='camp'}else if(src.kind==='boss'){V=genVillage(src.n,{boss:true,week:src.week});mode='boss'}else{V=layoutVillage(src.lay);mode='player'}
-  const sc=new THREE.Scene();sc.fog=new THREE.Fog(lin('#9fc8e8'),40,80);
+  const sc=new THREE.Scene();BAT_FIRE=null;const amb=battleWorld(sc,V);
   sc.add(new THREE.HemisphereLight(0xdfefff,0x5a6a40,.9));const sun2=new THREE.DirectionalLight(0xfff2d8,1.6);sun2.position.set(-14,24,10);sun2.castShadow=true;sun2.shadow.mapSize.set(1024,1024);
-  Object.assign(sun2.shadow.camera,{left:-16,right:16,top:16,bottom:-16,near:1,far:60});sc.add(sun2);
-  sc.add(new THREE.Mesh(new THREE.SphereGeometry(90,16,10),new THREE.MeshBasicMaterial({color:lin(V.boss?'#c8a8c8':'#9fc8e8'),side:THREE.BackSide,fog:false})));
-  const gr=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshLambertMaterial({color:lin(V.boss?'#6a7a5a':'#7d9a5a')}));gr.rotation.x=-Math.PI/2;gr.receiveShadow=true;sc.add(gr);
-  const zone=new THREE.Mesh(new THREE.PlaneGeometry(25,25),new THREE.MeshBasicMaterial({color:0x3a2a10,transparent:true,opacity:.14,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=.01;sc.add(zone);
+  if(!MOB)sun2.shadow.mapSize.set(2048,2048);Object.assign(sun2.shadow.camera,{left:-30,right:30,top:30,bottom:-30,near:1,far:90});sun2.position.set(-21,36,15);sc.add(sun2);
+
   for(const b of V.B){const g=model(b.t,Math.max(1,Math.min(100,b.lv)),null,0);g.position.set(b.x,0,b.z);g.rotation.y=b.rot!=null?b.rot:(((b.x*7+b.z*3)%4+4)%4)*Math.PI/2;if(b.t==='hall')g.scale.setScalar(V.boss?1.8:1.35);g.traverse(o=>{if(o.isMesh)o.castShadow=true});sc.add(g);b.g=g;b.h=b.t==='hall'?(V.boss?2.1:1.6):b.ds?1.1:.8;
     if(TRAPS[b.t]){b.trap=true;b.armed=true;g.visible=false}}
-  const cam2=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,200);
-  BAT={V,mode,rp,sc,cam:cam2,sun:sun2,units:[],shots:[],fxp:[],fx:[],t:240,simT:0,acc:0,speed:1,rec:[],sel:null,used:{},heroUsed:{},yaw:.6,pitch:.95,dist:21,tx:0,tz:0,ended:false,hallDown:false,src,
+  const cam2=new THREE.PerspectiveCamera(45,innerWidth/innerHeight,.1,700);
+  BAT={V,mode,rp,sc,amb,cam:cam2,sun:sun2,units:[],shots:[],fxp:[],fx:[],t:240,simT:0,acc:0,speed:1,rec:[],sel:null,used:{},heroUsed:{},yaw:.6,pitch:.82,dist:25,tx:0,tz:0,ended:false,hallDown:false,src,
     lv:rp?rp.lv:Object.assign({},research),hp:rp?rp.hp:(adv?heroPow():0),sl:rp?rp.sl:sLvl(),evq:rp?rp.rec.slice():null};
   BAT.total=V.B.filter(b=>b.t!=='rempart'&&!b.trap).length;BAT.dead=0;
   if(!rp)BAT.sel=TK.find(t=>(army[t]||0)>0)||null;
@@ -2140,6 +2206,7 @@ function batCam(){const B=BAT,c=B.cam;c.aspect=innerWidth/innerHeight;c.updatePr
 const batAlive=()=>BAT.V.B.filter(b=>b.hp>0&&!b.trap);
 const tLv2=t=>BAT&&BAT.lv?BAT.lv[t]||1:tLvl(t);
 function deployAt(x,z){const B=BAT;if(!B||B.ended||!B.sel||B.rp)return;const sel=B.sel;
+  if(Math.max(Math.abs(x),Math.abs(z))>18)return toastOnce('Déploie tes troupes sur la prairie du village');
   if(sel.startsWith('s_')){const k=sel.slice(2);if(!(spells[k]>0))return;spells[k]--;B.used[sel]=(B.used[sel]||0)+1;castSpell(k,x,z);B.rec.push({t:B.simT,k:'s',ty:k,x,z});renderBatHUD();return}
   for(const b of B.V.B)if(b.hp>0&&!b.trap&&Math.max(Math.abs(b.x-x),Math.abs(b.z-z))<1.2)return toastOnce('Déploie tes troupes à l’écart des bâtiments');
   if(sel.startsWith('h_')){const h=sel.slice(2);if(B.heroUsed[h]||!heroOpen(h))return;if(!adv)adv=newAdv();B.heroUsed[h]=1;spawnHero(h,x,z);B.rec.push({t:B.simT,k:'h',ty:h,x,z});renderBatHUD();return}
@@ -2197,7 +2264,7 @@ function battleStep(dt){const B=BAT;B.t-=dt;B.simT+=dt;
   const leftToDeploy=B.rp?(B.evq.length>0):(TK.some(t=>(army[t]||0)>0)||HK.some(h=>heroOpen(h)&&!B.heroUsed[h]&&B.sel!=null&&false));
   const deployed=B.rp?true:Object.keys(B.used).some(k=>!k.startsWith('s_'))||Object.keys(B.heroUsed).length>0;
   if(pct>=100||B.t<=0||(!B.units.length&&!leftToDeploy&&deployed&&!B.fx.length&&!B.shots.length&&(B.rp||!TK.some(t=>(army[t]||0)>0))))endBattle()}
-function battleTick(dt){const B=BAT;if(B.ended){vfxTick(dt);return}B.acc+=dt*B.speed;let n=0;while(B.acc>=STEP&&n<10&&!B.ended){battleStep(STEP);B.acc-=STEP;n++}if(n>=10)B.acc=0;vfxTick(dt);batHudTick()}
+function battleTick(dt){const B=BAT;ambTick(dt);if(B.ended){vfxTick(dt);return}B.acc+=dt*B.speed;let n=0;while(B.acc>=STEP&&n<10&&!B.ended){battleStep(STEP);B.acc-=STEP;n++}if(n>=10)B.acc=0;vfxTick(dt);batHudTick()}
 function vfxTick(dt){const B=BAT;for(const p of B.fxp.slice()){p.l-=dt;p.vy-=8*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.l<=0){B.sc.remove(p.m);B.fxp.splice(B.fxp.indexOf(p),1)}}
   for(const u of B.units)unitAnim(u,dt);barsTick(dt)}
 function stars(){const B=BAT,p=B.dead/B.total;return (p>=.5?1:0)+(B.hallDown?1:0)+(p>=1?1:0)}
@@ -2229,7 +2296,7 @@ function batHudTick(){const B=BAT;const pct=Math.round(B.dead/B.total*100),st=st
     if(P.size===1){clearInterval(hold);const cx=e.clientX,cy=e.clientY;hold=setInterval(()=>{if(moved<8&&BAT&&BAT.sel&&!BAT.sel.startsWith('s_')&&!BAT.sel.startsWith('h_')){const g=ground(cx,cy);if(g)deployAt(g.x,g.z)}},170);}else{clearInterval(hold);const a=[...P.values()];pinch0=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}});
   el.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)||!BAT)return;const p=P.get(e.pointerId),dx=e.clientX-p.x,dy=e.clientY-p.y;
     if(P.size===2){p.x=e.clientX;p.y=e.clientY;const a=[...P.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);BAT.dist=clamp(BAT.dist*pinch0/d,10,40);pinch0=d;return}
-    moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){clearInterval(hold);BAT.yaw-=dx*.006;BAT.pitch=clamp(BAT.pitch+dy*.004,.45,1.35)}p.x=e.clientX;p.y=e.clientY});
+    moved+=Math.abs(dx)+Math.abs(dy);if(moved>8){clearInterval(hold);BAT.yaw-=dx*.006;BAT.pitch=clamp(BAT.pitch+dy*.004,.3,1.35)}p.x=e.clientX;p.y=e.clientY});
   const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);clearInterval(hold);if(moved<8&&BAT&&P.size===0&&e.type==='pointerup'){const g=ground(e.clientX,e.clientY);if(g)deployAt(g.x,g.z)}};
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
   el.addEventListener('wheel',e=>{if(BAT){e.preventDefault();BAT.dist=clamp(BAT.dist*(e.deltaY>0?1.1:.9),10,40)}},{passive:false});
@@ -2579,7 +2646,7 @@ const TUTO=[
   {s:'#cats',t:'Les 5 merveilles',x:'L’onglet <b>Merveilles</b> contient 5 grands monuments sur 3×3 cases, à bâtir <b>l’un après l’autre</b> : Grand phare (HDV 10), Tour de l’horloge (HDV 20), Cathédrale (HDV 30), Colisée (HDV 40) et Château royal (HDV 50). Pour chacune, il faut aussi avoir <b>fini toutes les améliorations</b> permises par ce niveau d’HDV. Chaque merveille ouvre aussi une région du <b>mode Aventure</b>.'},
   {s:'#cats',t:'Ton armée',x:'L’onglet <b>Armée</b> contient la <b>Caserne</b> (entraîne les troupes : soldats, archères, géants, sapeurs, cavaliers, mages, dragons), le <b>Feu de camp</b> (chaque niveau ajoute de la place pour tes troupes) et l’<b>Armurerie</b> (améliore les points de vie et les dégâts de chaque troupe).'},
   {s:'#advBtn',t:'La campagne',x:'Avec le bouton <b>épée</b>, attaque des villages ennemis de plus en plus défendus : <b>600 niveaux</b>, en chapitres de 100 que tes merveilles débloquent. Touche le terrain autour du village pour déployer tes troupes (reste appuyé pour en poser plusieurs), fais pivoter la vue en glissant. Tes troupes frappent, tirent et chargent sous tes yeux, et une barre de vie au-dessus de chaque bâtiment touché descend au fil des coups. Détruis 50 % du village, son Hôtel de ville et tout le reste pour gagner jusqu’à <b>3 étoiles</b> et un gros butin.'},
-  {s:'#advBtn',t:'Sorts, héros et boss',x:'La <b>Tour des sorts</b> prépare des sorts de <b>Soin</b>, <b>Foudre</b> et <b>Rage</b> à lancer pendant l’attaque. Trois <b>héros</b> combattent à tes côtés (Chevalier, puis Archère royale au village n°40 et Sorcier au n°120). Attention aux <b>pièges cachés</b> des ennemis ! Chaque semaine, un <b>boss</b> renforcé rapporte un butin énorme, et tes 5 dernières attaques peuvent être <b>revues en rediffusion</b> (vitesse ×1, ×2 ou ×4).'},
+  {s:'#advBtn',t:'Sorts, héros et boss',x:'La <b>Tour des sorts</b> prépare des sorts de <b>Soin</b>, <b>Foudre</b> et <b>Rage</b> à lancer pendant l’attaque. Trois <b>héros</b> combattent à tes côtés (Chevalier, puis Archère royale au village n°40 et Sorcier au n°120). Attention aux <b>pièges cachés</b> des ennemis ! Chaque semaine, un <b>boss</b> renforcé rapporte un butin énorme, et tes 5 dernières attaques peuvent être <b>revues en rediffusion</b> (vitesse ×1, ×2 ou ×4). Les villages ennemis sont entourés de forêts, de lacs et de montagnes qui suivent <b>la saison de ton village</b> : déploie tes troupes sur la prairie en damier.'},
   {s:'#cats',t:'Défendre ton village',x:'Des <b>pillards</b> attaquent ton village de temps en temps (désactivable dans les options). L’onglet <b>Défense</b> propose la <b>tour d’archers</b>, le <b>canon</b>, le <b>mortier</b> (dégâts de zone), la <b>tour de mage</b>, la <b>baliste</b> et les <b>remparts</b>, qui ralentissent les pillards et réduisent le pillage. Les pillards s’en prennent aux bâtiments sur leur chemin (une barre de vie apparaît, un bâtiment saccagé doit être réparé). Pose des <b>bombes</b> et des <b>ressorts</b> piégés : ils se réarment après chaque raid.'},
   {s:'#advBtn',t:'Le mode Aventure',x:'Dès le Grand phare, le bouton <b>épée</b> apparaît. Ton <b>héros</b> part en expédition dans les régions ouvertes par tes merveilles (5 étapes par région, avec un boss à la fin). Les expéditions coûtent de la nourriture et durent quelques minutes. Elles rapportent de l’or et de l’expérience, et chaque boss vaincu donne une <b>relique</b> qui renforce tout ton village. Entraîne l’épée, l’armure et le talent du héros pour réussir les étapes difficiles.'},
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
@@ -2612,7 +2679,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=31;let updShown=false;
+const GAME_VERSION=32;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
