@@ -128,3 +128,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Rivière, Écluse, Moulin à eau, Port marchand avec navire ; canaux et rivières raccordés.
 - Ballon et Défense aérienne ; chefs de Morgrath tous les 50 villages avec scènes ; équipement des troupes selon le niveau.
 - Photo de nuit et feux d'artifice, file d'attente d'améliorations, journal d'absence, sons d'ambiance selon l'endroit.
+
+## Version 42
+- Correction : le livret de quêtes restait ouvert une seconde puis affichait les succès du tableau de bord.
