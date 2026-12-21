@@ -922,6 +922,8 @@ function model(t,l,ghost,v){
       else{B(st,.6,.3,.07,0,0,-.24);B(st,.07,.42,.48,-.27,0,0);B(st,.07,.2,.3,.27,0,.08);B(st,.3,.14,.07,.12,0,.24);for(const[x,z]of[[.1,.05],[-.05,-.1],[.32,.34]])B(st,.1,.06,.08,x,0,z,.5);B(mo,.5,.012,.4,0,.005,0);
         if(k==='moulin')add(boxUV(.05,.02,.4),'wood',.3,.02,.3,0,.8,0);if(k==='chapelle')B(st,.16,.5,.16,-.2,0,-.18);if(k==='manoir')B(st,.08,.6,.08,.2,0,-.18)}}
     for(const[x,z]of[[-.38,.36],[.4,-.3]])Cy('#4f6a2e',.01,.012,.16,x,0,z,4);break}
+  case 'hopital':{B(BS,.78,.1,.62,0,0,0);B('#f4f1ea',.72,.46,.56,0,.1,0);roof(RF,'#f4f1ea',.72,.56,.2,0,.56,0,true);B('beam',.14,.22,.02,0,.1,.285);win(-.22,.34,.285,'z+',TM);win(.22,.34,.285,'z+',TM);
+    B('#d23a3a',.16,.05,.012,0,.62,.29);B('#d23a3a',.05,.16,.012,0,.565,.29);flag(.3,.66,-.2,'#ffffff',.3);for(const x of[-.3,.3])Cy('#e8e2d8',.03,.03,.32,x,.1,.3,8);break}
   case 'ecluse':{B('dark',1,.03,.64,0,0,0);B('water',1,.03,.62,0,.02,0);for(const k of[-1,1]){B('stone',1,.26,.18,0,0,k*.41);B('stone',1.04,.03,.22,0,.26,k*.41);for(const x of[-.4,.4])Cy('metal',.025,.03,.1,x,.29,k*.41,8)}
     for(const gx of[-.22,.22]){B('wood',.05,.3,.62,gx,-.02,0);B('beam',.07,.04,.68,gx,.28,0)}B('wood',.5,.02,.12,0,.3,0);add(new THREE.TorusGeometry(.06,.012,6,12),'wood',.22,.42,.43,0,Math.PI/2,0);break}
   case 'moulineau':{B(BS,.56,.14,.5,0,0,-.1);B(W,.5,.34,.44,0,.14,-.1);roof(RF,W,.5,.44,.22,0,.48,-.1,false);win(-.12,.3,.12,'z+',TM);B('beam',.09,.16,.02,.12,.14,.125);
@@ -1125,6 +1127,7 @@ Object.assign(DEF,{
   allee:{n:'Allée de jardin',d:"Chemin de gravier bordé de buis : dessine-le comme une route pour tracer tes parcs. Les bordures se raccordent toutes seules.",cost:()=>({pierre:3,bois:1}),time:()=>0,count:()=>600,unlock:2,instant:1,maxl:1},
   bassin:{n:'Bassin',d:"Bassin d'agrément avec nénuphars : dessine-le case par case, les rebords se raccordent tout seuls.",cost:()=>({pierre:12}),time:()=>0,count:()=>300,unlock:3,instant:1,maxl:1},
   gazon:{n:'Pelouse',d:"Gazon tondu en bandes, avec parfois un topiaire : parfait pour le cœur d'un parc.",cost:()=>({bois:2}),time:()=>0,count:()=>800,unlock:1,instant:1,maxl:1},
+  hopital:{n:'Hôpital',d:"Soigne les troupes et les héros blessés en défendant le village contre les pillards (onglet Réparables de la liste des bâtiments). Plus il est haut, moins les soins coûtent.",cost:l=>sc({bois:180,pierre:160,or:120},l),time:l=>10+3*l,count:()=>1,unlock:4},
   canal:{n:'Canal',d:"Petit cours d'eau bordé de pierre : compte comme point d'eau pour les maisons, aide les fermes voisines et peut accueillir un port ou un pont.",cost:()=>({pierre:15}),time:()=>0,count:()=>400,unlock:3,instant:1,maxl:1},
   fontaine:{n:'Fontaine',d:"Se pose au centre d'une case, même sur une route : bonheur et eau pour le quartier.",cost:()=>({pierre:60,or:20}),time:()=>0,count:()=>60,unlock:2,instant:1,maxl:1},
   arche:{n:'Arche',d:"Se pose au centre d'une route pour marquer l'entrée d'une rue. Tourne-la avec R.",cost:()=>({pierre:40}),time:()=>0,count:()=>60,unlock:3,instant:1,maxl:1},
@@ -1133,7 +1136,7 @@ Object.assign(DEF,{
   statueor:{n:'Statue dorée',d:"Statue d'or massif à poser au centre d'une case, même sur une route.",cost:()=>({or:250,pierre:40}),time:()=>0,count:()=>30,unlock:6,instant:1,maxl:1},
   cloture:{n:'Clôture',d:"Se pose sur le bord d'une case : borde tes routes et tes champs.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
-const HAP={allee:.3,bassin:1,gazon:.2,monument:5,guilde:1,camp:.5,fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
+const HAP={hopital:1,allee:.3,bassin:1,gazon:.2,monument:5,guilde:1,camp:.5,fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
 /* ===================== VERSION 41 : HABITANTS, VISITEURS, QUÊTES, COLLECTION, PRESTIGE ===================== */
 /* ---------- prestige (garde entre les mondes) ---------- */
 const PKEY='mineclash-prestige';
@@ -1423,8 +1426,47 @@ const GARJ={allee:{allee:1,route:1,place:1,pont:1},bassin:{bassin:1}};
 const garMask=b=>{const x=kx(b.i),z=kz(b.i),J=GARJ[b.t],W=k=>{const o=occ.get(k);return !!(o&&J[o.t])};return(W(key(x+1,z))?1:0)|(W(key(x-1,z))?2:0)|(W(key(x,z+1))?4:0)|(W(key(x,z-1))?8:0)};
 let GARM=-1;
 
+/* ===================== VERSION 44 : RAIDS ÉQUILIBRÉS, DÉFENSEURS, HÔPITAL, BOUCLIER ===================== */
+const RW=()=>Math.max(1,hallL());
+let raidR0=null,raidStolen=null;
+const W0=()=>(stats.wounded=stats.wounded||{}),WH=()=>(stats.whero=stats.whero||{});
+const heroHurt=h=>!!WH()[h];
+const woundN=()=>Object.values(W0()).reduce((a,b)=>a+b,0)+Object.keys(WH()).length;
+const hospL=()=>blds.filter(b=>b.t==='hopital'&&b.l>=1&&b.state!=='build').reduce((a,b)=>Math.max(a,b.l),0);
+const healCost=t=>{const f=.25*(1-Math.min(.5,.02*hospL())),c=TROOPS[t].cost,o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*f));return o};
+const healCostH=()=>({or:Math.round(150*Math.max(1,hallL())*(1-Math.min(.5,.02*hospL())))});
+function healTroop(t,n){const w=W0();n=Math.min(n||1,w[t]||0);if(!n)return 0;if(!hospL())return toast('Construis un Hôpital (catégorie Armée) pour soigner tes troupes',1),0;
+  let done=0;for(let k=0;k<n;k++){const c=healCost(t);if(!canPay(c))break;pay(c);w[t]--;army[t]=(army[t]||0)+1;done++}if(!w[t])delete w[t];if(!done)toast('Il manque : '+missing(healCost(t)),1);else{sfx('done');cfSig=''}return done}
+function healHero(h){if(!heroHurt(h))return 0;if(!hospL())return toast('Construis un Hôpital (catégorie Armée) pour soigner tes héros',1),0;const c=healCostH();if(!canPay(c))return toast('Il manque : '+missing(c),1),0;pay(c);delete WH()[h];sfx('done');toast(`${HEROES[h].n} est soigné(e)`);return 1}
+function woundHTML(){const w=W0(),H=WH(),ts=Object.keys(w).filter(t=>w[t]>0),hs=Object.keys(H);if(!ts.length&&!hs.length)return '';const hp=hospL();
+  return `<h3 style="margin-top:10px">Blessés de la défense ${hp?`<small style="opacity:.7">· Hôpital niv. ${hp}</small>`:''}</h3>${hp?'':'<p class="dnote">Construis un <b>Hôpital</b> (catégorie Armée) pour soigner tes blessés.</p>'}
+  ${ts.map(t=>{const T=TROOPS[t],n=w[t];return `<div class="urow ${hp?'ok':''}"><span style="font-size:22px;width:34px;text-align:center">${T.ic}</span><div class="ui1"><b>${T.n}</b> × ${n}<br><span class="st bad">Blessé(e)s en défendant le village</span></div><button class="btn gold" data-heal="${t}" ${hp?'':'disabled'}>Soigner 1 ${costHtml(healCost(t))}</button>${n>1?`<button class="btn dark" data-heala="${t}" ${hp?'':'disabled'}>Tous (${n})</button>`:''}</div>`}).join('')}
+  ${hs.map(h=>`<div class="urow ${hp?'ok':''}"><span style="font-size:22px;width:34px;text-align:center">${HEROES[h].ic}</span><div class="ui1"><b>${HEROES[h].n}</b><br><span class="st bad">Héros blessé : indisponible tant qu’il n’est pas soigné</span></div><button class="btn gold" data-healh="${h}" ${hp?'':'disabled'}>Soigner ${costHtml(healCostH())}</button></div>`).join('')}`}
+function healAll(){let n=0;if(!hospL())return 0;for(const h of Object.keys(WH()))n+=healHero(h);for(const t of Object.keys(W0()))n+=healTroop(t,W0()[t]);return n}
+
+/* ---------- défenseurs : l'armée et les héros sortent contre les pillards ---------- */
+const defenders=[];
+function spawnDefenders(){clearDefenders();const C=blds.filter(b=>b.t==='camp'&&b.l>=1&&b.state!=='build'),h=hall();if(!h)return;const base=C.length?C:[h];let k=0;
+  const add=(t,o)=>{const b=base[k%base.length],a=Math.random()*6.28,x=wx(b.i)+Math.cos(a)*.9,z=wz(b.i)+Math.sin(a)*.9;const m=troopModel(t);if(!t.startsWith('h_'))troopGear(m,t,tLvl(t));const g=new THREE.Group();g.add(m);g.scale.setScalar(t==='dragon'||t==='ballon'?.4:.62);g.position.set(x,groundY(x,z),z);scene.add(g);
+    defenders.push(Object.assign({t,g,x,z,cd:Math.random(),ph:0,max:o.hp},o));k++};
+  let cap=24;for(const t of TK){const n=Math.min(army[t]||0,cap);cap-=n;for(let i=0;i<n;i++){const T=TROOPS[t],f=lvF(tLvl(t));add(t,{hp:T.hp*f,dps:T.dps*f,rng:Math.min(3,T.rng),spd:T.spd*1.7,air:T.air,splash:T.splash||0})}}
+  const P=adv?heroPow():20;for(const h of Object.keys(HEROES))if(heroOpen(h)&&!heroHurt(h)){const H=HEROES[h];add('h_'+h,{hp:300+P*H.hpM,dps:12+P*H.dpsM,rng:Math.min(3,H.rng),spd:H.spd*1.6,hero:h,splash:H.splash||0})}
+  if(defenders.length)toast(`${defenders.length} défenseur(s) sortent repousser les pillards !`)}
+function clearDefenders(){for(const d of defenders){scene.remove(d.g);if(d.bar){fx.remove(d.bar)}}defenders.length=0}
+function defenderDown(d){scene.remove(d.g);if(d.bar)fx.remove(d.bar);defenders.splice(defenders.indexOf(d),1);burst(d.x,.4,d.z,'#b03030',10);
+  if(d.hero){WH()[d.hero]=1;toast(`${HEROES[d.hero].n} est blessé(e) : soigne-le à l’Hôpital`,1)}else{army[d.t]=Math.max(0,(army[d.t]||0)-1);W0()[d.t]=(W0()[d.t]||0)+1}cfSig=''}
+function defTick(dt){if(!defenders.length)return;const act=enemies.filter(e=>e.delay<=0);
+  const asg=new Map();for(const d of defenders.slice()){let best=null,bd=1e9,bs=1e9;for(const e of act){const q=Math.hypot(e.x-d.x,e.z-d.z),sc=q+3*(asg.get(e)||0);if(sc<bs){bs=sc;bd=q;best=e}}if(best)asg.set(best,(asg.get(best)||0)+1);
+    const m=d.g.children[0];if(!best){m.rotation.x=0;continue}
+    if(bd>d.rng+.15){const s=Math.min(bd-d.rng,dt*d.spd);d.x+=(best.x-d.x)/bd*s;d.z+=(best.z-d.z)/bd*s;d.ph+=dt*10;d.g.rotation.y=Math.atan2(best.x-d.x,best.z-d.z);d.g.position.set(d.x,groundY(d.x,d.z)+(d.air?.3:Math.abs(Math.sin(d.ph))*.03),d.z);m.rotation.x=0;continue}
+    d.g.rotation.y=Math.atan2(best.x-d.x,best.z-d.z);d.cd-=dt;m.rotation.x=d.cd<.25?-.3:0;if(d.cd>0)continue;d.cd=.9;const dmg=d.dps*.9;
+    if(d.rng>1.2){const mm=new THREE.Mesh(arrowGeo,cm(d.hero==='sorcier'||d.t==='mage'?'#9fe4ff':'#e8dcc0'));scene.add(mm);arrows.push({m:mm,sx:d.x,sy:groundY(d.x,d.z)+.35,sz:d.z,e:best,t:0,dur:.15+bd*.05,dmg,splash:d.splash?1:0})}
+    else{best.hp-=dmg;best.g.scale.setScalar(1.45);setTimeout(()=>best.g.scale.setScalar(1.3),80);if(d.splash)for(const o of act)if(o!==best&&Math.hypot(o.x-best.x,o.z-best.z)<1)o.hp-=dmg*.5;if(best.hp<=0&&enemies.includes(best))killEnemy(best);for(const o of act)if(o.hp<=0&&enemies.includes(o))killEnemy(o)}}
+  for(const d of defenders){if(d.hp<d.max){if(!d.bar){d.bar=barSprite();fx.add(d.bar)}d.bar.position.set(d.x,groundY(d.x,d.z)+.75,d.z);const lf=Math.round(d.hp/d.max*40);if(lf!==d.lf){d.lf=lf;drawBar(d.bar,Math.max(0,d.hp/d.max),'')}}}}
+function raidFight(e,dt){for(const d of defenders){if(d.air)continue;const q=Math.hypot(d.x-e.x,d.z-e.z);if(q<.85){e.ph+=dt*14;e.g.rotation.y=Math.atan2(d.x-e.x,d.z-e.z);e.g.rotation.x=Math.max(0,Math.sin(e.ph))*.35;d.hp-=(3+1.6*RW())*dt;if(d.hp<=0)defenderDown(d);return true}}return false}
+
 const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher','moulineau']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot','portm']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque','musee','guilde']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal','riviere','ecluse','allee','gazon','bassin','monument']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
-let CATS=CATS0;const refreshCats=()=>{CATS=[...CATS0,['Armée',['caserne','camp','armurerie','toursorts']],['Défense',['tour','canon','mortier','tourmage','baliste','dca','rempart','bombe','ressort']]];if(cat>=CATS.length)cat=0};
+let CATS=CATS0;const refreshCats=()=>{CATS=[...CATS0,['Armée',['caserne','camp','armurerie','toursorts','hopital']],['Défense',['tour','canon','mortier','tourmage','baliste','dca','rempart','bombe','ressort']]];if(cat>=CATS.length)cat=0};
 let cat=0;
 const costMult=()=>1-Math.min(.3,.01*sumL('forge')),timeMult=()=>(1-Math.min(.6,.02*sumL('bibliotheque')))*(cnt('horloge')?.8:1)*(relic(1)?.9:1)*(1-Math.min(.3,.04*presL())),prodMult=()=>(1+Math.min(.5,.02*sumL('ecole')))*(1+Math.min(.4,.01*sumL('universite')))*(1+.1*presL())*(1+Math.min(.3,.03*restoredN()));
 for(const t in DEF){const c0=DEF[t].cost,t0=DEF[t].time;DEF[t].cost=l=>{const c=c0(l),m=costMult(),o={};for(const k in c)o[k]=Math.max(1,Math.round(c[k]*m));return o};DEF[t].time=l=>Math.max(0,Math.round((t0(l)+(DEF[t].instant||DEF[t].wonder?0:.04*l*l))*timeMult()))}
@@ -1769,16 +1811,17 @@ function upgInfo(b){const d=DEF[b.t],max=maxOf(b.t),cap=capOf(b.t);
   const N=tgtOf(b);if(N>b.l+1){const mc=multiCost(b,N);if(!canPay(mc))return{k:0,t:`Il manque pour le niveau ${N} : `+missing(mc),c:'bad',noGo:1}}
   return{k:0,t:'Prêt à améliorer',c:'good'}}
 const upgReady=()=>blds.filter(b=>!DEF[b.t].instant&&upgInfo(b).k===0).length;
-const repList=()=>blds.filter(b=>b.broken||b.fire);
+const repList=()=>blds.filter(b=>b.broken||b.fire);const repN=()=>repList().length+woundN();
 function repAllCost(){const o={};for(const b of blds)if(b.broken&&!b.fire){const c=repairCost(b);for(const k in c)o[k]=(o[k]||0)+c[k]}return o}
-function repairAll(){const L=repList();if(!L.length)return;let nf=0;for(const b of L)if(b.fire){extinguish(b);nf++}
+function repairAll(){const hN=healAll();if(hN)toast(`${hN} blessé(s) soigné(s)`);const L=repList();if(!L.length)return;let nf=0;for(const b of L)if(b.fire){extinguish(b);nf++}
   const B=L.filter(b=>b.broken&&!b.fire);if(!B.length){if(nf)toast(`${nf} incendie(s) en cours d’extinction`);return}const c=repAllCost();
   if(canPay(c)){pay(c);for(const b of B)b.broken=false;panelSig='';sfx('build');toast(`${B.length} bâtiment(s) réparé(s)${nf?` · ${nf} incendie(s) en cours d’extinction`:''}`);return}
   let n=0;for(const b of B){const c1=repairCost(b);if(canPay(c1)){pay(c1);b.broken=false;n++}}panelSig='';if(n)sfx('build');toast(n?`${n} bâtiment(s) réparé(s) · pas assez de ressources pour les autres (il manque : ${missing(repAllCost())})`:'Il manque : '+missing(c),1)}
-function repHTML(){const L=repList(),nb=L.filter(b=>b.broken&&!b.fire).length;return L.length?(L.length>1||L[0].fire?`<div class="urow" style="justify-content:flex-end;border:0;background:none;padding:0 0 6px"><button class="btn gold" data-ra="1">Tout réparer${nb?' '+costHtml(repAllCost()):''}</button></div>`:'')+L.map(b=>{const d=DEF[b.t];return `<div class="urow ok"><img alt="" src="${d.img||''}"><div class="ui1"><b>${d.n}</b> · niveau ${b.l}<br><span class="st bad">${b.fire?'En feu !':'Endommagé : ne produit plus rien'}</span></div>
+function repHTML(){const wh=woundHTML();return repHTML0()+wh||'<p class="dnote">Rien à réparer : tous tes bâtiments sont en bon état.</p>'}
+function repHTML0(){const L=repList(),nb=L.filter(b=>b.broken&&!b.fire).length;if(!L.length&&woundN())return hospL()?`<div class="urow" style="justify-content:flex-end;border:0;background:none;padding:0 0 6px"><button class="btn gold" data-ra="1">Tout réparer et soigner</button></div>`:'';return L.length?(L.length>1||L[0].fire||woundN()?`<div class="urow" style="justify-content:flex-end;border:0;background:none;padding:0 0 6px"><button class="btn gold" data-ra="1">Tout réparer${nb?' '+costHtml(repAllCost()):''}</button></div>`:'')+L.map(b=>{const d=DEF[b.t];return `<div class="urow ok"><img alt="" src="${d.img||''}"><div class="ui1"><b>${d.n}</b> · niveau ${b.l}<br><span class="st bad">${b.fire?'En feu !':'Endommagé : ne produit plus rien'}</span></div>
   ${b.fire?`<button class="btn blue" data-fi="${b.id}">Éteindre</button>`:`<button class="btn gold" data-r="${b.id}">Réparer ${costHtml(repairCost(b))}</button>`}<button class="btn dark" data-v="${b.id}">Voir</button></div>`}).join(''):'<p class="dnote">Rien à réparer : tous tes bâtiments sont en bon état.</p>'}
 function upgHTML(){const L=blds.filter(b=>!DEF[b.t].instant).map(b=>({b,u:upgInfo(b)})).filter(x=>x.u.k!==3).sort((x,y)=>(x.b.t==='hall')-(y.b.t==='hall')||x.u.k-y.u.k||(x.b.t===y.b.t?x.b.l-y.b.l:DEF[x.b.t].n.localeCompare(DEF[y.b.t].n)));
-  const nOk=L.filter(x=>x.u.k===0).length,nR=repList().length,F=upgFil==='ok'?L.filter(x=>x.u.k===0):L;
+  const nOk=L.filter(x=>x.u.k===0).length,nR=repN(),F=upgFil==='ok'?L.filter(x=>x.u.k===0):L;
   const fb=(k,l)=>`<button class="btn ${upgFil===k?'gold':'dark'}" data-f="${k}">${l}</button>`;
   return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>Bâtiments</h2><p class="dsub">${L.length} bâtiments · ${nOk} améliorable(s) maintenant · ouvriers libres : ${builders()-busy()}/${builders()} · règle le niveau visé avec − et +, ou mets-les en <b>File</b> pour qu’ils s’améliorent tout seuls</p>
   <div class="ufil">${fb('ok',`Améliorables (${nOk})`)}${fb('rep',`Réparables (${nR})`)}${fb('q',`File (${UQ().length})`)}${fb('all',`Tous (${L.length})`)}</div>
@@ -1793,6 +1836,7 @@ function openUpg(){dashOpen='upg';const m=$('mbox');m.classList.add('wide');m.in
     const qr=e.target.closest('[data-qr],[data-qu]');if(qr){const q=UQ(),k=+(qr.dataset.qr!=null?qr.dataset.qr:qr.dataset.qu);if(qr.dataset.qr!=null)q.splice(k,1);else if(k>0)[q[k-1],q[k]]=[q[k],q[k-1]];const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc;return}
     const st=e.target.closest('[data-m],[data-p],[data-x]');if(st){const id=+(st.dataset.m||st.dataset.p||st.dataset.x),b=blds.find(x=>x.id===id);if(b){const N=tgtOf(b);upgT[id]=st.dataset.x?upgLim(b):st.dataset.p?Math.min(upgLim(b),N+1):Math.max(b.l+1,N-1);sfx('click');const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
     const u=e.target.closest('[data-u]');if(u){const b=blds.find(x=>x.id===+u.dataset.u);if(b){if(upgrade(b,tgtOf(b)))delete upgT[b.id];const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
+    const hl=e.target.closest('[data-heal],[data-heala],[data-healh]');if(hl){if(hl.dataset.healh)healHero(hl.dataset.healh);else{const t=hl.dataset.heal||hl.dataset.heala;const n=healTroop(t,hl.dataset.heala?(W0()[t]||0):1);if(n)toast(`${n} ${TROOPS[t].n} soigné(e)(s)`)}const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc;return}
     if(e.target.closest('[data-ra]')){repairAll();const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc;return}
     const rp=e.target.closest('[data-r],[data-fi]');if(rp){const b=blds.find(x=>x.id===+(rp.dataset.r||rp.dataset.fi));if(b){if(rp.dataset.fi){if(b.fire)extinguish(b)}else{const c=repairCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.broken=false;panelSig='';sfx('build');toast(`${DEF[b.t].n} réparé(e)`)}const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
     const v=e.target.closest('[data-v]');if(v){const b=blds.find(x=>x.id===+v.dataset.v);if(b){closeModal();focusOn(b);select(b)}}}}
@@ -1802,33 +1846,33 @@ function renameVillage(){$('mbox').classList.remove('wide');dashOpen=false;$('mb
   $('mbox').onclick=e=>{if(e.target.id==='vnOk')ok();else if(e.target.id==='vnNo')closeModal()};inp.onkeydown=e=>{if(e.key==='Enter')ok();e.stopPropagation()}}
 
 /* ---------- raids ---------- */
-function spawnRaid(){const h=hall();if(!h)return;wave++;raidActive=true;raidLeaks=0;const n=2+wave+Math.floor(hallL()/2);
+function spawnRaid(){const h=hall();if(!h)return;wave++;raidActive=true;raidLeaks=0;stats.shield=0;raidR0={or:R.or,bois:R.bois,nourriture:R.nourriture};raidStolen={or:0,bois:0,nourriture:0};const n=3+Math.floor(RW()*.8)+Math.floor(Math.random()*2);
   for(let k=0;k<n;k++){const a=Math.random()*6.28,r=20;const g=figure([['cloak','#6e1d18'],['hood','#2a1512'],['spear','#5a3f2a'],['tip','#9aa1a6']]);
-    g.scale.setScalar(1.3);const hp=Math.round((30+14*wave)*(stats.sabot?.7:1));const e={g,x:wx(h.i)+Math.cos(a)*r,z:wz(h.i)+Math.sin(a)*r,hp,max:hp,delay:k*.9,ph:0};g.visible=false;scene.add(g);enemies.push(e)}
-  toast(`Raid n°${wave} : ${n} pillards débarquent !${stats.sabot?' (armes sabotées)':''}`,1);stats.sabot=0}
-function killEnemy(e,leak){scene.remove(e.g);enemies.splice(enemies.indexOf(e),1);if(!leak){const r={or:6+wave*3};gain(r);floatText(e.x,groundY(e.x,e.z)+1,e.z,'+'+r.or+' or',RC.or);burst(e.x,groundY(e.x,e.z)+.3,e.z,'#7a2a22',12)}}
+    g.scale.setScalar(1.3);const hp=Math.round((30+14*RW())*(stats.sabot?.7:1));const e={g,x:wx(h.i)+Math.cos(a)*r,z:wz(h.i)+Math.sin(a)*r,hp,max:hp,delay:k*.9,ph:0};g.visible=false;scene.add(g);enemies.push(e)}
+  toast(`Raid n°${wave} : ${n} pillards débarquent !${stats.sabot?' (armes sabotées)':''}`,1);stats.sabot=0;spawnDefenders()}
+function killEnemy(e,leak){scene.remove(e.g);enemies.splice(enemies.indexOf(e),1);if(!leak){const r={or:6+RW()*3};gain(r);floatText(e.x,groundY(e.x,e.z)+1,e.z,'+'+r.or+' or',RC.or);burst(e.x,groundY(e.x,e.z)+.3,e.z,'#7a2a22',12)}}
 const arrowGeo=tr(new THREE.CylinderGeometry(.008,.008,.3,4),0,0,0,Math.PI/2);
 const RDEF={hall:{r:()=>4,cd:1.3,d:l=>6+2*l,col:'#e8dcc0'},tour:{r:l=>4+.06*l+.3,cd:.9,d:l=>8+6*l,col:'#e8dcc0'},canon:{r:l=>3.5+.03*l,cd:1.3,d:l=>18+14*l,col:'#2a2a2a',ball:1},
   mortier:{r:l=>6+.04*l,cd:3.5,d:l=>14+10*l,col:'#2a2a2a',ball:1,splash:1.3,slow:.8},tourmage:{r:l=>4.5+.03*l,cd:1.5,d:l=>12+9*l,col:'#9fe4ff',ball:1,splash:.9}};
 function raidBar(b){if(!b.rbar){b.rbar=barSprite();fx.add(b.rbar)}b.rbar.visible=true;b.rbar.position.set(wx(b.i),tileH(b.i)+(b.h||1)+.25,wz(b.i));drawBar(b.rbar,Math.max(0,b.rhp/b.rmax),'')}
 function dropRaidBar(b){if(b.rbar){fx.remove(b.rbar);b.rbar=null}}
 function updateRaid(dt){
-  const h=hall();
+  const h=hall();defTick(dt);
   for(const e of enemies.slice()){
-    if(e.delay>0){e.delay-=dt;continue}e.g.visible=true;
+    if(e.delay>0){e.delay-=dt;continue}e.g.visible=true;if(raidFight(e,dt))continue;
     {const tb=occ.get(kAt(e.x,e.z));if(tb&&TRAPS[tb.t]&&tb.armed!==false){tb.armed=false;tb.g.visible=false;burst(wx(tb.i),.3,wz(tb.i),tb.t==='bombe'?'#ffb030':'#c8c8c8',16);sfx('build');
-      if(tb.t==='bombe'){for(const o of enemies.slice())if(o.delay<=0&&Math.hypot(o.x-e.x,o.z-e.z)<1.3){o.hp-=40+25*wave;if(o.hp<=0)killEnemy(o)}}else{let n=3;for(const o of enemies.slice())if(n>0&&o.delay<=0&&Math.hypot(o.x-e.x,o.z-e.z)<.7){n--;killEnemy(o)}}if(!enemies.includes(e))continue}}
+      if(tb.t==='bombe'){for(const o of enemies.slice())if(o.delay<=0&&Math.hypot(o.x-e.x,o.z-e.z)<1.3){o.hp-=40+25*RW();if(o.hp<=0)killEnemy(o)}}else{let n=3;for(const o of enemies.slice())if(n>0&&o.delay<=0&&Math.hypot(o.x-e.x,o.z-e.z)<.7){n--;killEnemy(o)}}if(!enemies.includes(e))continue}}
     if(e.tb&&(!blds.includes(e.tb)||e.tb.broken))e.tb=null;
     if(!e.tb&&!e.noTb){let best=null,bd=2.6;for(const b of blds){if(DEF[b.t].instant||b.broken||b.l<1||b.t==='hall'||DEF[b.t].wonder)continue;const d0=Math.hypot(wx(b.i)-e.x,wz(b.i)-e.z);if(d0<bd){bd=d0;best=b}}e.tb=best;if(!best)e.noTb=.8}
     if(e.noTb){e.noTb-=dt;if(e.noTb<=0)e.noTb=0}
     if(e.tb){const b=e.tb,bx=wx(b.i),bz=wz(b.i),dd=Math.hypot(bx-e.x,bz-e.z);
-      if(dd<.75){e.ph+=dt*14;e.g.rotation.y=Math.atan2(bx-e.x,bz-e.z);e.g.rotation.x=Math.max(0,Math.sin(e.ph))*.35;if(b.rhp==null)b.rhp=b.rmax=80+40*b.l;b.rhp-=(5+3*wave)*dt;raidBar(b);
+      if(dd<.75){e.ph+=dt*14;e.g.rotation.y=Math.atan2(bx-e.x,bz-e.z);e.g.rotation.x=Math.max(0,Math.sin(e.ph))*.35;if(b.rhp==null)b.rhp=b.rmax=80+40*b.l;b.rhp-=(5+3*RW())*dt;raidBar(b);
         if(Math.random()<dt*3)burst(bx+(Math.random()-.5)*.4,.4,bz+(Math.random()-.5)*.4,'#8a7a6a',3);
         if(b.rhp<=0){b.broken=true;b.rhp=null;panelSig='';dropRaidBar(b);burst(bx,.6,bz,'#5a4a3a',18);logEvt(`${DEF[b.t].n} saccagé(e) par les pillards`);toast(`${DEF[b.t].n} saccagé(e) : répare-le depuis sa fiche`,1);e.tb=null}continue}
       const sp=.9*dt,ob=occ.get(kAt(e.x,e.z)),s2=(ob&&ob.t==='rempart'?.2:1)*sp;e.x+=(bx-e.x)/dd*s2;e.z+=(bz-e.z)/dd*s2;e.ph+=dt*11;e.g.rotation.x=0;e.g.rotation.y=Math.atan2(bx-e.x,bz-e.z);e.g.position.set(e.x,groundY(e.x,e.z)+Math.abs(Math.sin(e.ph))*.03,e.z);continue}
     e.g.rotation.x=0;
     const tx=wx(h.i),tz=wz(h.i),dx=tx-e.x,dz=tz-e.z,d=Math.hypot(dx,dz);
-    if(d<.7){const loot={},wr=1-Math.min(.4,countOf('rempart')*.01);for(const k of['or','bois','nourriture']){loot[k]=Math.floor(R[k]*.06*wr);R[k]-=loot[k]}raidLeaks++;
+    if(d<.7){const loot={},wr=1-Math.min(.4,countOf('rempart')*.01);for(const k of['or','bois','nourriture']){const room=raidR0?Math.max(0,Math.floor(raidR0[k]*.25)-raidStolen[k]):1e12;loot[k]=Math.max(0,Math.min(room,Math.floor(R[k]*.06*wr)));R[k]-=loot[k];if(raidStolen)raidStolen[k]+=loot[k]}raidLeaks++;
       floatText(tx,tileH(h.i)+1.6,tz,`-${loot.or} or  -${loot.bois} bois`,'#ff8a7a');killEnemy(e,true);continue}
     const ob=occ.get(kAt(e.x,e.z)),s=(ob&&ob.t==='rempart'?.2:.9)*dt;e.x+=dx/d*s;e.z+=dz/d*s;e.ph+=dt*11;e.g.rotation.y=Math.atan2(dx,dz);
     e.g.position.set(e.x,groundY(e.x,e.z)+Math.abs(Math.sin(e.ph))*.03,e.z)}
@@ -1840,9 +1884,10 @@ function updateRaid(dt){
   for(const a of arrows.slice()){a.t+=dt;const k=Math.min(1,a.t/a.dur),e=a.e,ey=groundY(e.x,e.z)+.3;
     a.m.position.set(a.sx+(e.x-a.sx)*k,a.sy+(ey-a.sy)*k+Math.sin(k*Math.PI)*.5,a.sz+(e.z-a.sz)*k);a.m.lookAt(e.x,ey,e.z);
     if(k>=1){scene.remove(a.m);arrows.splice(arrows.indexOf(a),1);if(a.splash){for(const o of enemies.slice())if(o!==e&&o.delay<=0&&Math.hypot(o.x-e.x,o.z-e.z)<a.splash){o.hp-=a.dmg*.6;if(o.hp<=0)killEnemy(o)}}if(enemies.includes(e)){e.hp-=a.dmg;e.g.scale.setScalar(1.45);setTimeout(()=>e.g.scale.setScalar(1.3),80);if(e.hp<=0)killEnemy(e)}}}
-  if(raidActive&&!enemies.length){raidActive=false;for(const v of vill)if(Math.random()<.5)vMem(v,`a vécu le raid n°${wave}`);for(const b of blds){if(TRAPS[b.t]){b.armed=true;b.g.visible=true}if(b.rhp!=null){b.rhp=null;dropRaidBar(b)}}
-    if(!raidLeaks){stats.raids++;const r={or:60*wave,pierre:30*wave};gain(r);toast(`Raid repoussé ! Butin : ${r.or} or, ${r.pierre} pierre`)}
-    else toast(`Raid terminé : ${raidLeaks} pillard(s) ont pillé l'Hôtel de ville. Construis des tours !`,1)}}
+  if(raidActive&&!enemies.length){raidActive=false;clearDefenders();for(const v of vill)if(Math.random()<.5)vMem(v,`a vécu le raid n°${wave}`);for(const b of blds){if(TRAPS[b.t]){b.armed=true;b.g.visible=true}if(b.rhp!=null){b.rhp=null;dropRaidBar(b)}}
+    if(!raidLeaks){stats.raids++;const r={or:60*RW(),pierre:30*RW()};gain(r);toast(`Raid repoussé ! Butin : ${r.or} or, ${r.pierre} pierre`)}
+    else{stats.shield=1800;const st=raidStolen||{};toast(`Raid terminé : ${raidLeaks} pillard(s) ont pillé ${fmt(st.or||0)} or, ${fmt(st.bois||0)} bois et ${fmt(st.nourriture||0)} nourriture. Bouclier : 30 min de tranquillité.`,1);logEvt(`Raid n°${wave} : pillage, bouclier de 30 min`)}
+    if(woundN())toast('Des défenseurs sont blessés : soigne-les à l’Hôpital (liste des bâtiments, onglet Réparables)',1);raidR0=null}}
 
 /* ---------- fx ---------- */
 let parts=[];
@@ -1955,7 +2000,7 @@ $('dashBtn').addEventListener('click',openDash);$('upgBtn').addEventListener('cl
 $('mini').addEventListener('click',e=>{const r=$('mini').getBoundingClientRect();if(mmHome){const c=$('mini'),qx=(e.clientX-r.left)/r.width*c.width,qy=(e.clientY-r.top)/r.height*c.height;if(Math.hypot(qx-mmHome.x,qy-mmHome.y)<22){homeFly=true;follow=false;sfx('click');return}}const fx=(e.clientX-r.left)/r.width,fz=(e.clientY-r.top)/r.height;target.x=Math.floor(target.x)+(fx-.5)*64;target.z=Math.floor(target.z)+(fz-.5)*64;mmT=0})},0);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
 $('phSave').addEventListener('click',()=>{snapReq=true});$('phQuit').addEventListener('click',()=>setPhoto(false));$('vname').addEventListener('click',renameVillage);
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
-$('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
+$('raidGo').addEventListener('click',()=>{if(raidActive)return;stats.shield=0;raidT=0});
 function buildCards(){$('cats').innerHTML=CATS.map((c,k)=>`<button data-c="${k}" class="${k===cat&&!$('build').classList.contains('collapsed')?'on':''}">${c[0]}</button>`).join('')+`<button id="bToggle" data-t="1">${$('build').classList.contains('collapsed')?'▴ Ouvrir':'▾ Réduire'}</button>`;$('cards').innerHTML=CATS[cat][1].map(t=>`<button class="card" data-t="${t}"><em></em><img alt="" src="${DEF[t].img||''}"><b>${DEF[t].n}</b>${costHtml(DEF[t].cost(1))}<span class="why"></span></button>`).join('')}
 $('cats').addEventListener('click',e=>{if(e.target.closest('#bToggle')){$('build').classList.toggle('collapsed');buildCards();updateCards();return}const b=e.target.closest('[data-c]');if(!b)return;cat=+b.dataset.c;$('build').classList.remove('collapsed');buildCards();updateCards()});
 new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',($('build').offsetHeight+14)+'px')).observe($('build'));
@@ -2094,6 +2139,7 @@ function updateHUD(){for(const k of RES){const cap=capK(k);$('v-'+k).textContent
   const td=(time%DAY)/DAY,hr=Math.floor((td*24+6)%24);$('clock').textContent=`${SEASONS[seasonIdx()].n} · J${Math.floor(time/DAY)+1} · ${hr}h${WN[weather.kind]&&weather.k>.3?' · '+WN[weather.kind]:''}`;$('raid').classList.toggle('show',settings.raids);
   $('raid').classList.toggle('on',raidActive);
   if(raidActive){$('raidTxt').textContent=`Raid en cours : ${enemies.length} pillard(s)`;$('raidGo').hidden=true}
+  else if(stats.shield>0){const s=Math.ceil(stats.shield);$('raidTxt').textContent=`🛡️ Bouclier ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('raidGo').hidden=false}
   else{const s=Math.max(0,Math.ceil(raidT));$('raidTxt').textContent=`Prochain raid dans ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;$('raidGo').hidden=false}
   {const n=upgReady(),e=$('upgN');e.hidden=!n;e.textContent=n;const ab=$('advBtn'),sh=advAny()||cnt('caserne')>0;if(ab.hidden===sh){ab.hidden=!sh;if(advAny()&&!stats.advSeen){stats.advSeen=1;showEvt('Aventure débloquée !','Le Grand phare ouvre les Îles brumeuses : envoie ton héros en expédition avec le bouton épée.',[['Découvrir','gold',openAdv]],14)}}}
   updateCards();renderPanel();updateQuest()}
@@ -2443,7 +2489,7 @@ const lvF=l=>1+.09*(l-1);
 let army={},trainQ=[],research={},resQ=null,camp={stars:[],best:0};
 const tLvl=t=>research[t]||1;
 const armyCap=()=>blds.reduce((a,b)=>a+(b.t==='camp'&&b.l>=1?20+4*b.l:0),0);
-const armyUsed=()=>TK.reduce((a,t)=>a+(army[t]||0)*TROOPS[t].sp,0)+trainQ.reduce((a,q)=>a+TROOPS[q.t].sp,0);
+const armyUsed=()=>TK.reduce((a,t)=>a+((army[t]||0)+((stats&&stats.wounded&&stats.wounded[t])||0))*TROOPS[t].sp,0)+trainQ.reduce((a,q)=>a+TROOPS[q.t].sp,0);
 const casLvl=()=>blds.reduce((a,b)=>Math.max(a,b.t==='caserne'&&b.l>=1?b.l:0),0);
 const armLvl=()=>blds.reduce((a,b)=>Math.max(a,b.t==='armurerie'&&b.l>=1?b.l:0),0);
 const trainSpeed=()=>{const c=blds.filter(b=>b.t==='caserne'&&b.l>=1);return c.length?c.length*(1+Math.min(1,c.reduce((a,b)=>a+b.l,0)*.004)):0};
@@ -2598,7 +2644,7 @@ function deployAt(x,z){const B=BAT;if(!B||B.ended||!B.sel||B.rp)return;const sel
   if(!chalAllow(sel))return;
   if(sel.startsWith('s_')){const k=sel.slice(2);if(!(spells[k]>0))return;spells[k]--;B.used[sel]=(B.used[sel]||0)+1;castSpell(k,x,z);B.rec.push({t:B.simT,k:'s',ty:k,x,z});renderBatHUD();return}
   for(const b of B.V.B)if(b.hp>0&&!b.trap&&Math.max(Math.abs(b.x-x),Math.abs(b.z-z))<1.2)return toastOnce('Déploie tes troupes à l’écart des bâtiments');
-  if(sel.startsWith('h_')){const h=sel.slice(2);if(B.heroUsed[h]||!heroOpen(h))return;if(!adv)adv=newAdv();B.heroUsed[h]=1;spawnHero(h,x,z);B.rec.push({t:B.simT,k:'h',ty:h,x,z});renderBatHUD();return}
+  if(sel.startsWith('h_')){const h=sel.slice(2);if(heroHurt(h))return toastOnce('Ce héros est blessé : soigne-le à l’Hôpital');if(B.heroUsed[h]||!heroOpen(h))return;if(!adv)adv=newAdv();B.heroUsed[h]=1;spawnHero(h,x,z);B.rec.push({t:B.simT,k:'h',ty:h,x,z});renderBatHUD();return}
   if(!(army[sel]>0))return;army[sel]--;B.used[sel]=(B.used[sel]||0)+1;const px=x+(Math.random()-.5)*.3,pz=z+(Math.random()-.5)*.3;spawnTroop(sel,px,pz);B.rec.push({t:B.simT,k:'u',ty:sel,x:px,z:pz});renderBatHUD()}
 function spawnTroop(t,x,z){const T=TROOPS[t],f=lvF(tLv2(t));spawnUnit(t,x,z,{hp:T.hp*f,dps:T.dps*f,spd:T.spd,rng:T.rng,boom:T.boom?T.boom*f:0})}
 function spawnHero(h,x,z){const H=HEROES[h],P=BAT.hp||20;spawnUnit('h_'+h,x,z,{hp:300+P*H.hpM,dps:12+P*H.dpsM,spd:H.spd,rng:H.rng,splash:H.splash||0})}
@@ -2873,7 +2919,7 @@ function gameTick(dt){
   else if(R.nourriture<=0)pop=Math.max(1,pop-.12*dt);
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
   for(const k of RES)R[k]=Math.min(capK(k),R[k]);
-  if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=780+Math.random()*300}}
+  if(settings.raids&&!raidActive&&hallL()>=2&&stats.shield>0)stats.shield-=dt;else if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=780+Math.random()*300}}
   updateRaid(dt);ageTick(dt);advTick(dt);warTick(dt);spellTick(dt);priceTick(dt);catTick(dt);histTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);reqTick(dt);visitTick(dt);uqTick(dt);exploreTick(dt);expTick(dt);ruinTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh();updQBadge()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&!ovl.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
@@ -3053,7 +3099,7 @@ const TUTO=[
   {s:'#cats',t:'Ton armée',x:'L’onglet <b>Armée</b> contient la <b>Caserne</b> (entraîne les troupes : soldats, archères, géants, sapeurs, cavaliers, mages, dragons), le <b>Feu de camp</b> (chaque niveau ajoute de la place pour tes troupes) et l’<b>Armurerie</b> (améliore les points de vie et les dégâts de chaque troupe).'},
   {s:'#advBtn',t:'La campagne',x:'Avec le bouton <b>épée</b>, attaque des villages ennemis de plus en plus défendus : <b>600 niveaux</b>, en chapitres de 100 que tes merveilles débloquent. Touche le terrain autour du village pour déployer tes troupes (reste appuyé pour en poser plusieurs), fais pivoter la vue en glissant. Tes troupes frappent, tirent et chargent sous tes yeux, et une barre de vie au-dessus de chaque bâtiment touché descend au fil des coups. Détruis 50 % du village, son Hôtel de ville et tout le reste pour gagner jusqu’à <b>3 étoiles</b> et un gros butin.'},
   {s:'#advBtn',t:'Sorts, héros et boss',x:'La <b>Tour des sorts</b> prépare des sorts de <b>Soin</b>, <b>Foudre</b> et <b>Rage</b> à lancer pendant l’attaque. Trois <b>héros</b> combattent à tes côtés (Chevalier, puis Archère royale au village n°40 et Sorcier au n°120). Attention aux <b>pièges cachés</b> des ennemis ! Chaque semaine, un <b>boss</b> renforcé rapporte un butin énorme, et tes 5 dernières attaques peuvent être <b>revues en rediffusion</b> (vitesse ×1, ×2 ou ×4). Les villages ennemis sont entourés de forêts, de lacs et de montagnes qui suivent <b>la saison de ton village</b> : déploie tes troupes sur la prairie en damier.'},
-  {s:'#cats',t:'Défendre ton village',x:'Des <b>pillards</b> attaquent ton village de temps en temps (environ toutes les 8 à 11 minutes) (désactivable dans les options). L’onglet <b>Défense</b> propose la <b>tour d’archers</b>, le <b>canon</b>, le <b>mortier</b> (dégâts de zone), la <b>tour de mage</b>, la <b>baliste</b> et les <b>remparts</b> (posés côte à côte, ils se relient automatiquement en enceinte, et peuvent même traverser un lac sur des fondations de pierre), qui ralentissent les pillards et réduisent le pillage. Les pillards s’en prennent aux bâtiments sur leur chemin (une barre de vie apparaît, un bâtiment saccagé doit être réparé). Pose des <b>bombes</b> et des <b>ressorts</b> piégés : ils se réarment après chaque raid.'},
+  {s:'#cats',t:'Défendre ton village',x:'Des <b>pillards</b> attaquent ton village de temps en temps (environ toutes les 8 à 11 minutes) (désactivable dans les options). L’onglet <b>Défense</b> propose la <b>tour d’archers</b>, le <b>canon</b>, le <b>mortier</b> (dégâts de zone), la <b>tour de mage</b>, la <b>baliste</b> et les <b>remparts</b> (posés côte à côte, ils se relient automatiquement en enceinte, et peuvent même traverser un lac sur des fondations de pierre), qui ralentissent les pillards et réduisent le pillage. Les pillards s’en prennent aux bâtiments sur leur chemin (une barre de vie apparaît, un bâtiment saccagé doit être réparé). Pose des <b>bombes</b> et des <b>ressorts</b> piégés : ils se réarment après chaque raid. La force des pillards suit le <b>niveau de ton Hôtel de ville</b>, et un raid ne peut jamais voler plus de <b>25 %</b> de tes ressources. Ton <b>armée</b> et tes <b>héros</b> sortent défendre le village : ceux qui tombent sont <b>blessés</b> et se soignent à l’<b>Hôpital</b> (catégorie Armée), depuis l’onglet Réparables de la liste des bâtiments. Après un raid perdu, un <b>bouclier</b> protège le village pendant 30 minutes.'},
   {s:'#advBtn',t:'Le mode Aventure',x:'Dès le Grand phare, le bouton <b>épée</b> apparaît. Ton <b>héros</b> part en expédition dans les régions ouvertes par tes merveilles (5 étapes par région, avec un boss à la fin). Les expéditions coûtent de la nourriture et durent quelques minutes. Elles rapportent de l’or et de l’expérience, et chaque boss vaincu donne une <b>relique</b> qui renforce tout ton village. Entraîne l’épée, l’armure et le talent du héros pour réussir les étapes difficiles.'},
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
@@ -3095,7 +3141,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=43;let updShown=false;
+const GAME_VERSION=44;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}

@@ -139,3 +139,10 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Jardins : allées, pelouses et bassins à dessiner, bordures raccordées.
 - Monument du maire à ton nom, qui évolue avec le score du village.
 - Les troupes formées se reposent autour du Feu de camp.
+
+## Version 44
+- Raids : la force des pillards dépend du niveau de l'Hôtel de ville (plus du nombre de raids passés).
+- Un raid ne peut voler plus de 25 % des ressources présentes au début du raid.
+- L'armée formée et les héros sortent défendre le village ; ceux qui tombent sont blessés.
+- Nouvel Hôpital (Armée) : soigne troupes et héros blessés depuis l'onglet Réparables (« Tout réparer » soigne aussi).
+- Bouclier de 30 minutes après un raid perdu.
