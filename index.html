@@ -400,6 +400,19 @@ GEO.crystal=mergeGeos([tr(new THREE.OctahedronGeometry(.12,0).scale(.6,2.2,.6),0
 const KO=32768,CS=16,VIEW=MOB?2:3;
 const key=(x,z)=>(x+KO)*65536+(z+KO),kx=k=>Math.floor(k/65536)-KO,kz=k=>(k%65536)-KO;
 const wx=k=>kx(k)+.5,wz=k=>kz(k)+.5,kAt=(x,z)=>key(Math.floor(x),Math.floor(z));
+/* décorations posées par-dessus les routes : coins, bords ou centre d'une case */
+const OVL={lampadaire:'corner',banc:'edge',fleurs:'edge',haie:'edge',cloture:'edge',statue:'center',statueor:'center',fontaine:'center',arche:'center'};
+const EDGE_IN={banc:.33,fleurs:.32,haie:.37,cloture:.46};
+const SLOTS={corner:['c0','c1','c2','c3'],edge:['e0','e1','e2','e3'],center:['m']};
+const SLOTP={c0:[-.41,-.41],c1:[.41,-.41],c2:[.41,.41],c3:[-.41,.41],e0:[0,-1],e1:[1,0],e2:[0,1],e3:[-1,0],m:[0,0]};
+const SLOTR={e0:0,e1:-Math.PI/2,e2:Math.PI,e3:Math.PI/2};
+const slotOff=(t,sl)=>{const p=SLOTP[sl]||[0,0];if(sl&&sl[0]==='e'){const d=EDGE_IN[t]||.36;return[p[0]*d,p[1]*d]}return p};
+const ovl=new Map();let PFRAC=[0,0];
+const ovlAt=i=>ovl.get(i)||null,ovlFree=(i,sl)=>!(ovl.get(i)&&ovl.get(i)[sl]);
+function ovlAdd(b){if(!ovl.has(b.i))ovl.set(b.i,{});ovl.get(b.i)[b.slot]=b}
+function ovlDel(b){const o=ovl.get(b.i);if(o&&o[b.slot]===b){delete o[b.slot];if(!Object.keys(o).length)ovl.delete(b.i)}}
+function chooseSlot(t,i,fx,fz){const kind=OVL[t];const L=SLOTS[kind].map(sl=>{const p=slotOff(t,sl);return{sl,d:Math.hypot(p[0]-fx,p[1]-fz)}}).sort((a,b)=>a.d-b.d);for(const c of L)if(ovlFree(i,c.sl))return c.sl;return null}
+const ovlBase=k=>{const b=occ.get(k);return !b||b.t==='route'||b.t==='pont'||b.t==='place'};
 const hk=(k,n)=>hash2(kx(k)*73+n,kz(k)*91-n*7,seed);
 let dov=new Map();const bioCache=new Map();
 function bioAt(x,z){const k=key(x,z);let b=bioCache.get(k);if(b)return b;
@@ -980,10 +993,10 @@ Object.assign(DEF,{
   bibliotheque:{n:'Bibliothèque',d:"Savoir partagé : -2 % de temps de construction par niveau (max -60 %).",cost:l=>sc({pierre:120,or:80,nourriture:50},l),time:l=>7+3*l,count:h=>1+(h>=15),unlock:5},
   route:{n:'Route et chemin',d:"Les habitants marchent plus vite dessus. Choisis le style (pavés, terre, gravier, dalles, briques, marbre) et glisse pour en poser plusieurs. Repasse sur une route pour changer son style.",cost:()=>RSTY[roadStyle].c,time:()=>0,count:()=>999,unlock:1,instant:1,maxl:1},
   place:{n:'Place du village',d:"Pavés, statue, bancs et lampadaires. Bonus de bonheur.",cost:l=>sc({pierre:80,or:40},l),time:l=>5+2*l,count:h=>1+(h>=6)+(h>=16),unlock:2},
-  lampadaire:{n:'Lampadaire',d:"S'allume la nuit.",cost:()=>({pierre:5,or:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
-  banc:{n:'Banc',d:"Pour se reposer.",cost:()=>({bois:8}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
-  fleurs:{n:'Massif de fleurs',d:"Égaye les rues.",cost:()=>({bois:5,nourriture:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
-  statue:{n:'Statue',d:"Un héros du village.",cost:()=>({pierre:30}),time:()=>0,count:()=>40,unlock:1,instant:1,maxl:1},
+  lampadaire:{n:'Lampadaire',d:"Se pose dans un coin de case, sur une route ou l'herbe : éclaire la rue la nuit.",cost:()=>({pierre:5,or:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
+  banc:{n:'Banc',d:"Se pose sur le bord d'une case, face à la route.",cost:()=>({bois:8}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
+  fleurs:{n:'Massif de fleurs',d:"Jardinière à poser sur le bord d'une route.",cost:()=>({bois:5,nourriture:5}),time:()=>0,count:()=>80,unlock:1,instant:1,maxl:1},
+  statue:{n:'Statue',d:"Se pose au centre d'une case, même sur une route (rond-point).",cost:()=>({pierre:30}),time:()=>0,count:()=>40,unlock:1,instant:1,maxl:1},
   manoir:{n:'Manoir',d:"Grande demeure : loge beaucoup d'habitants et ajoute du bonheur.",cost:l=>sc({bois:220,pierre:180,or:120,nourriture:80},l),time:l=>10+3*l,count:h=>Math.max(0,Math.floor((h-10)/3)),unlock:12},
   auberge:{n:'Auberge',d:"Accueille les voyageurs : de l'or, du bonheur, et les caravanes passent plus souvent.",prod:'or',rate:.45,workers:2,cost:l=>sc({bois:140,pierre:80,nourriture:60},l),time:l=>7+3*l,count:h=>Math.ceil((h-5)/4),unlock:6},
   thermes:{n:'Thermes',d:"Bains chauds et colonnes : gros bonus de bonheur. Compte comme lieu de loisirs et de santé.",cost:l=>sc({pierre:200,or:120},l),time:l=>8+3*l,count:h=>Math.ceil((h-9)/5),unlock:10},
@@ -1009,12 +1022,12 @@ Object.assign(DEF,{
   chateau:{n:'Château royal',d:"5e et dernière merveille (3×3). Le sommet de ton royaume : +20 de bonheur et +15 % de production partout.",cost:()=>({or:1200000,pierre:1200000,bois:800000,nourriture:800000}),time:()=>1800,count:()=>1,unlock:50,maxl:1,wonder:1,wn:5},
   pont:{n:'Pont',d:"Se pose sur l'eau (lac ou canal) : relie les deux rives, les habitants et les routes passent dessus.",cost:()=>({bois:20,pierre:10}),time:()=>0,count:()=>300,unlock:2,instant:1,maxl:1,onWater:1},
   canal:{n:'Canal',d:"Petit cours d'eau bordé de pierre : compte comme point d'eau pour les maisons, aide les fermes voisines et peut accueillir un port ou un pont.",cost:()=>({pierre:15}),time:()=>0,count:()=>400,unlock:3,instant:1,maxl:1},
-  fontaine:{n:'Fontaine',d:"Bassin et jet d'eau : du bonheur et de l'eau pour le quartier.",cost:()=>({pierre:60,or:20}),time:()=>0,count:()=>60,unlock:2,instant:1,maxl:1},
-  arche:{n:'Arche',d:"Une arche de pierre pour marquer l'entrée d'une rue.",cost:()=>({pierre:40}),time:()=>0,count:()=>60,unlock:3,instant:1,maxl:1},
-  haie:{n:'Haie',d:"Haie taillée. Tourne-la avec R.",cost:()=>({bois:6}),time:()=>0,count:()=>300,unlock:1,instant:1,maxl:1},
+  fontaine:{n:'Fontaine',d:"Se pose au centre d'une case, même sur une route : bonheur et eau pour le quartier.",cost:()=>({pierre:60,or:20}),time:()=>0,count:()=>60,unlock:2,instant:1,maxl:1},
+  arche:{n:'Arche',d:"Se pose au centre d'une route pour marquer l'entrée d'une rue. Tourne-la avec R.",cost:()=>({pierre:40}),time:()=>0,count:()=>60,unlock:3,instant:1,maxl:1},
+  haie:{n:'Haie',d:"Se pose sur le bord d'une case : borde tes routes et tes jardins.",cost:()=>({bois:6}),time:()=>0,count:()=>300,unlock:1,instant:1,maxl:1},
   parterre:{n:'Parterre à la française',d:"Buis taillés et allées de gravier.",cost:()=>({bois:20,nourriture:15}),time:()=>0,count:()=>80,unlock:4,instant:1,maxl:1},
-  statueor:{n:'Statue dorée',d:"Une statue d'or massif sur un socle de marbre.",cost:()=>({or:250,pierre:40}),time:()=>0,count:()=>30,unlock:6,instant:1,maxl:1},
-  cloture:{n:'Clôture',d:"Délimite les jardins. Tourne-la avec R.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
+  statueor:{n:'Statue dorée',d:"Statue d'or massif à poser au centre d'une case, même sur une route.",cost:()=>({or:250,pierre:40}),time:()=>0,count:()=>30,unlock:6,instant:1,maxl:1},
+  cloture:{n:'Clôture',d:"Se pose sur le bord d'une case : borde tes routes et tes champs.",cost:()=>({bois:4}),time:()=>0,count:()=>200,unlock:1,instant:1,maxl:1},
 });
 const HAP={camp:.5,fontaine:3,arche:1.5,haie:.3,parterre:2,statueor:4,thermes:6,theatre:8,auberge:3,manoir:2,universite:2,parc:7,puits:3,taverne:5,eglise:6,pompiers:3,place:4,jardin:2,ecole:1,dispensaire:2,bibliotheque:2,marche:2,lampadaire:1,banc:1,fleurs:1.5,statue:2,cloture:.2,route:.1,cathedrale:25,colisee:15,chateau:20,phare:3,horloge:4};
 const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
@@ -1109,7 +1122,7 @@ function drawBar(s,p,txt=''){const q=Math.round(p*60);if(s.userData.p===q&&s.use
 /* ---------- buildings ---------- */
 function makeVisual(b){
   if(b.g){bGroup.remove(b.g);disposeGroup(b.g)}
-  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;g.position.set(wx(b.i),tileH(b.i),wz(b.i));g.rotation.y=b.rot||0;g.userData.b=b;bGroup.add(g);b.g=g;
+  ROADV=b.rs||0;const g=model(b.t,b.state==='build'?0:b.l,null,b.i);ROADV=0;const so=OVL[b.t]?slotOff(b.t,b.slot):[0,0];g.position.set(wx(b.i)+so[0],tileH(b.i),wz(b.i)+so[1]);g.rotation.y=OVL[b.t]&&SLOTR[b.slot]!=null?SLOTR[b.slot]:b.rot||0;g.userData.b=b;bGroup.add(g);b.g=g;
   b.spin=[];g.traverse(o=>{if(o.userData.spin)b.spin.push(o)});
   b.h=new THREE.Box3().setFromObject(g).max.y-g.position.y;
   if(DEF[b.t].instant){}else{if(!b.bar){b.bar=barSprite();fx.add(b.bar)}
@@ -1149,8 +1162,8 @@ function updateLife(dt,t){
       if(d<.02){u.w=1+Math.random()*4;u.tx=-.05+Math.random()*.4;u.tz=-.1+Math.random()*.45;continue}a.position.x+=dx/d*dt*.1;a.position.z+=dz/d*dt*.1;a.rotation.y=Math.atan2(dz,-dx)+Math.PI;a.position.y=Math.abs(Math.sin(t*9+u.ph))*.01}
     const sm=b.g&&b.g.userData.smoke;if(sm&&sm.length&&b.state==='ok'&&puffs.length<140){b.smokeT-=dt;if(b.smokeT<=0){b.smokeT=.45+Math.random()*.3;for(const p of sm){smV.set(p[0],p[1],p[2]);b.g.localToWorld(smV);const m=new THREE.Mesh(GEO.particle,smokeMat);m.position.copy(smV);m.scale.setScalar(1.2);scene.add(m);puffs.push({m,t:0})}}}}
   for(const p of puffs.slice()){p.t+=dt;p.m.position.y+=dt*.35;p.m.position.x+=dt*.08;p.m.scale.setScalar(1.2+p.t*2.2);if(p.t>2.6){scene.remove(p.m);puffs.splice(puffs.indexOf(p),1)}}}
-function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);return b}
-function removeBuilding(b){netDirty=true;markB(b);bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
+function addBuilding(o){netDirty=true;const b=Object.assign({id:nextId++,st:0,cd:0,rot:0},o);blds.push(b);if(OVL[b.t]){if(!b.slot)b.slot=OVL[b.t]==='center'?'m':SLOTS[OVL[b.t]][0];ovlAdd(b)}else for(const k of tilesOf(b.t,b.i))occ.set(k,b);makeVisual(b);return b}
+function removeBuilding(b){netDirty=true;markB(b);bGroup.remove(b.g);disposeGroup(b.g);if(b.bar)fx.remove(b.bar);if(b.bub)fx.remove(b.bub);if(b.up)fx.remove(b.up);blds.splice(blds.indexOf(b),1);if(OVL[b.t])ovlDel(b);else for(const k of tilesOf(b.t,b.i))if(occ.get(k)===b)occ.delete(k);if(sel===b)select(null)}
 function finish(b){const wasBuild=b.state==='build';if(wasBuild&&b.tgt){b.l=b.tgt-1;b.tgt=undefined}sfx('done');if(DEF[b.t].wonder){showEvt(`Merveille achevée : ${DEF[b.t].n} !`,DEF[b.t].d.replace(/^Merveille \(3×3\)\. /,''),[],10);logEvt(`${DEF[b.t].n} achevée`)}b.l=wasBuild?Math.max(1,b.l+1):b.l+1;b.state='ok';b.tl=0;makeVisual(b);burst(wx(b.i),tileH(b.i)+.6,wz(b.i),'#ffd35a',14);
   const more=!wasBuild&&b.goal&&b.l<b.goal&&b.l<maxOf(b.t);
   if(!more){toast(`${DEF[b.t].n} ${wasBuild?'construit(e)':'améliorée au niveau '+b.l}`);if(!wasBuild)toast(`Nouveau style : ${styleOf(b.l).n} (${styleOf(b.l).fam}) !`);delete b.goal}
@@ -1159,6 +1172,12 @@ function waterDir(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[0,1],[1,0],[0,-1]
 function tryPlace(i,quiet){
   const t=buildType,d=DEF[t];
   const TT=tilesOf(t,i);
+  if(OVL[t]){if(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont'))return quiet?0:toast("Pas de décoration sur l'eau",1);if(!ovlBase(i))return quiet?0:toast('Les décorations se posent sur les routes, les places ou l’herbe',1);
+    if(!inTerr(t,i))return quiet?0:toast("Hors de ton territoire",1);if(countOf(t)>=d.count(hCap()))return quiet?0:toast('Limite atteinte pour '+d.n,1);
+    const sl=chooseSlot(t,i,PFRAC[0],PFRAC[1]);if(!sl)return quiet?0:toast('Plus de place pour cette décoration sur cette case',1);
+    const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);if(decorAt(i))harvest(i,true);pay(c);sfx('click');
+    const b=addBuilding({t,i,l:1,state:'ok',tl:0,tt:1,rot:ghostRot,slot:sl});dirtyCh.add(chunkId(i));pushUndo({type:'place',b,cost:c});burst(b.g.position.x,tileH(i)+.2,b.g.position.z,'#d8c79a',4);return b}
+  if(t!=='route'&&!d.onWater&&TT.some(k=>ovl.has(k)))return quiet?0:toast('Retire d’abord les décorations de cette case',1);
   if(t==='route'){const ob=occ.get(i);if(ob&&ob.t==='route'){if((ob.rs||0)===roadStyle)return 0;const c=d.cost(1);if(!canPay(c))return quiet?0:toast('Il manque : '+missing(c),1);pay(c);ob.rs=roadStyle;makeVisual(ob);sfx('click');return ob}}
   if(d.onWater){if(!TT.every(isWaterK))return quiet?0:toast("Un pont se pose sur l'eau (lac ou canal)",1)}
   else if(TT.some(k=>bioK(k)==='eau'))return quiet?0:toast("Impossible de construire dans l'eau",1);
@@ -1211,7 +1230,7 @@ const faLbl=(()=>{const c=document.createElement('canvas');c.width=128;c.height=
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false}));sp.scale.set(.6,.19,1);sp.renderOrder=8;sp.visible=false;scene.add(sp);return sp})();
 function updateRotation(dt,t){
   if(ghostSpin){ghostSpin.t=Math.min(1,ghostSpin.t+dt/.45);ghostVis=ghostSpin.from+(ghostRot-ghostSpin.from)*easeBack(ghostSpin.t);if(ghostSpin.t>=1){ghostSpin=null;ghostVis=ghostRot}}else ghostVis=ghostRot;
-  if(ghost)ghost.rotation.y=ghostVis;
+  if(ghost)ghost.rotation.y=ghost.userData.ovr!=null?ghost.userData.ovr:ghostVis;
   for(const b of blds)if(b.spinA){const a=b.spinA;a.t=Math.min(1,a.t+dt/.5);b.g.rotation.y=a.from+(a.to-a.from)*easeBack(a.t);b.g.position.y=tileH(b.i)+Math.sin(Math.PI*Math.min(1,a.t*1.4))*.22;
     if(a.t>=1){b.g.rotation.y=b.rot;b.g.position.y=tileH(b.i);b.spinA=null;setSolo(b,false)}}
   for(const f of spinFX.slice()){f.t+=dt/.6;f.m.rotation.z=-f.t*Math.PI*1.2;f.m.material.opacity=.9*(1-f.t);f.m.scale.setScalar(1+f.t*.4);if(f.t>=1){scene.remove(f.m);f.m.material.dispose();spinFX.splice(spinFX.indexOf(f),1)}}
@@ -1287,7 +1306,10 @@ function updateVillagers(dt){
 
 /* ---------- déplacer un bâtiment ---------- */
 let moving=null;
-function moveTo(b,i,noUndo,rotO){const TT=tilesOf(b.t,i);if(DEF[b.t].onWater?!TT.every(isWaterK):TT.some(k=>bioK(k)==='eau'))return toast(DEF[b.t].onWater?"Un pont se pose sur l'eau":"Impossible de construire dans l'eau",1);if(TT.some(k=>occ.has(k)&&occ.get(k)!==b))return toast('Cet emplacement est déjà occupé',1);
+function moveTo(b,i,noUndo,rotO){if(OVL[b.t]){const from=b.i,fs=b.slot;if(!ovlBase(i)||(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont')))return toast('Les décorations se posent sur les routes, les places ou l’herbe',1);
+    ovlDel(b);const sl=noUndo&&rotO&&rotO.slot&&ovlFree(i,rotO.slot)?rotO.slot:chooseSlot(b.t,i,PFRAC[0],PFRAC[1]);if(!sl){ovlAdd(b);return toast('Plus de place pour cette décoration sur cette case',1)}
+    if(!noUndo)pushUndo({type:'move',b,from,rot:{slot:fs,r:b.rot}});markB(b);b.i=i;b.slot=sl;if(!noUndo)b.rot=ghostRot;else if(rotO&&rotO.r!=null)b.rot=rotO.r;ovlAdd(b);if(decorAt(i))harvest(i,true);makeVisual(b);dirtyCh.add(chunkId(i));
+    if(!noUndo){setMode('select');select(b);toast(`${DEF[b.t].n} déplacé(e)`)}return}const TT=tilesOf(b.t,i);if(DEF[b.t].onWater?!TT.every(isWaterK):TT.some(k=>bioK(k)==='eau'))return toast(DEF[b.t].onWater?"Un pont se pose sur l'eau":"Impossible de construire dans l'eau",1);if(TT.some(k=>occ.has(k)&&occ.get(k)!==b))return toast('Cet emplacement est déjà occupé',1);
   if(!noUndo&&!inTerr(b.t,i))return toast("Hors de ton territoire : agrandis-le depuis l'Hôtel de ville",1);
   let rot=rotO!=null?rotO:ghostRot;if(DEF[b.t].water&&rotO==null){const w=waterDir(i);if(w==null)return toast("Le port doit être posé au bord d'un lac",1);rot=w}
   if(!noUndo)pushUndo({type:'move',b,from:b.i,rot:b.rot||0});
@@ -1423,20 +1445,22 @@ let ring=null;
 const ghostOK=new THREE.MeshBasicMaterial({color:0x7dff6c,transparent:true,opacity:.45,depthWrite:false,toneMapped:false}),ghostBad=new THREE.MeshBasicMaterial({color:0xff5a4a,transparent:true,opacity:.45,depthWrite:false,toneMapped:false});
 let ghost=null,ghostOkState=null;
 function makeGhost(ok){if(ghost){scene.remove(ghost);disposeGroup(ghost)}ghost=mode==='move'&&moving?model(moving.t,Math.max(1,moving.l),ok?ghostOK:ghostBad,moving.i):(ROADV=roadStyle,model(buildType,1,ok?ghostOK:ghostBad,0));ROADV=0;ghostOkState=ok;scene.add(ghost);ghost.visible=false}
+let ghostSlot=null;
 function hover(cx,cy){
   const p=pick(cx,cy);hl.visible=false;if(ghost)ghost.visible=false;
-  if(!p)return;const i=p.i;$('bio').textContent=BION[bioK(i)];
+  if(!p)return;if(p.p)PFRAC=[p.p.x-wx(p.i),p.p.z-wz(p.i)];const i=p.i;$('bio').textContent=BION[bioK(i)];
   const BT=mode==='move'&&moving?moving.t:mode==='build'?buildType:null;
-  if(BT){const TT=tilesOf(BT,i),ok=TT.every(k=>(DEF[BT].onWater?isWaterK(k):bioK(k)!=='eau')&&(!occ.has(k)||occ.get(k)===moving||(BT==='route'&&occ.get(k).t==='route')||(DEF[BT].onWater&&occ.get(k).t==='canal')))&&(!DEF[BT].water||waterDir(i)!=null)&&inTerr(BT,i);hl.scale.set(TT.length>1?3:1,1,TT.length>1?3:1);if(DEF[BT].water&&waterDir(i)!=null&&!ghostSpin)ghostRot=ghostVis=waterDir(i);if(ok!==ghostOkState)makeGhost(ok);ghost.visible=true;ghost.position.set(wx(i),0,wz(i));ghost.rotation.y=ghostVis;
+  if(BT){const TT=tilesOf(BT,i),ok=TT.every(k=>(DEF[BT].onWater?isWaterK(k):bioK(k)!=='eau')&&(!occ.has(k)||occ.get(k)===moving||(BT==='route'&&occ.get(k).t==='route')||(DEF[BT].onWater&&occ.get(k).t==='canal')))&&(!DEF[BT].water||waterDir(i)!=null)&&inTerr(BT,i);hl.scale.set(TT.length>1?3:1,1,TT.length>1?3:1);if(DEF[BT].water&&waterDir(i)!=null&&!ghostSpin)ghostRot=ghostVis=waterDir(i);let OK2=ok;if(OVL[BT]){const sl=ovlBase(i)&&!(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont'))?chooseSlot(BT,i,PFRAC[0],PFRAC[1]):null;OK2=!!sl&&inTerr(BT,i);ghost&&(ghost.userData.ovr=null);if(sl){ghostSlot=sl}}if(OK2!==ghostOkState)makeGhost(OK2);ghost.visible=true;
+      {const so=OVL[BT]&&ghostSlot?slotOff(BT,ghostSlot):[0,0];ghost.position.set(wx(i)+so[0],0,wz(i)+so[1]);ghost.userData.ovr=OVL[BT]&&SLOTR[ghostSlot]!=null?SLOTR[ghostSlot]:null;ghost.rotation.y=ghost.userData.ovr!=null?ghost.userData.ovr:ghostVis}
     hl.visible=true;hl.position.set(wx(i),tileH(i)+.05,wz(i));
     const bon=ok&&hasBonus(BT,i),rd=needsRoad(BT)&&nb4(i).some(n=>{if(netDirty)computeNet();return roadSeen.has(n)||n===(hall()&&hall().i)});setHint(`${mode==='move'?'Déplacer':'Placer'} : <b>${DEF[BT].n}</b>${bon?' · <span class="tag">Bonus +50 % ici</span>':''}${needsRoad(BT)?(rd?' · <span class="tag">Route +20 %</span>':' · sans route'):''}${DEF[BT].instant?' · glisse pour en poser plusieurs':''}${copyL>1&&!DEF[BT].instant&&mode==='build'?` · <span class="tag">Copie niveau ${Math.min(copyL,capOf(BT))}</span>`:''}${chainHint(BT,i)}${inTerr(BT,i)?'':' · <span class="tag bad">Hors territoire</span>'} — ${BION[bioK(i)]}`,1)}
 }
 function nearVill(cx,cy){const r=cv.getBoundingClientRect();let best=null,bd=MOB?26:18;for(const v of vill){if(!v.g.visible)continue;rp.set(v.x,.25,v.z).project(camera);if(rp.z>1)continue;const sx=(rp.x+1)/2*r.width+r.left,sy=(1-rp.y)/2*r.height+r.top,d=Math.hypot(sx-cx,sy-cy);if(d<bd){bd=d;best=v}}return best}
 function tap(cx,cy){if(photoMode)return;if(mode==='select'){const v=nearVill(cx,cy);if(v){selectV(v);sfx('click');return}}
-  const p=pick(cx,cy);if(!p){if(mode==='select')select(null);return}
+  const p=pick(cx,cy);if(!p){if(mode==='select')select(null);return}if(p.p)PFRAC=[p.p.x-wx(p.i),p.p.z-wz(p.i)];
   if(mode==='select'&&p.kind==='bld'&&p.b.fire){extinguish(p.b);select(p.b);return}
   if(mode==='build'){tryPlace(p.i);hoverDirty=true;return}
-  if(mode==='move'&&moving){if(p.kind==='bld'&&p.b!==moving)return toast('Cet emplacement est déjà occupé',1);moveTo(moving,p.i);return}
+  if(mode==='move'&&moving){if(p.kind==='bld'&&p.b!==moving&&!(OVL[moving.t]&&(ovlBase(p.i))))return toast('Cet emplacement est déjà occupé',1);moveTo(moving,p.i);return}
   if(p.kind==='bld'){if(p.b.state==='ok')collect(p.b,true);select(p.b)}
   else if(p.kind==='decor')harvest(p.i);
   else select(null)}
@@ -1445,7 +1469,7 @@ function tap(cx,cy){if(photoMode)return;if(mode==='select'){const v=nearVill(cx,
 const P=new Map();let drag=null,pinch=null,hoverX=0,hoverY=0,hoverDirty=false;
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 function endPaintGroup(){const g=undoGroup;undoGroup=null;if(g&&g.length)pushUndo(g.length===1?g[0]:{type:'group',list:g})}
-let painting=null;function paintAt(cx,cy){const p=pick(cx,cy);if(p&&(p.kind!=='bld'||(buildType==='route'&&p.b.t==='route'))&&p.i!==painting.last){painting.last=p.i;tryPlace(p.i,true)}}
+let painting=null;function paintAt(cx,cy){const p=pick(cx,cy);if(p&&p.p)PFRAC=[p.p.x-wx(p.i),p.p.z-wz(p.i)];if(p&&(p.kind!=='bld'||(buildType==='route'&&p.b.t==='route')||(OVL[buildType]&&ovlBase(p.i)))&&p.i!==painting.last){painting.last=p.i;tryPlace(p.i,true)}}
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(P.size===1&&mode==='build'&&buildType&&DEF[buildType].instant&&e.button===0){painting={last:null};undoGroup=[];drag={sx:e.clientX,sy:e.clientY,moved:true,btn:0,rot:false};paintAt(e.clientX,e.clientY);return}
   if(P.size===2&&painting){painting=null;endPaintGroup()}
@@ -1506,7 +1530,7 @@ function updateCards(){const h=hallL();document.querySelectorAll('.card').forEac
 
 let sel=null,panelSig='';
 const mkSell=b=>Math.min(120,35+2*b.l),mkBuy=b=>Math.max(80,170-2*b.l);
-function select(b){sel=b;panelSig='';if(b||selV){selV=null;follow=false}selBox.scale.set(b&&DEF[b.t].wonder?3:1,1,b&&DEF[b.t].wonder?3:1);if(ring){scene.remove(ring);ring=null}
+function select(b){sel=b;panelSig='';if(b||selV){selV=null;follow=false}{const sz=b&&DEF[b.t].wonder?3:b&&OVL[b.t]?.45:1;selBox.scale.set(sz,1,sz)}if(ring){scene.remove(ring);ring=null}
   if(b&&b.t==='tour'){const r=4+.4*Math.max(1,b.l);ring=new THREE.Mesh(new THREE.RingGeometry(r-.06,r,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,depthTest:false,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=6;ring.position.set(wx(b.i),tileH(b.i)+.15,wz(b.i));scene.add(ring)}
   renderPanel()}
 function statLines(t,l,i){const d=DEF[t],a=[];
@@ -1568,7 +1592,7 @@ $('panel').addEventListener('click',e=>{const a=e.target.closest('[data-act]');i
   else if(a.dataset.act==='sell'){const r=a.dataset.r;if(R[r]<100)return toast('Il manque : '+missing({[r]:100}),1);R[r]-=100;gain({or:mkSell(b)});toast(`Vendu 100 ${RN[r]} pour ${mkSell(b)} or`)}
   else if(a.dataset.act==='buy'){const r=a.dataset.r;if(R.or<mkBuy(b))return toast('Il manque : '+missing({or:mkBuy(b)}),1);R.or-=mkBuy(b);gain({[r]:100});toast(`Acheté 100 ${RN[r]}`)}
   else if(a.dataset.act==='demo'){const c=DEF[b.t].cost(Math.max(1,b.l));const back={};for(const k in c)back[k]=Math.floor(c[k]*.5);
-    ask(`Démolir ${DEF[b.t].n} ?`,`Tu récupères la moitié du coût : ${Object.keys(back).map(k=>back[k]+' '+RN[k]).join(', ')}.`,[['Démolir','red',()=>{gain(back);burst(wx(b.i),tileH(b.i)+.5,wz(b.i),'#9a8a7a',18);pushUndo({type:'demo',refund:back,data:{t:b.t,i:b.i,l:b.l,state:b.state,tl:b.tl,tt:b.tt,st:0,rot:b.rot}});for(const k of tilesOf(b.t,b.i))dirtyCh.add(chunkId(k));removeBuilding(b);sfx('build')}],['Garder','dark']])}
+    ask(`Démolir ${DEF[b.t].n} ?`,`Tu récupères la moitié du coût : ${Object.keys(back).map(k=>back[k]+' '+RN[k]).join(', ')}.`,[['Démolir','red',()=>{gain(back);burst(wx(b.i),tileH(b.i)+.5,wz(b.i),'#9a8a7a',18);pushUndo({type:'demo',refund:back,data:{t:b.t,i:b.i,l:b.l,state:b.state,tl:b.tl,tt:b.tt,st:0,rot:b.rot,slot:b.slot}});for(const k of tilesOf(b.t,b.i))dirtyCh.add(chunkId(k));removeBuilding(b);sfx('build')}],['Garder','dark']])}
   renderPanel()});
 function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>${title}</h2><p>${text}</p><div class="tbtns">${btns.map((b,k)=>`<button class="btn ${b[1]}" data-k="${k}">${b[0]}</button>`).join('')}</div>`;$('modal').hidden=false;
   $('mbox').onclick=e=>{const x=e.target.closest('[data-k]');if(!x)return;const f=btns[+x.dataset.k][2];closeModal();if(f)f()}}
@@ -1816,7 +1840,7 @@ function doUndo(){const e=undoStack.pop();if(!e)return toast('Rien à annuler');
 function undoOne(e,say){
   if(e.type==='group'){for(const x of e.list.slice().reverse())undoOne(x,false);if(say)toast(`Annulé : ${e.list.length} pose(s)`);return}
   if(e.type==='place'){if(blds.includes(e.b)){for(const k of tilesOf(e.b.t,e.b.i))dirtyCh.add(chunkId(k));removeBuilding(e.b);gain(e.cost);if(say)toast(`Annulé : construction de ${DEF[e.b.t].n}`)}return}
-  if(e.type==='demo'){if(tilesOf(e.data.t,e.data.i).some(k=>occ.has(k)))return toast('La place est prise : impossible d’annuler',1);if(!canPay(e.refund))return toast('Pas assez de ressources pour annuler la démolition',1);pay(e.refund);addBuilding(Object.assign({},e.data));if(say)toast('Démolition annulée');return}
+  if(e.type==='demo'){if(OVL[e.data.t]?!ovlFree(e.data.i,e.data.slot):tilesOf(e.data.t,e.data.i).some(k=>occ.has(k)))return toast('La place est prise : impossible d’annuler',1);if(!canPay(e.refund))return toast('Pas assez de ressources pour annuler la démolition',1);pay(e.refund);addBuilding(Object.assign({},e.data));if(say)toast('Démolition annulée');return}
   if(e.type==='move'){if(!blds.includes(e.b))return;moveTo(e.b,e.from,true,e.rot);if(say)toast('Déplacement annulé');return}
   if(e.type==='rot'){if(!blds.includes(e.b))return;e.b.rot=e.from;e.b.g.rotation.y=e.from;markB(e.b);if(say)toast('Rotation annulée');return}
   if(e.type==='up'){if(blds.includes(e.b)&&e.b.state==='up'&&e.b.l===e.l){e.b.state='ok';e.b.tl=0;delete e.b.goal;gain(e.cost);panelSig='';if(say)toast('Amélioration annulée')}else if(say)toast("L'amélioration est déjà terminée",1)}}
@@ -2104,7 +2128,7 @@ function gameTick(dt){
   if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=300+Math.random()*120}}
   updateRaid(dt);ageTick(dt);advTick(dt);warTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
-    if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
+    if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&!ovl.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
   saveT-=dt;if(saveT<=0){saveT=10;save()}
   if(fbUser){cloudT-=dt;if(cloudT<=0){cloudT=60;cloudSave(true)}}}
 const SKY={day:['#3f86d8','#bfe0f5'],dusk:['#3a4f8a','#f4a56c'],night:['#040a1a','#14223e']};
@@ -2133,7 +2157,7 @@ let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;co
 /* ---------- save / load ---------- */
 function save(){if(!playing)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
-function clearWorld(){for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
+function clearWorld(){ovl.clear();for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
@@ -2145,7 +2169,7 @@ function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
   addBuilding({t:'hall',i:best,l:1,state:'ok',tl:0,tt:1,rot:0});applyWorld();try{localStorage.removeItem(KEY)}catch(_){}}
 function loadGame(s){clearWorld();seed=s.seed;dov=new Map(s.dov||[]);
   R=Object.assign({or:0,bois:0,pierre:0,nourriture:0},s.R);pop=s.pop;time=s.time;raidT=s.raidT;wave=s.wave;qi=s.qi;stats=Object.assign({trees:0,raids:0},s.stats);vname=s.name||'Mon village';theme=THEMES[s.theme]?s.theme:'classique';for(const k in STC)delete STC[k];
-  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk,rs:b.rs,tgt:b.tg,fam:b.fam,goal:b.g});
+  for(const b of s.blds)addBuilding({t:b.t,i:b.i,l:b.l,state:b.s,tl:b.tl,tt:b.tt,st:b.st||0,rot:b.r||0,fire:b.f||0,broken:!!b.bk,rs:b.rs,tgt:b.tg,fam:b.fam,goal:b.g,slot:b.sl});
   adv=s.adv||null;PENDV=(s.va||[]).slice();{const w=s.war||{};army=w.army||{};trainQ=w.trainQ||[];research=w.research||{};resQ=w.resQ||null;camp=w.camp||{stars:[],best:0}}
   evlog.length=0;evlog.push(...(s.evlog||[]));undoStack.length=0;
   if(!stats.terr){let m=12;const h0=s.blds.find(b=>b.t==='hall');if(h0)for(const b of s.blds)m=Math.max(m,Math.abs(kx(b.i)-kx(h0.i))+1,Math.abs(kz(b.i)-kz(h0.i))+1);stats.terr=m}
@@ -2155,7 +2179,7 @@ addEventListener('pagehide',save);
 
 /* ---------- sauvegardes, installation ---------- */
 const SLOTK=n=>'mineclash_slot'+n;let lastSave=0,deferredPrompt=null;
-function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0,rs:b.rs||undefined,tg:b.tgt||undefined,g:b.goal||undefined,fam:b.fam||undefined})),evlog,adv,war:{army,trainQ,research,resQ,camp},va:vill.map(v=>[Math.round((v.age||0)*10)/10,Math.round(v.life||80),v.fn]),R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
+function snapshot(){return{v:3,seed,dov:[...dov],blds:blds.map(b=>({t:b.t,i:b.i,l:b.l,s:b.state,tl:b.tl,tt:b.tt,st:b.st,r:b.rot,f:b.fire||0,bk:b.broken?1:0,rs:b.rs||undefined,tg:b.tgt||undefined,g:b.goal||undefined,sl:b.slot||undefined,fam:b.fam||undefined})),evlog,adv,war:{army,trainQ,research,resQ,camp},va:vill.map(v=>[Math.round((v.age||0)*10)/10,Math.round(v.life||80),v.fn]),R,pop,time,raidT,wave,qi,stats,name:vname,theme,saved:Date.now()}}
 function readSlot(k){try{const s=JSON.parse(localStorage.getItem(k)||'null');return s&&s.v===3?s:null}catch(_){return null}}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function slotInfo(s){if(!s)return'<span class="empty">Vide</span>';const d=s.saved?new Date(s.saved):null;
@@ -2263,7 +2287,7 @@ const TUTO=[
   {t:'Production en chaîne et quartiers',x:'Les bâtiments s’entraident : un <b>moulin près des fermes</b>, une <b>boulangerie près du moulin</b>, une <b>boucherie près de l’élevage</b>… jusqu’à +50 %. Les maisons veulent de l’<b>eau</b>, des <b>commerces</b>, des <b>loisirs</b>, un lieu de <b>culte</b>, une <b>école</b> et la <b>santé</b> à proximité : chaque besoin couvert donne +10 % d’habitants. Tout est indiqué dans la fiche du bâtiment.'},
   {s:'#clock',t:'Saisons et météo',x:'Chaque saison dure 3 jours. L’<b>automne</b> donne +25 % de récoltes, l’<b>hiver</b> les réduit à 60 % : fais des réserves ! La <b>pluie</b> arrose les champs (+20 %). La saison et la météo sont affichées ici.'},
   {t:'Événements',x:()=>`De temps en temps, un petit encart apparaît : <b>fête</b>, <b>caravane marchande</b> qui propose un échange, <b>récolte exceptionnelle</b>, <b>trésor</b>… ou <b>incendie</b> ! ${MOB?'Touche':'Clique sur'} le bâtiment en feu pour l’éteindre (une Caserne de pompiers le fait seule), sinon il faudra le réparer.`},
-  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Tu y trouves aussi fontaines, arches, haies, parterres et statues dorées.'},
+  {s:'#cats',t:'Routes, ponts et canaux',x:'Dans l’onglet <b>Décor</b>, la <b>Route</b> propose plusieurs styles (pavés, terre, gravier, dalles, briques, marbre) : choisis-le dans la petite barre qui apparaît, et repasse sur une route pour changer son style. Le <b>Pont</b> se pose sur l’eau pour traverser un lac ou un canal. Le <b>Canal</b> apporte l’eau aux maisons, aide les fermes et peut accueillir un port. Les <b>décorations</b> (lampadaires, bancs, fleurs, haies, clôtures, statues, fontaines, arches) se posent <b>par-dessus les routes</b> : les lampadaires dans les coins, les bancs, fleurs, haies et clôtures sur les bords, les fontaines et statues au centre. Vise le coin ou le bord voulu, plusieurs décorations tiennent sur une même case.'},
   {t:'Copier un bâtiment',x:()=>`Dans la fiche d’un bâtiment, <b>Copier</b> en construit un autre directement au <b>même niveau</b> (dans la limite de ton Hôtel de ville). Tu paies le total des niveaux avec 10 % de réduction, et le chantier dure un peu plus longtemps.`},
   {t:'Familles et générations',x:()=>`Chaque maison abrite une <b>famille</b>. Les habitants grandissent : les <b>enfants</b> vont à l’école, les <b>adultes</b> travaillent, les <b>anciens</b> profitent de leur retraite, puis une nouvelle génération prend le relais. ${MOB?'Touche':'Clique sur'} un habitant pour voir son âge et sa famille. Des chevaux circulent sur tes routes, des oiseaux survolent le village et des chats se promènent sur les toits.`},
   {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
@@ -2301,7 +2325,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=26;let updShown=false;
+const GAME_VERSION=27;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
