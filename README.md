@@ -149,3 +149,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 45
 - Mode aménagement (menu) : le temps s'arrête, « Tout ranger » vide la carte, et chaque bâtiment, route et décoration se repose gratuitement depuis la réserve. Annuler remet tout comme avant ; Terminer replace automatiquement ce qui reste en réserve.
+
+## Version 46
+- Aménager le village : menu de 3 configurations (nouvelle, modifier, appliquer, supprimer). Une nouvelle configuration part de la carte vide avec tous les bâtiments dans la barre du bas.
+- La caméra ne tourne plus toute seule pendant l'aménagement.
