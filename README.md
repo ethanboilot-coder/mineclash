@@ -113,3 +113,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Version 38
 - Les décorations ne bloquent plus la construction : un bâtiment posé sur une case décorée les cache dessous ; elles réapparaissent quand il est déplacé ou démoli.
 - Déplacer un rempart raccorde correctement ses voisins.
+
+## Version 39
+- Raids plus espacés : environ toutes les 8 à 11 minutes (au lieu de 5 à 7), premier raid après 6 minutes.
