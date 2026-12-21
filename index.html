@@ -1405,26 +1405,30 @@ const tgtOf=b=>Math.max(b.l+1,Math.min(upgT[b.id]||b.l+1,upgLim(b)));
 function upgInfo(b){const d=DEF[b.t],max=maxOf(b.t),cap=capOf(b.t);
   if(b.state!=='ok')return{k:1,t:b.state==='build'?`En construction · ${Math.ceil(b.tl)} s`:`Amélioration en cours · ${Math.ceil(b.tl)} s${b.goal?` · objectif niveau ${b.goal}`:''}`,c:''};
   if(b.l>=max)return{k:4,t:'Niveau maximum',c:''};
-  if(b.l>=cap)return{k:3,t:`HDV niveau ${hallFor(b.l+1)} requis`,c:'bad'};
+  if(b.l>=cap)return{k:3,t:'',c:''};
   const c=d.cost(b.l+1);if(!canPay(c))return{k:2,t:'Il manque : '+missing(c),c:'bad'};
   if(busy()>=builders())return{k:2,t:'Tous les ouvriers sont occupés',c:'bad'};
   const N=tgtOf(b);if(N>b.l+1){const mc=multiCost(b,N);if(!canPay(mc))return{k:0,t:`Il manque pour le niveau ${N} : `+missing(mc),c:'bad',noGo:1}}
   return{k:0,t:'Prêt à améliorer',c:'good'}}
 const upgReady=()=>blds.filter(b=>!DEF[b.t].instant&&upgInfo(b).k===0).length;
-function upgHTML(){const L=blds.filter(b=>!DEF[b.t].instant).map(b=>({b,u:upgInfo(b)})).sort((x,y)=>(x.b.t==='hall')-(y.b.t==='hall')||x.u.k-y.u.k||(x.b.t===y.b.t?x.b.l-y.b.l:DEF[x.b.t].n.localeCompare(DEF[y.b.t].n)));
-  const nOk=L.filter(x=>x.u.k===0).length,F=upgFil==='ok'?L.filter(x=>x.u.k===0):L;
+const repList=()=>blds.filter(b=>b.broken||b.fire);
+function repHTML(){const L=repList();return L.length?L.map(b=>{const d=DEF[b.t];return `<div class="urow ok"><img alt="" src="${d.img||''}"><div class="ui1"><b>${d.n}</b> · niveau ${b.l}<br><span class="st bad">${b.fire?'En feu !':'Endommagé : ne produit plus rien'}</span></div>
+  ${b.fire?`<button class="btn blue" data-fi="${b.id}">Éteindre</button>`:`<button class="btn gold" data-r="${b.id}">Réparer ${costHtml(repairCost(b))}</button>`}<button class="btn dark" data-v="${b.id}">Voir</button></div>`}).join(''):'<p class="dnote">Rien à réparer : tous tes bâtiments sont en bon état.</p>'}
+function upgHTML(){const L=blds.filter(b=>!DEF[b.t].instant).map(b=>({b,u:upgInfo(b)})).filter(x=>x.u.k!==3).sort((x,y)=>(x.b.t==='hall')-(y.b.t==='hall')||x.u.k-y.u.k||(x.b.t===y.b.t?x.b.l-y.b.l:DEF[x.b.t].n.localeCompare(DEF[y.b.t].n)));
+  const nOk=L.filter(x=>x.u.k===0).length,nR=repList().length,F=upgFil==='ok'?L.filter(x=>x.u.k===0):L;
   const fb=(k,l)=>`<button class="btn ${upgFil===k?'gold':'dark'}" data-f="${k}">${l}</button>`;
   return `<button class="x" id="dashX" aria-label="Fermer">×</button><h2>Bâtiments</h2><p class="dsub">${L.length} bâtiments · ${nOk} améliorable(s) maintenant · ouvriers libres : ${builders()-busy()}/${builders()} · règle le niveau visé avec − et +</p>
-  <div class="ufil">${fb('ok',`Améliorables (${nOk})`)}${fb('all',`Tous (${L.length})`)}</div>
-  <div class="ulist">${F.length?F.map(({b,u})=>{const d=DEF[b.t],cap=upgLim(b),N=tgtOf(b),canSet=b.state==='ok'&&!d.maxl&&b.l<cap;
+  <div class="ufil">${fb('ok',`Améliorables (${nOk})`)}${fb('rep',`Réparables (${nR})`)}${fb('all',`Tous (${L.length})`)}</div>
+  <div class="ulist">${upgFil==='rep'?repHTML():F.length?F.map(({b,u})=>{const d=DEF[b.t],cap=upgLim(b),N=tgtOf(b),canSet=b.state==='ok'&&!d.maxl&&b.l<cap;
     const stp=canSet?`<span class="stp"><button class="btn dark" data-m="${b.id}" aria-label="Moins">−</button><b>niv. ${N}</b><button class="btn dark" data-p="${b.id}" aria-label="Plus">+</button><button class="btn dark" data-x="${b.id}" title="Niveau maximum possible">Max</button></span>`:'';
     const go=u.k===0&&!u.noGo?`<button class="btn" data-u="${b.id}">${N>b.l+1?`Jusqu’au niv. ${N}`:'Améliorer'} ${costHtml(multiCost(b,N))}</button>`:'';
     return `<div class="urow ${u.k===0&&!u.noGo?'ok':''}"><img alt="" src="${d.img||''}"><div class="ui1"><b>${d.n}</b> · niveau ${b.l}${d.maxl?'':` / ${cap}`}<br><span class="st ${u.c}">${u.t}</span>${N>b.l+1&&canSet?`<br><small style="opacity:.75">Durée totale : ${fmtTime(multiTime(b,N))}</small>`:''}</div>
-    ${stp}${go}<button class="btn dark" data-v="${b.id}">Voir</button></div>`}).join(''):`<p class="dnote">${upgFil==='ok'?'Aucun bâtiment ne peut être amélioré pour le moment (ressources, ouvriers ou niveau de l’Hôtel de ville).':'Aucun bâtiment.'}</p>`}</div>`}
+    ${stp}${go}<button class="btn dark" data-v="${b.id}">Voir</button></div>`}).join(''):`<p class="dnote">${upgFil==='ok'?'Aucun bâtiment ne peut être amélioré pour le moment (ressources ou ouvriers).':'Aucun bâtiment.'}</p>`}</div>`}
 function openUpg(){dashOpen='upg';const m=$('mbox');m.classList.add('wide');m.innerHTML=upgHTML();$('modal').hidden=false;
   m.onclick=e=>{if(e.target.closest('#dashX'))return closeModal();const f=e.target.closest('[data-f]');if(f){upgFil=f.dataset.f;m.innerHTML=upgHTML();return}
     const st=e.target.closest('[data-m],[data-p],[data-x]');if(st){const id=+(st.dataset.m||st.dataset.p||st.dataset.x),b=blds.find(x=>x.id===id);if(b){const N=tgtOf(b);upgT[id]=st.dataset.x?upgLim(b):st.dataset.p?Math.min(upgLim(b),N+1):Math.max(b.l+1,N-1);sfx('click');const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
     const u=e.target.closest('[data-u]');if(u){const b=blds.find(x=>x.id===+u.dataset.u);if(b){if(upgrade(b,tgtOf(b)))delete upgT[b.id];const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
+    const rp=e.target.closest('[data-r],[data-fi]');if(rp){const b=blds.find(x=>x.id===+(rp.dataset.r||rp.dataset.fi));if(b){if(rp.dataset.fi){if(b.fire)extinguish(b)}else{const c=repairCost(b);if(!canPay(c))return toast('Il manque : '+missing(c),1);pay(c);b.broken=false;panelSig='';sfx('build');toast(`${DEF[b.t].n} réparé(e)`)}const sc=m.scrollTop;m.innerHTML=upgHTML();m.scrollTop=sc}return}
     const v=e.target.closest('[data-v]');if(v){const b=blds.find(x=>x.id===+v.dataset.v);if(b){closeModal();focusOn(b);select(b)}}}}
 function openDash(){dashOpen=true;$('mbox').innerHTML=dashHTML();$('mbox').classList.add('wide');$('modal').hidden=false;$('mbox').onclick=e=>{if(e.target.closest('#dashX'))closeModal()}}
 function renameVillage(){$('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Nom du village</h2><p><input id="vnIn" maxlength="28" value="${vname.replace(/"/g,'&quot;')}" style="width:100%;font:700 18px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e"></p><div class="tbtns"><button class="btn gold" id="vnOk">Valider</button><button class="btn dark" id="vnNo">Annuler</button></div>`;
@@ -1582,7 +1586,7 @@ function setMode(m,t){if(!(m==='build'&&t===buildType))copyL=PENDCOPY||0;PENDCOP
 let PENDCOPY=0;
 document.querySelectorAll('#tools [data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
 $('dashBtn').addEventListener('click',openDash);$('upgBtn').addEventListener('click',openUpg);$('advBtn').addEventListener('click',()=>{sfx('click');openAdv()});$('undoBtn').addEventListener('click',doUndo);setTimeout(()=>{if(!mmOpen)$('miniWrap').classList.add('closed');$('miniT').addEventListener('click',()=>{$('miniWrap').classList.toggle('closed');mmT=0});
-$('mini').addEventListener('click',e=>{const r=$('mini').getBoundingClientRect(),fx=(e.clientX-r.left)/r.width,fz=(e.clientY-r.top)/r.height;target.x=Math.floor(target.x)+(fx-.5)*64;target.z=Math.floor(target.z)+(fz-.5)*64;mmT=0})},0);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
+$('mini').addEventListener('click',e=>{const r=$('mini').getBoundingClientRect();if(mmHome){const c=$('mini'),qx=(e.clientX-r.left)/r.width*c.width,qy=(e.clientY-r.top)/r.height*c.height;if(Math.hypot(qx-mmHome.x,qy-mmHome.y)<22){homeFly=true;follow=false;sfx('click');return}}const fx=(e.clientX-r.left)/r.width,fz=(e.clientY-r.top)/r.height;target.x=Math.floor(target.x)+(fx-.5)*64;target.z=Math.floor(target.z)+(fz-.5)*64;mmT=0})},0);$('photoBtn').addEventListener('click',()=>{setPhoto(true);toast('Mode photo : cadre ta vue puis enregistre')});
 $('phSave').addEventListener('click',()=>{snapReq=true});$('phQuit').addEventListener('click',()=>setPhoto(false));$('vname').addEventListener('click',renameVillage);
 $('collectAll').addEventListener('click',()=>{let n=0;for(const b of blds)if(b.state==='ok')n+=collect(b,true);if(!n)toast('Rien à récolter pour le moment')});
 $('raidGo').addEventListener('click',()=>{if(raidActive)return;raidT=0});
@@ -2400,7 +2404,9 @@ function drawMini(){const c=$('mini');if(!c||$('miniWrap').classList.contains('c
   for(const v of vill){if(!v.g.visible)continue;g.fillStyle='#3a8ad8';g.fillRect((v.x-cx+R0)*s-1,(v.z-cz+R0)*s-1,2,2)}
   g.strokeStyle='#fff';g.lineWidth=1.5;const vw=dist*1.1*s;g.strokeRect(N/2-vw/2,N/2-vw/2,vw,vw);
   const h=hall();if(h){const dx=wx(h.i)-target.x,dz=wz(h.i)-target.z;if(Math.max(Math.abs(dx),Math.abs(dz))>R0-2){const a=Math.atan2(dz,dx),k=(R0-4)/Math.max(Math.abs(dx),Math.abs(dz)),px=N/2+dx*k*s,pz=N/2+dz*k*s;
-    g.save();g.translate(px,pz);g.rotate(a);g.fillStyle='#ffd35a';g.strokeStyle='#3a2a1a';g.lineWidth=2;g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-3,0);g.lineTo(-7,7);g.closePath();g.stroke();g.fill();g.restore()}}}
+    const pu=1+.12*Math.sin(performance.now()/180);mmHome={x:px,y:pz};g.save();g.translate(px,pz);g.rotate(a);g.scale(1.5*pu,1.5*pu);g.fillStyle='#ffd35a';g.strokeStyle='#2a1d12';g.lineWidth=2;g.beginPath();g.moveTo(9,0);g.lineTo(-7,-7);g.lineTo(-3,0);g.lineTo(-7,7);g.closePath();g.stroke();g.fill();g.restore();
+    const t=Math.round(Math.hypot(dx,dz))+' m';g.font='800 11px Nunito,sans-serif';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#2a1d12';const ty=clamp(pz+(pz<N/2?22:-16),12,N-6),tx2=clamp(px,22,N-22);g.strokeText(t,tx2,ty);g.fillStyle='#ffd35a';g.fillText(t,tx2,ty)}else mmHome=null}}
+let mmHome=null;
 /* flèche vers le village quand on s'en éloigne */
 let homeFly=false;const _hv=new THREE.Vector3();
 {const b=document.createElement('button');b.id='homeArr';b.hidden=true;b.title='Retourner au village';b.innerHTML='<svg viewBox="0 0 24 24"><path d="M21 12 6 4l3 8-3 8z" fill="currentColor" stroke="#2a1d12" stroke-width="1.5" stroke-linejoin="round"/></svg><span></span>';document.body.appendChild(b);
@@ -2409,7 +2415,7 @@ function homeTick(dt){const el=$('homeArr'),h=hall();if(!h||!playing){el.hidden=
   if(homeFly){const k=Math.min(1,dt*4);target.x+=(hx-target.x)*k;target.z+=(hz-target.z)*k;if(Math.hypot(hx-target.x,hz-target.z)<.3)homeFly=false}
   const d=Math.hypot(hx-target.x,hz-target.z);_hv.set(hx,.5,hz).project(camera);const behind=_hv.z>1,W=innerWidth,Hh=innerHeight;
   let sx=_hv.x,sy=-_hv.y;if(behind){sx=-sx;sy=-sy}const onScr=!behind&&Math.abs(sx)<.92&&Math.abs(sy)<.92;
-  if(d<14||onScr){el.hidden=true;return}el.hidden=false;
+  if(d<10||onScr){el.hidden=true;return}el.hidden=false;
   const bh=parseFloat(getComputedStyle(document.body).getPropertyValue('--bh'))||190,top=MOB?150:140,bot=bh+(MOB?60:48),lf=MOB?100:115,rt=MOB?40:70;
   const cx=(lf+W-rt)/2,cy=(top+Hh-bot)/2;let dx=sx*W/2+W/2-cx,dy=sy*Hh/2+Hh/2-cy;if(Math.abs(dx)<1e-3&&Math.abs(dy)<1e-3)dy=1;
   const kk=Math.min((W-rt-cx)/Math.max(1e-3,Math.abs(dx)),(Hh-bot-cy)/Math.max(1e-3,Math.abs(dy)));const px=cx+dx*kk,py=cy+dy*kk;
@@ -2657,7 +2663,7 @@ const TUTO=[
   {s:'#cats',t:'Les routes',x:'Dans l’onglet <b>Décor</b>, pose des <b>routes pavées</b> en glissant le doigt ou la souris. Un bâtiment relié à l’Hôtel de ville par une route <b>produit 20 % de plus</b>, et les habitants marchent plus vite dessus.'},
   {s:'#collectAll',t:'Récolter',x:()=>`Les bâtiments de production remplissent un stock : une bulle apparaît au-dessus d’eux. ${MOB?'Touche':'Clique sur'} le bâtiment pour récolter, ou utilise ce bouton pour <b>tout récolter</b> d’un coup. Les arbres et rochers donnent aussi du bois et de la pierre.`},
   {s:'#cards',t:'Limites de construction',x:'Chaque bâtiment a un nombre maximum, affiché en haut de sa carte (par exemple 2/2). Quand la limite est atteinte, la carte indique en jaune le <b>niveau d’Hôtel de ville</b> qui en débloque d’autres. La fiche de l’Hôtel de ville montre aussi ce que débloque le niveau suivant.'},
-  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste. Avec <b>−</b> et <b>+</b> (ou <b>Max</b>), choisis jusqu’à quel niveau améliorer d’un coup : tu paies tout au départ et le bâtiment enchaîne les niveaux tout seul. « Voir » t’emmène dessus, et l’Hôtel de ville est toujours en bas de la liste. Chaque niveau change le style du bâtiment, jusqu’au niveau 100 (au-delà de 50, ce sont les styles <b>Légendaires</b>). L’Hôtel de ville (50 niveaux) limite le niveau des autres bâtiments : <b>2 niveaux de plus par niveau d’HDV</b>. Les styles plus nobles demandent des matériaux plus nobles : <b>pierre</b> à partir du niveau 11 et <b>or</b> à partir du niveau 26.`},
+  {s:'#upgBtn',t:'Améliorer tes bâtiments',x:()=>`Ce bouton ouvre la <b>liste de tous tes bâtiments</b>. La pastille verte indique combien peuvent être améliorés tout de suite : tu les améliores directement depuis la liste. Avec <b>−</b> et <b>+</b> (ou <b>Max</b>), choisis jusqu’à quel niveau améliorer d’un coup : tu paies tout au départ et le bâtiment enchaîne les niveaux tout seul. L’onglet <b>Réparables</b> regroupe les bâtiments endommagés ou en feu pour les réparer d’un clic. « Voir » t’emmène dessus, et l’Hôtel de ville est toujours en bas de la liste. Chaque niveau change le style du bâtiment, jusqu’au niveau 100 (au-delà de 50, ce sont les styles <b>Légendaires</b>). L’Hôtel de ville (50 niveaux) limite le niveau des autres bâtiments : <b>2 niveaux de plus par niveau d’HDV</b>. Les styles plus nobles demandent des matériaux plus nobles : <b>pierre</b> à partir du niveau 11 et <b>or</b> à partir du niveau 26.`},
   {s:'#r-nourriture',t:'La nourriture',x:'Les habitants mangent en continu, et chaque <b>naissance</b> coûte de la nourriture. Plusieurs bâtiments en demandent aussi pour être construits. Au-dessus de <b>50 % de réserves</b>, ton village est <b>bien nourri</b> : +10 % de production, plus de bonheur et une population qui grandit plus vite. À 0, c’est la famine !'},
   {t:'Banquets',x:()=>`${MOB?'Touche':'Clique sur'} une <b>Taverne</b> ou une <b>Place du village</b> pour organiser un <b>banquet</b> : tu dépenses de la nourriture et un peu d’or pour <b>+15 % de bonheur</b> pendant 3 minutes.`},
   {t:'Tes habitants',x:()=>`Les habitants vivent dans les maisons, travaillent le jour, sortent le soir et dorment la nuit. ${MOB?'Touche':'Clique sur'} un habitant pour voir son <b>nom</b>, son métier, son logement et son humeur, et le <b>suivre</b> avec la caméra.`},
@@ -2678,7 +2684,7 @@ const TUTO=[
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
-  {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
+  {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche jaune</b> (sur l’écran et sur la carte) indique la direction de ton village : touche-la pour y revenir. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
   {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
 ];
@@ -2705,7 +2711,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=34;let updShown=false;
+const GAME_VERSION=35;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}

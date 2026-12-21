@@ -99,3 +99,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 34
 - Quand on s'éloigne du village, une flèche au bord de l'écran (et sur la mini-carte) montre sa direction et sa distance ; un clic ramène la caméra au village.
+
+## Version 35
+- Mini-carte : une flèche jaune avec la distance indique la direction du village quand on s'en éloigne ; la toucher ramène au village.
+- Liste des bâtiments : nouvel onglet « Réparables » (bâtiments endommagés ou en feu), et les améliorations qui demandent un Hôtel de ville plus haut ne sont plus affichées.
