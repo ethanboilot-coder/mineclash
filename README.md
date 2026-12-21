@@ -146,3 +146,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - L'armée formée et les héros sortent défendre le village ; ceux qui tombent sont blessés.
 - Nouvel Hôpital (Armée) : soigne troupes et héros blessés depuis l'onglet Réparables (« Tout réparer » soigne aussi).
 - Bouclier de 30 minutes après un raid perdu.
+
+## Version 45
+- Mode aménagement (menu) : le temps s'arrête, « Tout ranger » vide la carte, et chaque bâtiment, route et décoration se repose gratuitement depuis la réserve. Annuler remet tout comme avant ; Terminer replace automatiquement ce qui reste en réserve.

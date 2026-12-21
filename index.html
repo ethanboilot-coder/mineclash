@@ -41,6 +41,12 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .colgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.colit{background:rgba(0,0,0,.25);border:2px solid #6a4a2a;border-radius:10px;padding:8px;text-align:center;display:flex;flex-direction:column;gap:2px}.colit span{font-size:30px}.colit b{font-size:12px}.colit small{opacity:.7;font-size:11px}.colit.r2{border-color:#4a8ad0}.colit.r3{border-color:#f5c84e;box-shadow:0 0 10px rgba(245,200,78,.35)}.colit.no{opacity:.45}
 .bdg{position:absolute;right:-5px;top:-5px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#e0a020;color:#fff;font:800 12px/19px Nunito,sans-serif;font-style:normal;box-shadow:0 1px 3px rgba(0,0,0,.6)}#questBtn{position:relative}
 #visitBtn{padding:4px 6px 4px 10px;display:flex;align-items:center;gap:8px;pointer-events:auto;font-size:14px;cursor:pointer}
+body.editing #build,body.editing #raid,body.editing #quest,body.editing #visitBtn{display:none!important}
+#editBar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(8px,env(safe-area-inset-bottom));width:min(980px,calc(100% - 16px));padding:8px 10px;z-index:30;pointer-events:auto}
+#editBar .edhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;font-size:15px}#editBar .edhead b{color:var(--gold)}
+#editBar .edlist{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.edc{flex:0 0 auto;width:96px;background:rgba(0,0,0,.3);border:2px solid #6a4a2a;border-radius:10px;padding:5px 4px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative;font:700 11px/1.15 Nunito,sans-serif}
+.edc img{width:44px;height:44px;object-fit:contain}.edc i{position:absolute;top:3px;right:5px;font-style:normal;color:var(--gold);font-weight:900}.edc.on{border-color:var(--gold);box-shadow:0 0 10px rgba(255,200,61,.5)}
 </style>
 </head>
 <body>
@@ -1465,6 +1471,41 @@ function defTick(dt){if(!defenders.length)return;const act=enemies.filter(e=>e.d
   for(const d of defenders){if(d.hp<d.max){if(!d.bar){d.bar=barSprite();fx.add(d.bar)}d.bar.position.set(d.x,groundY(d.x,d.z)+.75,d.z);const lf=Math.round(d.hp/d.max*40);if(lf!==d.lf){d.lf=lf;drawBar(d.bar,Math.max(0,d.hp/d.max),'')}}}}
 function raidFight(e,dt){for(const d of defenders){if(d.air)continue;const q=Math.hypot(d.x-e.x,d.z-e.z);if(q<.85){e.ph+=dt*14;e.g.rotation.y=Math.atan2(d.x-e.x,d.z-e.z);e.g.rotation.x=Math.max(0,Math.sin(e.ph))*.35;d.hp-=(3+1.6*RW())*dt;if(d.hp<=0)defenderDown(d);return true}}return false}
 
+/* ===================== VERSION 45 : MODE AMÉNAGEMENT (repartir de zéro) ===================== */
+let EDIT=null;
+const editable=b=>b.t!=='ruine';
+function edNb(b,i){if(b.t==='rempart')wallNb(i);if(ROADJ[b.t]||WATERT[b.t]||GARJ[b.t])for(const k of tilesOf(b.t,i))roadNb(k)}
+function stashB(b){if(b.stash)return;markB(b);if(OVL[b.t])ovlDel(b);else for(const k of tilesOf(b.t,b.i)){if(occ.get(k)===b)occ.delete(k);dirtyCh.add(chunkId(k))}
+  b.stash=true;if(b.g)b.g.visible=false;if(!OVL[b.t])for(const k of tilesOf(b.t,b.i))ovlSync(k);edNb(b,b.i);dirtyCh.add(chunkId(b.i))}
+function placeB(b,i,rot,slot){b.i=i;b.rot=rot||0;b.stash=false;if(OVL[b.t]){b.slot=slot;ovlAdd(b)}else for(const k of tilesOf(b.t,i)){occ.set(k,b);dirtyCh.add(chunkId(k))}
+  if(!OVL[b.t])for(const k of tilesOf(b.t,i)){if(decorAt(k))harvest(k,true);ovlSync(k)}makeVisual(b);edNb(b,i);dirtyCh.add(chunkId(i))}
+function edCanPlace(t,i,quiet){const d=DEF[t],TT=tilesOf(t,i),no=m=>{if(!quiet)toast(m,1);return false};
+  if(!inTerr(t,i))return no('Hors de ton territoire');
+  if(OVL[t]){if(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont'))return no("Pas de décoration sur l'eau");if(!ovlBase(i))return no('Les décorations se posent sur les routes, les places ou l’herbe');return true}
+  if(d.onWater?!TT.every(isWaterK):!d.anyWater&&TT.some(k=>bioK(k)==='eau'))return no(d.onWater?"Se pose sur l'eau":"Impossible de construire dans l'eau");
+  if(TT.some(k=>occ.has(k)))return no('Cet emplacement est déjà occupé');if(d.water&&waterDir(i)==null)return no(`${d.n} : à poser au bord de l'eau`);return true}
+function editPlace(i,quiet){const t=buildType;if(!t)return 0;const L=blds.filter(b=>b.stash&&b.t===t).sort((a,b)=>b.l-a.l);if(!L.length){if(!quiet)toast('Plus aucun bâtiment de ce type en réserve',1);return 0}
+  if(!edCanPlace(t,i,quiet))return 0;const b=L[0];let rot=ghostRot;if(DEF[t].water)rot=waterDir(i);if(t==='route')b.rs=b.rs||0;
+  let sl=null;if(OVL[t]){sl=chooseSlot(t,i,PFRAC[0],PFRAC[1]);if(!sl){if(!quiet)toast('Plus de place pour cette décoration sur cette case',1);return 0}}
+  placeB(b,i,rot,sl);sfx(quiet?'click':'build');burst(wx(i),tileH(i)+.3,wz(i),'#d8c79a',quiet?3:8);edBar();if(!blds.some(x=>x.stash&&x.t===t)){setMode('select')}return b}
+function enterEdit(){if(raidActive)return toast('Termine d’abord le raid en cours',1);if(BAT)return;closeModal();select(null);
+  EDIT={snap:blds.filter(editable).map(b=>({b,i:b.i,rot:b.rot||0,slot:b.slot}))};document.body.classList.add('editing');setMode('select');edBar();
+  showEvt('Mode aménagement','Le temps est arrêté. Range tout avec <b>Tout ranger</b> pour repartir de zéro, puis repose tes bâtiments depuis la réserve en bas (glisse pour les routes et les murs). Touche un bâtiment posé pour le remettre dans la réserve.',[],12)}
+function edStashAll(){for(const b of blds)if(editable(b)&&!b.stash)stashB(b);edBar();toast('Tout est rangé : la carte est vide, à toi de jouer !')}
+function edCancel(){for(const b of blds)if(!b.stash&&editable(b))stashB(b);for(const s of EDIT.snap)if(blds.includes(s.b))placeB(s.b,s.i,s.rot,s.slot);exitEdit();toast('Aménagement annulé : tout est revenu à sa place')}
+function edFinish(){const left=blds.filter(b=>b.stash);let lost=0;
+  for(const b of left){const s=EDIT.snap.find(x=>x.b===b);const tryAt=i=>{if(OVL[b.t]){if(!ovlBase(i))return false;const sl=s&&i===s.i&&ovlFree(i,s.slot)?s.slot:chooseSlot(b.t,i,0,0);if(!sl)return false;placeB(b,i,s?s.rot:0,sl);return true}
+      const sv=buildType;buildType=b.t;const ok=edCanPlace(b.t,i,true);buildType=sv;if(!ok)return false;placeB(b,i,DEF[b.t].water?waterDir(i):(s?s.rot:0));return true};
+    if(s&&tryAt(s.i))continue;const h=hall(),cx=h?kx(h.i):0,cz=h?kz(h.i):0;let ok=false;for(let r=0;r<=terrR()&&!ok;r++)for(let x=-r;x<=r&&!ok;x++)for(let z=-r;z<=r&&!ok;z++){if(Math.max(Math.abs(x),Math.abs(z))!==r)continue;ok=tryAt(key(cx+x,cz+z))}if(!ok)lost++}
+  exitEdit();if(left.length)toast(`${left.length-lost} bâtiment(s) non placés ont été remis automatiquement${lost?` · ${lost} resté(s) en réserve faute de place`:''}`);else toast('Nouveau plan enregistré !');save()}
+function exitEdit(){EDIT=null;document.body.classList.remove('editing');const e=$('editBar');if(e)e.hidden=true;setMode('select');for(const v of vill){v.path=[];v.wait=0}assignT=0;panelSig=''}
+function edBar(){let el=$('editBar');if(!el){el=document.createElement('div');el.id='editBar';el.className='ui pnl';document.body.appendChild(el);
+    el.addEventListener('click',e=>{const k=e.target.closest('[data-ed]');if(k){const t=k.dataset.ed;if(buildType===t&&mode==='build')setMode('select');else setMode('build',t);edBar();return}
+      const a=e.target.closest('[data-eda]');if(!a)return;const c=a.dataset.eda;if(c==='all')ask('Tout ranger ?','Tous tes bâtiments, routes et décorations retournent dans la réserve : la carte sera vide et tu pourras tout reposer.',[['Tout ranger','gold',edStashAll],['Annuler','dark']]);else if(c==='cancel')edCancel();else if(c==='ok')edFinish()})}
+  el.hidden=false;const G={};for(const b of blds)if(b.stash)G[b.t]=(G[b.t]||0)+1;const ks=Object.keys(G).sort((a,b)=>(DEF[a].instant?1:0)-(DEF[b].instant?1:0)||DEF[a].n.localeCompare(DEF[b].n));const n=Object.values(G).reduce((a,b)=>a+b,0);
+  el.innerHTML=`<div class="edhead"><b>Mode aménagement</b> · ${n?`${n} élément(s) en réserve`:'Tout est posé'}<span style="flex:1"></span><button class="btn dark" data-eda="all">Tout ranger</button><button class="btn red" data-eda="cancel">Annuler</button><button class="btn gold" data-eda="ok">Terminer</button></div>
+  <div class="edlist">${ks.length?ks.map(t=>`<button class="edc ${buildType===t&&mode==='build'?'on':''}" data-ed="${t}"><img alt="" src="${DEF[t].img||''}"><b>${DEF[t].n}</b><i>×${G[t]}</i></button>`).join(''):'<p class="dnote" style="margin:8px">La réserve est vide. Touche un bâtiment posé pour le ranger, ou « Terminer » pour valider ton nouveau village.</p>'}</div>`}
+
 const CATS0=[['Habitat',['maison','immeuble','manoir','puits','taverne','auberge','eglise']],['Nourriture',['ferme','boulangerie','moulin','boucherie','elevage','port','jardin','rucher','moulineau']],['Artisanat',['scierie','menuiserie','carriere','tuilerie','mine','vignoble','banque','forge','marche','entrepot','portm']],['Services',['ecole','universite','dispensaire','thermes','theatre','pompiers','bibliotheque','musee','guilde']],['Décor',['route','place','parc','lampadaire','banc','fleurs','statue','statueor','fontaine','arche','parterre','haie','cloture','pont','canal','riviere','ecluse','allee','gazon','bassin','monument']],['Merveilles',['phare','horloge','cathedrale','colisee','chateau']]];
 let CATS=CATS0;const refreshCats=()=>{CATS=[...CATS0,['Armée',['caserne','camp','armurerie','toursorts','hopital']],['Défense',['tour','canon','mortier','tourmage','baliste','dca','rempart','bombe','ressort']]];if(cat>=CATS.length)cat=0};
 let cat=0;
@@ -1578,7 +1619,7 @@ const batchG=new THREE.Group();scene.add(batchG);const BATCH=new Map(),batchDirt
 const markB=b=>{if(b&&b.i!=null)batchDirty.add(chunkId(b.i))};
 function setSolo(b,on){b.solo=on;if(b.g)for(const c of b.g.children)if(c.userData.st)c.visible=on;markB(b)}
 function rebuildCell(id){const old=BATCH.get(id);if(old)for(const m of old){batchG.remove(m);m.geometry.dispose()}
-  const by=new Map();for(const b of blds){if(!b.g||chunkId(b.i)!==id||b.hid)continue;if(b.solo){for(const c of b.g.children)if(c.userData.st)c.visible=true;continue}
+  const by=new Map();for(const b of blds){if(!b.g||chunkId(b.i)!==id||b.hid||b.stash)continue;if(b.solo){for(const c of b.g.children)if(c.userData.st)c.visible=true;continue}
     b.g.updateMatrixWorld(true);for(const c of b.g.children)if(c.isMesh&&c.userData.st){const bm=batchMat(c.material);if(!by.has(bm))by.set(bm,[]);by.get(bm).push({g:c.geometry.clone().applyMatrix4(c.matrixWorld),c:bm===c.material?null:c.material.color});c.visible=false}}
   const list=[];for(const[m,gs]of by){const me=new THREE.Mesh(mergeCol(gs,m.vertexColors),m);for(const x of gs)x.g.dispose();me.castShadow=true;me.receiveShadow=true;me.matrixAutoUpdate=false;batchG.add(me);list.push(me)}
   if(list.length)BATCH.set(id,list);else BATCH.delete(id)}
@@ -1613,6 +1654,7 @@ function finish(b){const wasBuild=b.state==='build';if(b.t==='monument'&&!stats.
   else{b.state='up';b.tt=b.tl=DEF[b.t].time(b.l+1)}panelSig=''}
 function waterDir(i){const x=kx(i),z=kz(i);for(const[dx,dz]of[[0,1],[1,0],[0,-1],[-1,0]])if(isWaterK(key(x+dx,z+dz)))return Math.atan2(dx,dz);return null}
 function tryPlace(i,quiet){
+  if(EDIT)return editPlace(i,quiet);
   const t=buildType,d=DEF[t];
   const TT=tilesOf(t,i);
   if(OVL[t]){if(bioK(i)==='eau'&&!(occ.get(i)&&occ.get(i).t==='pont'))return quiet?0:toast("Pas de décoration sur l'eau",1);if(!ovlBase(i))return quiet?0:toast('Les décorations se posent sur les routes, les places ou l’herbe',1);
@@ -2017,7 +2059,7 @@ function updateCards(){const h=hallL();document.querySelectorAll('.card').forEac
 
 let sel=null,panelSig='';
 const mkSell=(b,r)=>Math.round(Math.min(120,35+2*b.l)*(PRICE[r]||1)),mkBuy=(b,r)=>Math.round(Math.max(80,170-2*b.l)*(PRICE[r]||1));
-function select(b){sel=b;panelSig='';if(b||selV){selV=null;follow=false}{const sz=b&&DEF[b.t].wonder?3:b&&OVL[b.t]?.45:1;selBox.scale.set(sz,1,sz)}if(ring){scene.remove(ring);ring=null}
+function select(b){if(EDIT&&b&&!b.stash&&editable(b)){stashB(b);edBar();sfx('click');return}sel=b;panelSig='';if(b||selV){selV=null;follow=false}{const sz=b&&DEF[b.t].wonder?3:b&&OVL[b.t]?.45:1;selBox.scale.set(sz,1,sz)}if(ring){scene.remove(ring);ring=null}
   if(b&&b.t==='tour'){const r=4+.4*Math.max(1,b.l);ring=new THREE.Mesh(new THREE.RingGeometry(r-.06,r,64),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide,depthWrite:false,depthTest:false,toneMapped:false}));ring.rotation.x=-Math.PI/2;ring.renderOrder=6;ring.position.set(wx(b.i),tileH(b.i)+.15,wz(b.i));scene.add(ring)}
   renderPanel()}
 function statLines(t,l,i){const d=DEF[t],a=[];
@@ -2087,7 +2129,7 @@ function ask(title,text,btns){$('mbox').classList.remove('wide');dashOpen=false;
 function closeModal(){$('modal').hidden=true;dashOpen=false;$('mbox').classList.remove('wide')}
 let shadows=true;
 $('menuBtn').addEventListener('click',()=>{$('mbox').classList.remove('wide');ask('Menu',`${esc(vname)} · Monde n°${seed} · Jour ${Math.floor(time/DAY)+1} · ${blds.length} bâtiments.<br><small>Sauvegarde automatique ${lastSave?`il y a ${Math.max(1,Math.round((Date.now()-lastSave)/1000))} s`:'active'}.</small>`,
-  [['Reprendre','gold'],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],[fbUser?'Mon compte':'Compte','blue',openAccount],['Classement','blue',openRanking],['Clan','blue',openClan],['Plans de quartier','blue',openPlans],['Quêtes du jour','blue',openQuests],['Collection','blue',openCollection],...(cnt('chateau')?[[`Prestige ${presL()?'('+presL()+')':''}`,'gold',openPrestige]]:[]),...(advAny()||cnt('caserne')?[['Aventure','blue',openAdv]]:[]),...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
+  [['Reprendre','gold'],['Aménager le village','gold',enterEdit],['Style du village','blue',()=>chooseTheme('Style du village',t=>{setTheme(t);save();toast(`Style « ${THEMES[t].n} » appliqué`)})],['Tutoriel','blue',startTuto],['Sauvegardes','blue',openSaves],[fbUser?'Mon compte':'Compte','blue',openAccount],['Classement','blue',openRanking],['Clan','blue',openClan],['Plans de quartier','blue',openPlans],['Quêtes du jour','blue',openQuests],['Collection','blue',openCollection],...(cnt('chateau')?[[`Prestige ${presL()?'('+presL()+')':''}`,'gold',openPrestige]]:[]),...(advAny()||cnt('caserne')?[['Aventure','blue',openAdv]]:[]),...(isStandalone()?[]:[[isMobile?'Ajouter au téléphone':'Raccourci sur le bureau','',installGame]]),['Plein écran','dark',toggleFS],[shadows?'Ombres : oui':'Ombres : non','dark',()=>{shadows=!shadows;sun.castShadow=shadows}],['Options','dark',openOptions],['Nouveau monde','red',confirmNew]])});
 async function openClan(){const m=$('mbox');m.classList.add('wide');dashOpen=false;$('modal').hidden=false;const head=`<button class="x" id="dashX">×</button><h2>Clan</h2>`;
   if(inFrame()||!fbOn()){m.innerHTML=head+'<p>Les clans s’activeront en même temps que les comptes.</p>';m.onclick=e=>{if(e.target.closest('#dashX'))closeModal()};return}
   if(!fbUser){m.innerHTML=head+'<p>Connecte-toi à ton compte pour rejoindre un clan.</p><div class="tbtns"><button class="btn gold" data-a="acct">Se connecter</button></div>';m.onclick=e=>{if(e.target.closest('#dashX'))closeModal();if(e.target.closest('[data-a=acct]'))openAccount()};return}
@@ -2330,7 +2372,7 @@ function tilesOf(t,i){const r=sizeOf(t);if(!r)return[i];const a=[];for(let dz=-r
 /* ---------- annuler ---------- */
 const undoStack=[];let undoGroup=null;
 function pushUndo(e){if(undoGroup){undoGroup.push(e);return}undoStack.push(e);if(undoStack.length>40)undoStack.shift()}
-function doUndo(){const e=undoStack.pop();if(!e)return toast('Rien à annuler');undoOne(e,true);sfx('click')}
+function doUndo(){if(EDIT)return;const e=undoStack.pop();if(!e)return toast('Rien à annuler');undoOne(e,true);sfx('click')}
 function undoOne(e,say){
   if(e.type==='group'){for(const x of e.list.slice().reverse())undoOne(x,false);if(say)toast(`Annulé : ${e.list.length} pose(s)`);return}
   if(e.type==='place'){if(blds.includes(e.b)){for(const k of tilesOf(e.b.t,e.b.i))dirtyCh.add(chunkId(k));removeBuilding(e.b);gain(e.cost);if(say)toast(`Annulé : construction de ${DEF[e.b.t].n}`)}return}
@@ -2958,9 +3000,9 @@ let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;co
   for(const m of b.spin){if(m.userData.spin==='bob'){if(m.userData.y0==null)m.userData.y0=m.position.y;m.position.y=m.userData.y0+Math.sin(t*2+b.id)*.012;m.rotation.z=Math.sin(t*1.6+b.id)*.06}else if(m.userData.spin==='beam')m.rotateY(dt*1.1);else if(m.userData.spin==='wheel')m.rotateY(dt*1.6);else m.rotateY(dt*14)}}}
 
 /* ---------- save / load ---------- */
-function save(){if(!playing)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
+function save(){if(!playing||EDIT)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
-function clearWorld(){ovl.clear();FOG=null;fogSig='';fogMesh.count=0;for(const e of explorers)scene.remove(e.g);explorers.length=0;for(const[,p]of plaques)scene.remove(p.m);plaques.clear();for(const[,sh]of ships)scene.remove(sh.g);ships.clear();cfSig='x';if(visitor){scene.remove(visitor.g);visitor=null}festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
+function clearWorld(){ovl.clear();if(EDIT){EDIT=null;document.body.classList.remove('editing');const e=$('editBar');if(e)e.hidden=true}FOG=null;fogSig='';fogMesh.count=0;for(const e of explorers)scene.remove(e.g);explorers.length=0;for(const[,p]of plaques)scene.remove(p.m);plaques.clear();for(const[,sh]of ships)scene.remove(sh.g);ships.clear();cfSig='x';if(visitor){scene.remove(visitor.g);visitor=null}festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
@@ -3116,7 +3158,8 @@ const TUTO=[
   {t:'Exploration et ruines',x:'Au-delà de ton village, le monde est caché sous le <b>brouillard</b>. Construis la <b>Guilde des explorateurs</b> (Services) : ses explorateurs partent dans le brouillard et le dévoilent zone par zone. Ils trouvent des coffres, des objets rares et des <b>bâtiments abandonnés</b> (tour de guet, vieux moulin, chapelle, manoir, temple). Touche une ruine puis <b>Restaurer</b> : chacune a son bienfait et ajoute +3 % de production au village.'},
   {t:'Expéditions, monument et feu de camp',x:'Le <b>Port marchand</b> propose des <b>expéditions</b> vers des îles plus ou moins lointaines, qui rapportent des ressources et parfois un objet rare. Le <b>Monument du maire</b> (Décor) porte ton nom et passe du bronze à l’argent, à l’or, au marbre puis à la légende avec le score du village. Tes troupes formées se reposent visiblement autour du <b>Feu de camp</b>.'},
   {t:'Jardins et parcs',x:'Dans Décor, dessine tes parcs en glissant le doigt : <b>Allées de jardin</b> bordées de buis, <b>Pelouses</b> tondues en bandes et <b>Bassins</b> à nénuphars. Les bordures se raccordent toutes seules, et chaque pièce ajoute un peu de bonheur.'},
-  {s:'#advBtn',t:'Carte de la vallée et défis',x:'Dans l’Aventure, la <b>carte de la vallée</b> montre les villages de chaque région le long d’un chemin : touche un village ouvert pour l’attaquer, et change de région avec les flèches. Les <b>défis du jour</b> (archères seulement, en moins de 60 s, sans magie ni héros, 3 étoiles) rapportent un coffre chacun.'}
+  {s:'#advBtn',t:'Carte de la vallée et défis',x:'Dans l’Aventure, la <b>carte de la vallée</b> montre les villages de chaque région le long d’un chemin : touche un village ouvert pour l’attaquer, et change de région avec les flèches. Les <b>défis du jour</b> (archères seulement, en moins de 60 s, sans magie ni héros, 3 étoiles) rapportent un coffre chacun.'},
+  {s:'#menuBtn',t:'Mode aménagement',x:'Dans le menu, <b>Aménager le village</b> arrête le temps et ouvre la réserve en bas de l’écran. <b>Tout ranger</b> vide la carte pour repartir de zéro, comme dans Clash of Clans : repose ensuite chaque bâtiment gratuitement depuis la réserve (glisse pour les routes, murs et jardins). Touche un bâtiment posé pour le remettre en réserve. <b>Annuler</b> remet tout comme avant, <b>Terminer</b> valide ton nouveau plan (ce qui reste en réserve est replacé automatiquement).'}
 ];
 let tutoI=-1;
 function startTuto(){tutoI=0;$('tuto').hidden=false;showTuto()}
@@ -3141,7 +3184,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=44;let updShown=false;
+const GAME_VERSION=45;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -3175,7 +3218,7 @@ function adaptQuality(dt){fAcc+=dt;fN++;if(fAcc<2.5)return;const fps=fN/fAcc;fAc
   if(fps<42&&dpr>.75){dpr=Math.max(.75,dpr-.25);renderer.setPixelRatio(dpr);resize()}else if(fps>57&&dpr<DPR_MAX){dpr=Math.min(DPR_MAX,dpr+.25);renderer.setPixelRatio(dpr);resize()}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;adaptQuality(dt);if(document.hidden)return;
   if(BAT){battleTick(dt);batCam();if((frameN++&3)===0)renderer.shadowMap.needsUpdate=true;renderer.render(BAT.sc,BAT.cam);return}
-  const gdt=dt*speed;if(playing)gameTick(gdt);else yaw+=dt*.05;
+  const gdt=dt*speed;if(playing&&!EDIT)gameTick(gdt);else yaw+=dt*.05;
   keysTick(dt);updateCamera(dt);dayVisual(now);
   updateChunks(false);
   if(hoverDirty&&playing){hoverDirty=false;hover(hoverX,hoverY)}
