@@ -82,3 +82,10 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 ## Mises à jour
 
 À chaque nouvelle version, le numéro dans `version.json` augmente (en même temps que `GAME_VERSION` dans `index.html`). Les joueurs, y compris ceux qui ont installé le raccourci, voient alors un écran « Nouvelle version » et doivent mettre à jour pour continuer. Leur partie est conservée.
+
+## Version 31
+- Combat : Tour des sorts (Soin, Foudre, Rage), pièges (bombes, ressorts) chez l'ennemi et chez toi, 3 héros, boss de la semaine, rediffusions des 5 dernières attaques.
+- Les pillards saccagent les bâtiments sur leur passage.
+- Village : fêtes de Noël, Halloween et des moissons, métiers visibles, marché aux prix variables, crues et sécheresses.
+- Confort : mini-carte, plans de quartier, graphiques dans le tableau de bord, notifications.
+- Avec les comptes (Firebase) : attaques d'autres joueurs et clans.
