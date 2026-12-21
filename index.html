@@ -2081,21 +2081,35 @@ function deployAt(x,z){const B=BAT;if(!B||B.ended||!B.sel)return;
   const left=(army[B.sel]||0);if(left<=0)return;army[B.sel]--;B.used[B.sel]=(B.used[B.sel]||0)+1;const T=TROOPS[B.sel],f=lvF(tLvl(B.sel));
   spawnUnit(B.sel,x+(Math.random()-.5)*.3,z+(Math.random()-.5)*.3,{hp:T.hp*f,dps:T.dps*f,spd:T.spd,rng:T.rng,boom:T.boom?T.boom*f:0});renderBatHUD()}
 let toastT0=0;const toastOnce=m=>{if(performance.now()-toastT0>2500){toastT0=performance.now();toast(m,1)}};
-function spawnUnit(t,x,z,o){const g=troopModel(t);g.position.set(x,0,z);BAT.sc.add(g);const T=TROOPS[t]||{};BAT.units.push({t,x,z,g,hp:o.hp,max:o.hp,dps:o.dps,spd:o.spd,rng:o.rng,boom:o.boom||0,air:!!T.air,pref:T.pref,splash:T.splash||0,cd:0,tgt:null,ph:Math.random()*6});burst2(x,.2,z,'#e8dcb8',6)}
+function spawnUnit(t,x,z,o){const g=troopModel(t);const wp=[];g.traverse(m=>{if(m.isMesh&&(m.geometry===VG.spear||m.geometry===VG.tip))wp.push(m)});g.userData.wp=wp;g.position.set(x,0,z);BAT.sc.add(g);const T=TROOPS[t]||{};BAT.units.push({t,x,z,g,hp:o.hp,max:o.hp,dps:o.dps,spd:o.spd,rng:o.rng,boom:o.boom||0,air:!!T.air,pref:T.pref,splash:T.splash||0,cd:0,tgt:null,ph:Math.random()*6});burst2(x,.2,z,'#e8dcb8',6)}
 function burst2(x,y,z,c,n){for(let k=0;k<n;k++){const m=new THREE.Mesh(GEO.particle,cm(c));m.position.set(x,y,z);BAT.sc.add(m);BAT.fxp.push({m,vx:(Math.random()-.5)*2.5,vy:1+Math.random()*2,vz:(Math.random()-.5)*2.5,l:.6})}}
 function shot(from,to,c,dur,onHit,arc=.6){const m=new THREE.Mesh(GEO.particle,cm(c));m.scale.setScalar(2.2);BAT.sc.add(m);BAT.shots.push({m,sx:from.x,sy:from.y,sz:from.z,to,t:0,dur,onHit,arc})}
-function hitBld(b,d){if(b.hp<=0)return;b.hp-=d;if(b.hp<=0){b.hp=0;b.g.visible=false;const r=new THREE.Mesh(boxG,cm('#5a5048'));r.scale.set(.8,.12,.8);r.position.set(b.x,.06,b.z);BAT.sc.add(r);burst2(b.x,.5,b.z,'#8a7a6a',14);
+function hitBld(b,d){if(b.hp<=0)return;b.hp-=d;b.hitT=.18;if(!b.bar)bldBar(b);if(b.hp<=0){b.hp=0;b.g.visible=false;const r=new THREE.Mesh(boxG,cm('#5a5048'));r.scale.set(.8,.12,.8);r.position.set(b.x,.06,b.z);BAT.sc.add(r);burst2(b.x,.5,b.z,'#8a7a6a',14);
   if(b.t!=='rempart'){BAT.dead++;if(b.t==='hall')BAT.hallDown=true}sfx('build')}}
 function hitUnit(u,d){u.hp-=d;if(u.hp<=0&&BAT.units.includes(u)){BAT.sc.remove(u.g);BAT.units.splice(BAT.units.indexOf(u),1);burst2(u.x,.3,u.z,'#7a2a22',8)}}
 function pickTarget(u){const A=batAlive();let pool=A.filter(b=>b.t!=='rempart');if(u.pref==='def'){const d=pool.filter(b=>b.ds);if(d.length)pool=d}if(u.pref==='wall'){const w=A.filter(b=>b.t==='rempart');if(w.length)pool=w}
   let best=null,bd=1e9;for(const b of pool){const d=Math.hypot(b.x-u.x,b.z-u.z);if(d<bd){bd=d;best=b}}return best}
+function bldBar(b){const c=document.createElement('canvas');c.width=128;c.height=22;const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthTest:false,toneMapped:false,sizeAttenuation:false}));sp.renderOrder=8;const w=b.t==='rempart'?.055:b.t==='hall'?.12:.085;sp.scale.set(w,w*22/128,1);
+  sp.position.set(b.x,(b.h||1)*(b.t==='hall'?1.35:1)+.35,b.z);BAT.sc.add(sp);b.bar={sp,c,t,disp:1,drawn:-1}}
+function drawBldBar(b){const B=b.bar,now=Math.max(0,b.hp/b.max),g=B.c.getContext('2d');g.clearRect(0,0,128,22);g.fillStyle='#120c07';g.fillRect(0,0,128,22);g.fillStyle='#3b2d20';g.fillRect(3,3,122,16);
+  g.fillStyle='#ffe08a';g.fillRect(3,3,122*B.disp,16);g.fillStyle=now>.6?'#5fd13a':now>.3?'#f0c030':'#e8483a';g.fillRect(3,3,122*now,16);g.fillStyle='rgba(255,255,255,.3)';g.fillRect(3,3,122*now,5);B.t.needsUpdate=true;B.drawn=B.disp}
+function barsTick(dt){for(const b of BAT.V.B){if(b.hitT>0){b.hitT-=dt;const k=b.hitT>0?b.hitT/.18:0;b.g.position.x=b.x+(Math.random()-.5)*.06*k;b.g.position.z=b.z+(Math.random()-.5)*.06*k;const s0=b.t==='hall'?1.35:1;b.g.scale.setScalar(s0*(1-.03*k))}
+  const B=b.bar;if(!B)continue;const now=Math.max(0,b.hp/b.max);B.disp=Math.max(now,B.disp-dt*.45);if(Math.abs(B.disp-B.drawn)>.004||B.drawn<0)drawBldBar(b);
+  if(b.hp<=0&&B.disp<=now+.001){BAT.sc.remove(B.sp);B.t.dispose();b.bar=null}}}
+function unitAnim(u,dt){if(!(u.atk>0))return;u.atk-=dt;const p=clamp(1-u.atk/.4,0,1),k=Math.sin(p*Math.PI),melee=u.rng<1.5,ry=u.g.rotation.y,fx=Math.sin(ry),fz=Math.cos(ry);
+  const lunge=melee?(u.t==='geant'?.18:u.t==='cavalier'?.2:.13):-.05;u.g.position.x=u.x+fx*k*lunge;u.g.position.z=u.z+fz*k*lunge;
+  const body=u.g.userData.wl?null:u.g;if(body&&u.t!=='cavalier')body.rotation.x=k*(melee?.4:-.18);
+  for(const m of u.g.userData.wp||[])m.rotation.x=melee?-k*1.4:k*.5;
+  if(u.g.userData.wl){u.g.rotation.x=k*.25;const f=k*1.1;u.g.userData.wl.rotation.z=f;u.g.userData.wr.rotation.z=-f}
+  if(u.atk<=0){u.g.rotation.x=0;for(const m of u.g.userData.wp||[])m.rotation.x=0;u.g.position.x=u.x;u.g.position.z=u.z}}
 function battleTick(dt){const B=BAT;if(B.ended)return;B.t-=dt;
   for(const u of B.units.slice()){if(!B.units.includes(u))continue;if(!u.tgt||u.tgt.hp<=0)u.tgt=pickTarget(u);const b=u.tgt;if(!b)continue;
     const dx=b.x-u.x,dz=b.z-u.z,d=Math.hypot(dx,dz),reach=u.rng+(b.t==='hall'?.9:.5);u.g.rotation.y=Math.atan2(dx,dz);
     if(d>reach){let nx=u.x+dx/d*u.spd*dt,nz=u.z+dz/d*u.spd*dt;if(!u.air){const w=B.V.B.find(o=>o.t==='rempart'&&o.hp>0&&Math.abs(o.x-nx)<.5&&Math.abs(o.z-nz)<.5);if(w&&w!==b){u.tgt=w;continue}}
       u.x=nx;u.z=nz;u.ph+=dt*10;u.g.position.set(u.x,(u.air?0:Math.abs(Math.sin(u.ph))*.04),u.z);if(u.g.userData.wl){const f=Math.sin(u.ph)*.5;u.g.userData.wl.rotation.z=f;u.g.userData.wr.rotation.z=-f}}
     else{if(u.boom){hitBld(b,u.boom*(b.t==='rempart'?TROOPS.sapeur.wallX:1));burst2(u.x,.4,u.z,'#ffb030',16);hitUnit(u,1e9);continue}
-      u.cd-=dt;if(u.cd<=0){u.cd=.9;const dmg=u.dps*.9;if(u.rng>1.5){const tgt={x:b.x,y:.5,z:b.z};shot({x:u.x,y:u.air?1.2:.4,z:u.z},tgt,u.t==='mage'||u.t==='dragon'?'#ffb040':'#e8dcc0',.35,()=>{if(u.splash){for(const o of batAlive())if(Math.hypot(o.x-b.x,o.z-b.z)<u.splash+.3)hitBld(o,dmg*(o===b?1:.5))}else hitBld(b,dmg)})}else hitBld(b,dmg)}}}
+      u.cd-=dt;if(u.cd<=0){u.cd=.9;u.atk=.4;u.g.rotation.y=Math.atan2(b.x-u.x,b.z-u.z);const dmg=u.dps*.9;if(u.rng>1.5){const tgt={x:b.x,y:.5,z:b.z};shot({x:u.x,y:u.air?1.2:.4,z:u.z},tgt,u.t==='mage'||u.t==='dragon'?'#ffb040':'#e8dcc0',.35,()=>{if(u.splash){for(const o of batAlive())if(Math.hypot(o.x-b.x,o.z-b.z)<u.splash+.3)hitBld(o,dmg*(o===b?1:.5))}else hitBld(b,dmg)})}else hitBld(b,dmg)}}}
   for(const b of B.V.B){if(!b.ds||b.hp<=0)continue;b.cd-=dt;if(b.cd>0)continue;const s=b.ds;let best=null,bd=s.rng;
     for(const u of B.units){if(u.air&&!s.air)continue;if(!u.air&&!s.gr)continue;const d=Math.hypot(u.x-b.x,u.z-b.z);if(d<bd&&d>=(s.min||0)){bd=d;best=u}}
     if(best){b.cd=s.cd;const dmg=s.dmg*lvF(B.V.L)*B.V.D,tgt=best,tp={x:tgt.x,y:tgt.air?1.2:.3,z:tgt.z};const col=b.t==='canon'||b.t==='mortier'?'#2a2a2a':b.t==='tourmage'?'#9fe4ff':'#f0e0b0';
@@ -2104,7 +2118,7 @@ function battleTick(dt){const B=BAT;if(B.ended)return;B.t-=dt;
   for(const p of B.fxp.slice()){p.l-=dt;p.vy-=8*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.l<=0){B.sc.remove(p.m);B.fxp.splice(B.fxp.indexOf(p),1)}}
   const pct=Math.round(B.dead/B.total*100),left=TK.some(t=>(army[t]||0)>0)||(adv&&!B.heroUsed&&B.sel!==undefined&&false);
   if(pct>=100||B.t<=0||(!B.units.length&&!TK.some(t=>(army[t]||0)>0)&&(B.heroUsed||!adv)&&Object.keys(B.used).length+(B.heroUsed?1:0)>0))endBattle();
-  batHudTick()}
+  for(const u of B.units)unitAnim(u,dt);barsTick(dt);batHudTick()}
 function stars(){const B=BAT,p=B.dead/B.total;return (p>=.5?1:0)+(B.hallDown?1:0)+(p>=1?1:0)}
 function endBattle(){const B=BAT;if(B.ended)return;B.ended=true;const n=B.V.n,st=stars(),pct=Math.round(B.dead/B.total*100),prev=camp.stars[n]||0;
   const L=lootOf(n),f=pct/100*(prev?.35:1),loot={};for(const k in L)loot[k]=Math.round(L[k]*f);if(st>prev){const bonus=Math.round(L.or*.5*(st-prev));loot.or+=bonus}gain(loot);
@@ -2337,7 +2351,7 @@ const TUTO=[
   {s:'#cats',t:'Un village qui grandit',x:'Plus ton Hôtel de ville monte (jusqu’au niveau 50), plus tu peux construire de bâtiments, et de nouveaux apparaissent : <b>Rucher</b>, <b>Vignoble</b>, <b>Auberge</b>, <b>Menuiserie</b>, <b>Tuilerie</b>, <b>Banque</b> (stockage d’or), <b>Thermes</b>, <b>Manoir</b>, <b>Théâtre</b>, <b>Université</b>… Tu construis dans ton <b>territoire</b> (limite en pointillés) : agrandis-le depuis la fiche de l’Hôtel de ville. Plus loin se cachent des <b>ressources rares</b>.'},
   {s:'#cats',t:'Les 5 merveilles',x:'L’onglet <b>Merveilles</b> contient 5 grands monuments sur 3×3 cases, à bâtir <b>l’un après l’autre</b> : Grand phare (HDV 10), Tour de l’horloge (HDV 20), Cathédrale (HDV 30), Colisée (HDV 40) et Château royal (HDV 50). Pour chacune, il faut aussi avoir <b>fini toutes les améliorations</b> permises par ce niveau d’HDV. Chaque merveille ouvre aussi une région du <b>mode Aventure</b>.'},
   {s:'#cats',t:'Ton armée',x:'L’onglet <b>Armée</b> contient la <b>Caserne</b> (entraîne les troupes : soldats, archères, géants, sapeurs, cavaliers, mages, dragons), le <b>Feu de camp</b> (chaque niveau ajoute de la place pour tes troupes) et l’<b>Armurerie</b> (améliore les points de vie et les dégâts de chaque troupe).'},
-  {s:'#advBtn',t:'La campagne',x:'Avec le bouton <b>épée</b>, attaque des villages ennemis de plus en plus défendus : <b>600 niveaux</b>, en chapitres de 100 que tes merveilles débloquent. Touche le terrain autour du village pour déployer tes troupes (reste appuyé pour en poser plusieurs), fais pivoter la vue en glissant. Détruis 50 % du village, son Hôtel de ville et tout le reste pour gagner jusqu’à <b>3 étoiles</b> et un gros butin.'},
+  {s:'#advBtn',t:'La campagne',x:'Avec le bouton <b>épée</b>, attaque des villages ennemis de plus en plus défendus : <b>600 niveaux</b>, en chapitres de 100 que tes merveilles débloquent. Touche le terrain autour du village pour déployer tes troupes (reste appuyé pour en poser plusieurs), fais pivoter la vue en glissant. Tes troupes frappent, tirent et chargent sous tes yeux, et une barre de vie au-dessus de chaque bâtiment touché descend au fil des coups. Détruis 50 % du village, son Hôtel de ville et tout le reste pour gagner jusqu’à <b>3 étoiles</b> et un gros butin.'},
   {s:'#cats',t:'Défendre ton village',x:'Des <b>pillards</b> attaquent ton village de temps en temps (désactivable dans les options). L’onglet <b>Défense</b> propose la <b>tour d’archers</b>, le <b>canon</b>, le <b>mortier</b> (dégâts de zone), la <b>tour de mage</b>, la <b>baliste</b> et les <b>remparts</b>, qui ralentissent les pillards et réduisent le pillage.'},
   {s:'#advBtn',t:'Le mode Aventure',x:'Dès le Grand phare, le bouton <b>épée</b> apparaît. Ton <b>héros</b> part en expédition dans les régions ouvertes par tes merveilles (5 étapes par région, avec un boss à la fin). Les expéditions coûtent de la nourriture et durent quelques minutes. Elles rapportent de l’or et de l’expérience, et chaque boss vaincu donne une <b>relique</b> qui renforce tout ton village. Entraîne l’épée, l’armure et le talent du héros pour réussir les étapes difficiles.'},
   {s:'#undoBtn',t:'Annuler',x:()=>`Une erreur ? Ce bouton ${MOB?'':'(ou <b>Ctrl+Z</b>) '}annule la dernière action : construction, démolition, déplacement, rotation ou amélioration lancée.`},
@@ -2369,7 +2383,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=29;let updShown=false;
+const GAME_VERSION=30;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
