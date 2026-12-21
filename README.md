@@ -116,3 +116,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 39
 - Raids plus espacés : environ toutes les 8 à 11 minutes (au lieu de 5 à 7), premier raid après 6 minutes.
+
+## Version 40
+- Raids plus espacés : 13 à 18 minutes entre deux raids, 10 minutes avant le premier.

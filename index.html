@@ -2509,7 +2509,7 @@ function gameTick(dt){
   else if(R.nourriture<=0)pop=Math.max(1,pop-.12*dt);
   if(pop>pc)pop=Math.max(pc,pop-.5*dt);
   for(const k of RES)R[k]=Math.min(capK(k),R[k]);
-  if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=480+Math.random()*180}}
+  if(settings.raids&&!raidActive&&hallL()>=2){raidT-=dt;if(raidT<=0){spawnRaid();raidT=780+Math.random()*300}}
   updateRaid(dt);ageTick(dt);advTick(dt);warTick(dt);spellTick(dt);priceTick(dt);catTick(dt);histTick(dt);weatherTick(dt);eventTick(dt);fireTick(dt);caravanTick(dt);achTick(dt);nbT-=dt;if(nbT<=0){nbT=3;nbRefresh()}
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&!ovl.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
@@ -2554,7 +2554,7 @@ function clearWorld(){ovl.clear();festKey='';drought=0;for(const b of blds)if(b.
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
-  R={or:250,bois:300,pierre:150,nourriture:200};pop=3;vname='Mon village';time=DAY*.06;raidT=360;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;adv=null;PENDV=[];army={};trainQ=[];research={};resQ=null;camp={stars:[],best:0};spells={};spellQ=[];
+  R={or:250,bois:300,pierre:150,nourriture:200};pop=3;vname='Mon village';time=DAY*.06;raidT=600;wave=0;qi=0;stats={trees:0,raids:0,terr:12,ach:[]};evlog.length=0;undoStack.length=0;adv=null;PENDV=[];army={};trainQ=[];research={};resQ=null;camp={stars:[],best:0};spells={};spellQ=[];
   let best=key(0,0);
   search:for(let r=0;r<60;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dz))!==r)continue;if(bioAt(dx,dz)!=='plaine')continue;
     let ok=true;for(let a=-4;a<=4&&ok;a++)for(let b=-4;b<=4;b++)if(bioAt(dx+a,dz+b)==='eau'){ok=false;break}if(ok){best=key(dx,dz);break search}}
@@ -2721,7 +2721,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=39;let updShown=false;
+const GAME_VERSION=40;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
