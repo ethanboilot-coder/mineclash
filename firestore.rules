@@ -1,0 +1,65 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function connecte() { return request.auth != null; }
+    function moi(uid) { return request.auth != null && request.auth.uid == uid; }
+
+    // Parties : chaque joueur ne voit et ne modifie que la sienne
+    match /saves/{uid} { allow read, write: if moi(uid); }
+    match /lumibetes/{uid} { allow read, write: if moi(uid); }
+
+    // MineClash : classement et villages visibles par les joueurs connectes
+    match /ranking/{uid} {
+      allow read: if connecte();
+      allow delete: if moi(uid);
+      allow create, update: if moi(uid)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.score is number;
+    }
+    match /villages/{uid} {
+      allow read: if connecte();
+      allow delete: if moi(uid);
+      allow create, update: if moi(uid)
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60
+        && request.resource.data.score is number;
+    }
+
+    // MineClash : clans
+    match /clans/{clan} {
+      function membre() {
+        return connecte() && request.auth.uid in get(/databases/$(database)/documents/clans/$(clan)).data.members;
+      }
+      allow read: if connecte();
+      allow create: if connecte()
+        && request.resource.data.owner == request.auth.uid
+        && request.resource.data.members.keys().hasOnly([request.auth.uid])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40;
+      allow update: if connecte()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members'])
+        && request.resource.data.members.diff(resource.data.members).affectedKeys().hasOnly([request.auth.uid]);
+      allow delete: if connecte() && resource.data.owner == request.auth.uid;
+
+      match /msgs/{msg} {
+        allow read: if membre();
+        allow create: if membre()
+          && request.resource.data.text is string && request.resource.data.text.size() <= 300
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      }
+      match /req/{demande} {
+        allow read: if membre();
+        allow create: if membre() && request.resource.data.uid == request.auth.uid;
+        allow update: if membre()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['got']);
+      }
+    }
+
+    // MineClash : troupes envoyees par le clan
+    match /gifts/{uid} {
+      allow read, delete: if moi(uid);
+      allow create: if connecte() && request.resource.data.keys().size() == 1;
+      allow update: if connecte()
+        && request.resource.data.diff(resource.data).affectedKeys().size() == 1;
+    }
+  }
+}

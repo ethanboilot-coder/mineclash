@@ -2468,7 +2468,7 @@ async function openRanking(){const m=$('mbox');m.classList.add('wide');dashOpen=
   if(inFrame()||!fbOn()){m.innerHTML=head+`<p>Le classement entre joueurs s’activera en même temps que les comptes${inFrame()?', sur le site du jeu':''}.</p>`;return}
   if(!fbUser){m.innerHTML=head+`<p>Connecte-toi à ton compte pour apparaître dans le classement et voir les autres villages.</p><div class="tbtns"><button class="btn gold" data-a="acct">Se connecter</button></div>`;return}
   m.innerHTML=head+'<p class="dnote">Chargement…</p>';await pushRank();
-  try{const q=await fb.db.collection('ranking').orderBy('score','desc').limit(50).get();let k=0;const rows=[];q.forEach(d=>{k++;const x=d.data(),me=d.id===fbUser.uid;rows.push(`<div class="drow" style="${me?'color:var(--gold)':''}"><span>${k}. ${esc(x.name||'Village')}</span><b>${fmt(x.score)} · HDV ${x.hall} · ${x.wonders} merv.</b></div>`)});
+  try{const q=await fb.db.collection('ranking').orderBy('score','desc').limit(50).get();let k=0;const rows=[];q.forEach(d=>{k++;const x=d.data(),me=d.id===fbUser.uid;rows.push(`<div class="drow" style="${me?'color:var(--gold)':''}"><span>${k}. ${esc(x.name||'Village')}</span><b>${fmt(+x.score||0)} · HDV ${+x.hall||0} · ${+x.wonders||0} merv.</b></div>`)});
     m.innerHTML=head+(rows.join('')||'<p>Personne pour le moment.</p>')}catch(e){m.innerHTML=head+'<p>Impossible de charger le classement.</p>'}}
 
 /* ---------- mode aventure ---------- */
@@ -2945,9 +2945,9 @@ async function clanHTML(){if(!fbUser)return `<p>Connecte-toi à ton compte pour 
   try{const d=await fb.db.collection('clans').doc(c).get();if(!d.exists){stats.clan=null;return clanHTML()}const x=d.data(),M=Object.entries(x.members||{}).sort((a,b)=>(b[1].stars||0)-(a[1].stars||0));
     const msgs=[];const mq=await fb.db.collection('clans').doc(c).collection('msgs').orderBy('at','desc').limit(15).get();mq.forEach(m=>msgs.push(m.data()));
     const rq=[];const rr=await fb.db.collection('clans').doc(c).collection('req').orderBy('at','desc').limit(10).get();rr.forEach(m=>rq.push([m.id,m.data()]));
-    const tot=M.reduce((a,[,m])=>a+(m.week===weekId()?m.stars||0:0),0);
-    return `<h3>Clan ${esc(x.name)} · ${tot} ★ cette semaine</h3><p class="dnote">Guerre des clans : chaque étoile gagnée cette semaine compte pour ton clan.</p>${M.map(([u,m])=>`<div class="drow"><span>${esc(m.name)}${u===fbUser.uid?' (toi)':''}</span><b>${m.week===weekId()?m.stars||0:0} ★ · score ${fmt(m.score||0)}</b></div>`).join('')}
-      <h3>Demandes de troupes</h3><div class="tbtns"><button class="btn" data-creq="1">Demander des troupes</button></div>${rq.map(([id,r])=>`<div class="drow"><span>${esc(r.name)} : ${r.got||0}/${r.need} place(s)</span>${r.uid!==fbUser.uid&&(r.got||0)<r.need?TK.filter(t=>(army[t]||0)>0).slice(0,3).map(t=>`<button class="btn dark" data-don="${id}" data-t="${t}" data-u="${r.uid}">Donner ${TROOPS[t].ic}</button>`).join(''):''}</div>`).join('')||'<p class="dnote">Aucune demande.</p>'}
+    const tot=M.reduce((a,[,m])=>a+(m.week===weekId()?+m.stars||0:0),0);
+    return `<h3>Clan ${esc(x.name)} · ${tot} ★ cette semaine</h3><p class="dnote">Guerre des clans : chaque étoile gagnée cette semaine compte pour ton clan.</p>${M.map(([u,m])=>`<div class="drow"><span>${esc(m.name)}${u===fbUser.uid?' (toi)':''}</span><b>${m.week===weekId()?+m.stars||0:0} ★ · score ${fmt(+m.score||0)}</b></div>`).join('')}
+      <h3>Demandes de troupes</h3><div class="tbtns"><button class="btn" data-creq="1">Demander des troupes</button></div>${rq.map(([id,r])=>`<div class="drow"><span>${esc(r.name)} : ${+r.got||0}/${+r.need||0} place(s)</span>${r.uid!==fbUser.uid&&(r.got||0)<r.need?TK.filter(t=>(army[t]||0)>0).slice(0,3).map(t=>`<button class="btn dark" data-don="${id}" data-t="${t}" data-u="${esc(r.uid)}">Donner ${TROOPS[t].ic}</button>`).join(''):''}</div>`).join('')||'<p class="dnote">Aucune demande.</p>'}
       <h3>Discussion</h3><div class="row"><input id="clanMsg" maxlength="140" placeholder="Écrire un message" style="flex:1;font:700 15px Nunito,sans-serif;padding:8px;border-radius:8px;border:2px solid #120c07"><button class="btn" data-cm="1">Envoyer</button></div>${msgs.map(m=>`<p style="margin:4px 0"><b>${esc(m.name)}</b> : ${esc(m.text)}</p>`).join('')}
       <div class="tbtns"><button class="btn red" data-cl="1">Quitter le clan</button></div>`}catch(e){return '<p>Impossible de charger le clan.</p>'}}
 async function clanAction(e,rerender){const db=fb.db,u=fbUser.uid,me={name:vname,score:villageScore(),stars:stats.weekW===weekId()?stats.weekStars||0:0,week:weekId()};
@@ -2984,7 +2984,7 @@ function gameTick(dt){
   regrowT-=dt;if(regrowT<=0){regrowT=8;for(let n=0;n<8;n++){const i=kAt(target.x+(Math.random()-.5)*40,target.z+(Math.random()-.5)*40),b=bioK(i);
     if((b==='foret'||b==='neige')&&!decorAt(i)&&!occ.has(i)&&!ovl.has(i)&&treesNear(i)>=1){setDecor(i,b==='foret'?1:2);break}}}
   saveT-=dt;if(saveT<=0){saveT=10;save()}
-  if(fbUser){cloudT-=dt;if(cloudT<=0){cloudT=60;cloudSave(true)}}}
+  if(fbUser){cloudT-=dt;if(cloudT<=0){cloudT=120;if(!cloudReady&&!syncAsked&&$('modal').hidden&&!BAT)syncOnLogin();else cloudSave(true)}}}
 const SKY={day:['#3f86d8','#bfe0f5'],dusk:['#3a4f8a','#f4a56c'],night:['#040a1a','#14223e']};
 const sk={};for(const k in SKY)sk[k]=SKY[k].map(c=>new THREE.Color(c));
 const cT=new THREE.Color(),cH=new THREE.Color(),cS=new THREE.Color();
@@ -3071,50 +3071,55 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMe
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const SITE='https://ethanboilot-coder.github.io/mineclash/',onSite=location.href.startsWith(SITE);
-/* ---------- comptes (Firebase : e-mail + mot de passe) ---------- */
-const FB={apiKey:'',authDomain:'',projectId:'',appId:''};
+/* ---------- comptes (Firebase : connexion avec GitHub) ---------- */
+// Configuration publique : l'accès aux données est protégé par firestore.rules
+const FB={apiKey:'AIzaSyCrFnaDhcFZLe3S7PxpWJzasWkr4KlAOe0',authDomain:'jeux-714a3.firebaseapp.com',projectId:'jeux-714a3',appId:'1:19745095853:web:c1c3de98311d8493c90624'};
+const FBP={github:true,google:false};   // google : à passer à true quand il est activé dans Firebase
 const fbOn=()=>!!FB.apiKey,inFrame=()=>!onSite&&window.top!==window.self;
-let fb=null,fbUser=null,fbLoading=null,cloudT=60,lastCloud=0,syncAsked=false;
+let fb=null,fbUser=null,fbLoading=null,cloudT=120,cloudN=0,lastCloud=0,syncAsked=false,cloudReady=false,cloudBusy=false;
 const loadScript=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 function fbInit(){if(!fbOn())return Promise.reject(new Error('off'));if(!fbLoading)fbLoading=(async()=>{const V='https://www.gstatic.com/firebasejs/10.12.2/';
   await loadScript(V+'firebase-app-compat.js');await Promise.all([loadScript(V+'firebase-auth-compat.js'),loadScript(V+'firebase-firestore-compat.js')]);
   firebase.initializeApp(FB);fb={auth:firebase.auth(),db:firebase.firestore()};fb.auth.onAuthStateChanged(u=>{const was=fbUser;fbUser=u;try{u?localStorage.setItem('mc_acct','1'):localStorage.removeItem('mc_acct')}catch(_){}if(u&&!was)syncOnLogin();acctLabel()});return fb})().catch(e=>{fbLoading=null;throw e});return fbLoading}
 const cloudDoc=()=>fb.db.collection('saves').doc(fbUser.uid);
-function acctLabel(){const b=$('acctTitle');if(b)b.textContent=fbUser?'Compte : '+fbUser.email:'Se connecter'}
-async function cloudSave(quiet){if(!fbUser||!playing)return;try{const s=snapshot(),j=JSON.stringify(s);if(j.length>900000){if(!quiet)toast('Sauvegarde trop grosse pour le compte',1);return}
-  await cloudDoc().set({save:j,saved:s.saved,name:vname});lastCloud=Date.now();pushRank();pushVillage();syncClan();if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}}
+const acctName=()=>!fbUser?'':fbUser.displayName||((fbUser.providerData||[]).find(p=>p&&(p.displayName||p.email))||{}).displayName||fbUser.email||'joueur';
+function acctLabel(){const b=$('acctTitle');if(b)b.textContent=fbUser?'Compte : '+acctName():'Se connecter'}
+// dernière partie du compte vue par cet appareil : si le compte en contient une autre, elle vient d'un autre appareil
+const seenGet=()=>{try{return localStorage.getItem('mc_seen')||''}catch(_){return''}},seenKey=t=>fbUser.uid+':'+t,seenSet=t=>{try{localStorage.setItem('mc_seen',seenKey(t))}catch(_){}};
+const saveDesc=c=>`« ${esc(c.name||'Mon village')} », ${new Date(c.saved||0).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}`;
+function askCloud(cloud,local){cloudReady=false;const t=cloud.saved||0;
+  ask('Deux parties différentes',`<b>Sur ton compte :</b> ${saveDesc(cloud)}<br><b>Sur cet appareil :</b> ${saveDesc(local)}<br><br>Laquelle veux-tu garder ? L’autre sera remplacée.`,
+    [['Celle du compte','gold',()=>{seenSet(t);cloudReady=true;applySave(cloud,'Partie du compte chargée')}],['Celle de cet appareil','blue',()=>{seenSet(t);cloudReady=true;if(playing)cloudSave(false)}],['Décider plus tard','dark',()=>toast('Rien n’est enregistré sur ton compte en attendant. Choisis dans Menu → Compte.')]])}
+async function cloudSave(quiet){if(!fbUser||!playing||BAT||cloudBusy)return;if(!cloudReady){if(!quiet){syncAsked=false;return syncOnLogin()}return}
+  cloudBusy=true;try{const s=snapshot(),j=JSON.stringify(s);if(j.length>900000){if(!quiet)toast('Sauvegarde trop grosse pour le compte',1);return}
+  const d=await cloudDoc().get();if(d.exists&&seenGet()!==seenKey(d.data().saved)){askCloud(JSON.parse(d.data().save),s);return}
+  await cloudDoc().set({save:j,saved:s.saved,name:vname});seenSet(s.saved);lastCloud=Date.now();if(!quiet||cloudN++%3===0){pushRank();pushVillage();syncClan()}if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}finally{cloudBusy=false}}
 async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=await cloudDoc().get(),cloud=d.exists?JSON.parse(d.data().save):null,local=playing?snapshot():loadSave();
-  if(!cloud){if(playing)cloudSave(true);return}
-  if(!local||(cloud.saved||0)>(local.saved||0)+5000){const go=()=>applySave(cloud,'Partie du compte chargée');
-    if(!local)return go();ask('Partie plus récente sur ton compte',`Ton compte contient « ${esc(cloud.name||'Mon village')} », enregistrée le ${new Date(cloud.saved).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}. La charger sur cet appareil ?`,[['Charger','gold',go],['Garder celle de cet appareil','dark',()=>{if(playing)cloudSave(false)}]])}
-  else if(playing)cloudSave(true)}catch(e){toast('Impossible de lire la sauvegarde du compte',1)}}
-const AERR={'auth/invalid-email':'Adresse e-mail invalide.','auth/user-not-found':'Aucun compte avec cette adresse.','auth/wrong-password':'Mot de passe incorrect.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/invalid-login-credentials':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.','auth/missing-password':'Entre ton mot de passe.'};
+  if(!cloud){cloudReady=true;if(playing)cloudSave(true);return}
+  if(!local){seenSet(cloud.saved);cloudReady=true;return applySave(cloud,'Partie du compte chargée')}
+  if(seenGet()===seenKey(cloud.saved)){cloudReady=true;if(playing)cloudSave(true);return}
+  askCloud(cloud,local)}catch(e){syncAsked=false;toast('Impossible de lire la sauvegarde du compte',1)}}
+const AERR={'auth/popup-blocked':'Ton navigateur a bloqué la fenêtre de connexion : autorise-la, puis réessaie.','auth/popup-closed-by-user':'Connexion annulée.','auth/cancelled-popup-request':'Connexion annulée.','auth/user-cancelled':'Connexion annulée.','auth/account-exists-with-different-credential':'Cette adresse e-mail est déjà liée à une autre façon de te connecter : utilise celle de ta première connexion.','auth/operation-not-allowed':'Cette connexion n’est pas encore activée.','auth/unauthorized-domain':'La connexion fonctionne seulement sur le site du jeu.','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.'};
 function openAccount(){const m=$('mbox');m.classList.remove('wide');dashOpen=false;$('modal').hidden=false;
   if(inFrame()){m.innerHTML=`<h2>Compte</h2><p>Les comptes fonctionnent sur le site du jeu. Ouvre-le pour te connecter et retrouver ta partie sur tous tes appareils :</p><p><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">${SITE}</a></p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
   if(!fbOn()){m.innerHTML=`<h2>Compte</h2><p>Les comptes ne sont pas encore activés sur ce jeu. En attendant, utilise <b>Sauvegardes → Copier le code</b> pour transférer ta partie.</p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
   m.innerHTML=`<h2>Compte</h2><p class="dnote">Chargement…</p>`;
   fbInit().then(()=>acctForm()).catch(()=>{m.innerHTML=`<h2>Compte</h2><p>Impossible de joindre le service de comptes. Vérifie ta connexion Internet.</p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()}})}
-function acctForm(msg){const m=$('mbox'),IN='width:100%;font:700 16px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;margin:4px 0 8px';
-  if(fbUser){m.innerHTML=`<h2>Ton compte</h2><p>Connecté avec <b>${esc(fbUser.email)}</b>.<br><small>Ta partie est enregistrée sur ton compte toutes les minutes et quand tu quittes le jeu${lastCloud?` (dernière fois à ${new Date(lastCloud).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})`:''}. Connecte-toi avec le même compte sur un autre appareil pour la retrouver.</small></p>
+function acctForm(msg){const m=$('mbox');
+  if(fbUser){m.innerHTML=`<h2>Ton compte</h2><p>Connecté : <b>${esc(acctName())}</b>.<br><small>${cloudReady?'':'<b>Choisis d’abord quelle partie garder avec « Enregistrer maintenant ».</b> '}Ta partie est enregistrée sur ton compte toutes les 2 minutes et quand tu quittes le jeu${lastCloud?` (dernière fois à ${new Date(lastCloud).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})})`:''}. Connecte-toi avec le même compte sur un autre appareil pour la retrouver.</small></p>
     <div class="tbtns"><button class="btn gold" data-a="push">Enregistrer maintenant</button><button class="btn blue" data-a="pull">Charger la partie du compte</button><button class="btn dark" data-a="out">Se déconnecter</button><button class="btn dark" data-a="close">Fermer</button></div>`;
     m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='close')return closeModal();
-      if(k==='push'){if(!playing)return toast('Lance d’abord une partie',1);await cloudSave(false);acctForm()}
-      else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`« ${esc(c.name||'Mon village')} » remplacera la partie de cet appareil.`,[['Charger','gold',()=>applySave(c,'Partie du compte chargée')],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
-      else if(k==='out'){await cloudSave(true);await fb.auth.signOut();syncAsked=false;toast('Déconnecté');acctForm()}};return}
-  m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Connecte-toi pour retrouver ton village sur tous tes appareils (ordinateur, téléphone…).</p>
-    <form id="acF" style="text-align:left" autocomplete="on"><label style="font-size:13px;font-weight:800">Adresse e-mail<input id="acE" type="email" autocomplete="email" required style="${IN}"></label>
-    <label style="font-size:13px;font-weight:800">Mot de passe<input id="acP" type="password" autocomplete="current-password" minlength="6" required style="${IN}"></label>
-    <p id="acM" style="min-height:18px;font-size:13.5px;color:#ffb3a8;margin:0 0 8px">${msg||''}</p>
-    <div class="tbtns" style="margin-bottom:8px"><button class="btn gold" data-a="in" type="submit">Se connecter</button><button class="btn blue" data-a="up" type="button">Créer un compte</button></div>
-    <div class="tbtns"><button class="btn dark" data-a="reset" type="button">Mot de passe oublié</button><button class="btn dark" data-a="close" type="button">Fermer</button></div></form>`;
-  const f=$('acF'),E=$('acE'),P=$('acP'),M=t=>{$('acM').style.color='#ffb3a8';$('acM').textContent=t};
-  for(const i of[E,P])i.addEventListener('keydown',e=>e.stopPropagation());E.focus();
-  const run=async k=>{const em=E.value.trim(),pw=P.value;if(k==='close')return closeModal();
-    if(k==='reset'){if(!em)return M('Entre d’abord ton adresse e-mail.');try{await fb.auth.sendPasswordResetEmail(em);$('acM').style.color='#8ee06a';$('acM').textContent='E-mail envoyé : suis le lien pour choisir un nouveau mot de passe.'}catch(e){M(AERR[e.code]||'Erreur : '+e.message)}return}
-    if(!em||!pw)return M('Entre ton e-mail et ton mot de passe.');M('');
-    try{syncAsked=false;if(k==='up'){await fb.auth.createUserWithEmailAndPassword(em,pw);toast('Compte créé !')}else{await fb.auth.signInWithEmailAndPassword(em,pw);toast('Connecté')}
-      fbUser=fb.auth.currentUser;closeModal();syncOnLogin()}catch(e){M(AERR[e.code]||'Erreur : '+e.message)}};
-  f.onsubmit=e=>{e.preventDefault();run('in')};m.onclick=e=>{const a=e.target.closest('button[data-a]');if(a&&a.type==='button')run(a.dataset.a)}}
+      if(k==='push'){if(!playing)return toast('Lance d’abord une partie',1);closeModal();await cloudSave(false)}
+      else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`« ${esc(c.name||'Mon village')} » remplacera la partie de cet appareil.`,[['Charger','gold',()=>{seenSet(c.saved);cloudReady=true;applySave(c,'Partie du compte chargée')}],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
+      else if(k==='out'){await cloudSave(true);await fb.auth.signOut();syncAsked=false;cloudReady=false;fbUser=null;acctLabel();toast('Déconnecté');acctForm()}};return}
+  m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Connecte-toi pour retrouver ton village sur tous tes appareils (ordinateur, téléphone…). Tu peux aussi continuer à jouer sans compte.</p>
+    <p id="acM" role="status" style="min-height:18px;font-size:13.5px;color:#ffb3a8;margin:0 0 8px">${msg||''}</p>
+    <div class="tbtns" style="margin-bottom:8px">${FBP.github?'<button class="btn gold" data-a="github">Se connecter avec GitHub</button>':''}${FBP.google?'<button class="btn blue" data-a="google">Se connecter avec Google</button>':''}</div>
+    <p class="dnote">Pas encore de compte GitHub ? Tu peux en créer un gratuitement dans la fenêtre qui s’ouvre. Le jeu n’a accès ni à ton mot de passe, ni à tes projets. Le nom de ton village et ton score sont visibles par les autres joueurs connectés.</p>
+    <div class="tbtns"><button class="btn dark" data-a="close">Fermer</button></div>`;
+  m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='close')return closeModal();
+    const P=k==='google'?new firebase.auth.GoogleAuthProvider():new firebase.auth.GithubAuthProvider();$('acM').textContent='Fenêtre de connexion ouverte…';
+    try{await fb.auth.signInWithPopup(P);fbUser=fb.auth.currentUser;acctLabel();if($('acM'))closeModal();toast('Connecté : '+acctName());syncOnLogin()}catch(e){if($('acM'))$('acM').textContent=AERR[e.code]||'Erreur : '+e.message}}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&fbUser)cloudSave(true)});
 if(fbOn()&&!inFrame()){try{if(localStorage.getItem('mc_acct'))fbInit().catch(()=>{})}catch(_){}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.querySelectorAll('.installBtn').forEach(b=>b.hidden=false)});
@@ -3165,7 +3170,7 @@ const TUTO=[
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
   {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
-  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
+  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (connexion avec GitHub) pour retrouver ta partie sur tous tes appareils : si le compte et l’appareil ont deux parties différentes, le jeu te demande laquelle garder, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
   {s:'#questBtn',t:'Quêtes du jour',x:'Ce bouton ouvre <b>3 quêtes chaque jour</b> (couper des arbres, récolter, construire, gagner une attaque…). Chaque quête réussie donne un coffre, et les trois ensemble ouvrent le <b>grand coffre du jour</b>, qui contient souvent un <b>objet de collection</b>.'},
   {t:'Habitants et visiteurs',x:'Touche un habitant pour lire sa fiche : <b>caractère</b>, ce qu’il <b>aime</b>, son <b>rêve</b> et ses <b>souvenirs</b>. Quand un <b>!</b> jaune flotte au-dessus de sa tête, il fait une <b>demande</b> (un banc, une fontaine, une école…) : construis-la à 5 cases de chez lui pour gagner de l’or et du bonheur. Les enfants grandissent, vont à l’école puis choisissent un métier. Des <b>visiteurs</b> passent aussi : le <b>marchand ambulant</b> (objets rares, bonnes affaires, coffre mystère), le <b>barde</b> (bonheur) et l’<b>espion</b> (retarde ou sabote le prochain raid).'},
@@ -3202,7 +3207,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=48;let updShown=false;
+const GAME_VERSION=49;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
