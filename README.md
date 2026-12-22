@@ -156,3 +156,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 
 ## Version 47
 - Absence : le village continue de tourner jusqu'à 7 jours (améliorations en chaîne, file d'attente, formation, expéditions, production à moitié) ; journal récapitulatif au retour.
+
+## Version 48
+- Fluidité : brouillard en une seule couche, troupes du feu de camp allégées (sans ombres), ombres recalculées moins souvent, mini-carte mise en cache, recherche des explorateurs optimisée.
+- Option « Mode performance » (activée automatiquement si le jeu reste trop lent).

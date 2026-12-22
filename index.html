@@ -1331,14 +1331,14 @@ function fogInit(){if(FOG)return;FOG=new Set(stats.fog||[]);const h=hall();if(!F
 function explored(x,z){if(!FOG)return true;if(FOG.has(fogK(Math.floor(x/FC),Math.floor(z/FC))))return true;const h=hall();return h&&Math.max(Math.abs(x-kx(h.i)),Math.abs(z-kz(h.i)))<=terrR()+2}
 const fogTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');const gr=g.createRadialGradient(64,64,8,64,64,64);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.62,'rgba(250,252,255,.96)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
   g.globalCompositeOperation='source-atop';for(let k=0;k<16;k++){const x=20+Math.random()*88,y=20+Math.random()*88,r=10+Math.random()*22,q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(200,210,222,.5)');q.addColorStop(1,'rgba(200,210,222,0)');g.fillStyle=q;g.fillRect(0,0,128,128)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t})();
-const FOGMAX=441,fogMesh=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),new THREE.MeshLambertMaterial({map:fogTex,transparent:true,depthWrite:false,color:lin('#e8edf2'),emissive:lin('#2a3038')}),FOGMAX);
-fogMesh.geometry.rotateX(-Math.PI/2);fogMesh.count=0;fogMesh.frustumCulled=false;fogMesh.renderOrder=3;scene.add(fogMesh);
-let fogT=0,fogSig='',fogDirty=true;const FGM=new THREE.Matrix4(),FGQ=new THREE.Quaternion(),FGS=new THREE.Vector3(),FGP=new THREE.Vector3(),FGY=new THREE.Vector3(0,1,0);
-function fogTick(dt){fogT-=dt;if(fogT>0||!FOG)return;fogT=.4;const cx=Math.floor(target.x/FC),cz=Math.floor(target.z/FC),sig=cx+','+cz+','+FOG.size;if(sig===fogSig&&!fogDirty)return;fogSig=sig;fogDirty=false;let n=0;const R0=10,h=hall();
-  for(let x=-R0;x<=R0;x++)for(let z=-R0;z<=R0;z++){const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z)))continue;if(h&&Math.max(Math.abs(X*FC+4-kx(h.i)),Math.abs(Z*FC+4-kz(h.i)))<=terrR()+2)continue;if(n>=FOGMAX)break;
-    const s=FC*1.75,hs=(X*73856093^Z*19349663)>>>0;FGQ.setFromAxisAngle(FGY,(hs%628)/100);FGS.set(s,1,s);FGP.set(X*FC+FC/2,2.2+(hs%7)*.25,Z*FC+FC/2);FGM.compose(FGP,FGQ,FGS);fogMesh.setMatrixAt(n++,FGM)}
-  fogMesh.count=n;fogMesh.instanceMatrix.needsUpdate=true}
-fogMesh.visible=true;
+const FGN=21,FGP=16,fogCv=document.createElement('canvas');fogCv.width=fogCv.height=FGN*FGP;const fogCtx=fogCv.getContext('2d'),fogPlTex=new THREE.CanvasTexture(fogCv);fogPlTex.encoding=THREE.sRGBEncoding;
+const fogBlob=(()=>{const c=document.createElement('canvas');c.width=c.height=48;const g=c.getContext('2d'),gr=g.createRadialGradient(24,24,4,24,24,24);gr.addColorStop(0,'rgba(240,244,248,1)');gr.addColorStop(.6,'rgba(236,241,246,.95)');gr.addColorStop(1,'rgba(236,241,246,0)');g.fillStyle=gr;g.fillRect(0,0,48,48);return c})();
+const fogMesh=new THREE.Mesh(new THREE.PlaneGeometry(FGN*FC,FGN*FC),new THREE.MeshLambertMaterial({map:fogPlTex,transparent:true,depthWrite:false,emissive:lin('#2a3038')}));fogMesh.geometry.rotateX(-Math.PI/2);fogMesh.renderOrder=3;fogMesh.visible=false;scene.add(fogMesh);
+let fogT=0,fogSig='',fogDirty=true;
+function fogTick(dt){fogT-=dt;if(fogT>0||!FOG)return;fogT=.4;const cx=Math.floor(target.x/FC),cz=Math.floor(target.z/FC),sig=cx+','+cz+','+FOG.size;if(sig===fogSig&&!fogDirty)return;fogSig=sig;fogDirty=false;const h=hall(),H=(FGN-1)/2;let any=false;
+  fogCtx.clearRect(0,0,fogCv.width,fogCv.height);for(let x=-H;x<=H;x++)for(let z=-H;z<=H;z++){const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z)))continue;if(h&&Math.max(Math.abs(X*FC+4-kx(h.i)),Math.abs(Z*FC+4-kz(h.i)))<=terrR()+2)continue;any=true;
+    const px=(x+H)*FGP,pz=(z+H)*FGP;fogCtx.drawImage(fogBlob,px-FGP*.45,pz-FGP*.45,FGP*1.9,FGP*1.9)}
+  fogPlTex.needsUpdate=true;fogMesh.visible=any;fogMesh.position.set(cx*FC+FC/2,2.6,cz*FC+FC/2)}
 
 /* ---------- ruines ---------- */
 const RUINK={tour:['Tour de guet','Les explorateurs voient plus loin : la tour dévoile le brouillard tout autour.'],moulin:['Vieux moulin','Ses meules remises en état rapportent de la nourriture chaque jour.'],chapelle:['Chapelle','Ses cloches réjouissent le village : +4 de bonheur.'],manoir:['Manoir abandonné','Ses caves cachaient un trésor, et il rapporte de l’or chaque jour.'],temple:['Temple ancien','Un objet de collection dort sous son autel.']};
@@ -1364,7 +1364,7 @@ function revealAround(cx,cz,r,quiet){for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++
 
 /* ---------- explorateurs ---------- */
 const explorers=[];let expT=0;
-function nearestFog(fx,fz){const cx=Math.floor(fx/FC),cz=Math.floor(fz/FC);for(let r=1;r<40;r++){let best=null,bd=1e9;for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z++){if(Math.max(Math.abs(x),Math.abs(z))!==r)continue;const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z))||explorers.some(e=>e.cell===fogK(X,Z)))continue;const d=x*x+z*z+Math.random()*2;if(d<bd){bd=d;best=[X,Z]}}if(best)return best}return null}
+function nearestFog(fx,fz){const cx=Math.floor(fx/FC),cz=Math.floor(fz/FC);for(let r=1;r<40;r++){let best=null,bd=1e9;for(let x=-r;x<=r;x++)for(let z=-r;z<=r;z+=(Math.abs(x)===r?1:2*r)){const X=cx+x,Z=cz+z;if(FOG.has(fogK(X,Z))||explorers.some(e=>e.cell===fogK(X,Z)))continue;const d=x*x+z*z+Math.random()*2;if(d<bd){bd=d;best=[X,Z]}}if(best)return best}return null}
 function exploreTick(dt){if(!FOG)return;const G=blds.filter(b=>b.t==='guilde'&&b.l>=1&&b.state!=='build');const want=G.reduce((a,b)=>a+Math.min(4,1+Math.floor(b.l/5)),0);
   while(explorers.length>want){const e=explorers.pop();scene.remove(e.g)}
   while(explorers.length<want){const b=G[explorers.length%G.length];const g=figure([['legs','#4a3a2a'],['body','#3a6a3a'],['head',SKIN[2]],['hair','#6a4a2a'],['spear','#5a3f2a']]);const d0=door(b);g.position.set(d0.x,0,d0.z);scene.add(g);explorers.push({g,b,x:d0.x,z:d0.z,st:'rest',t:2+Math.random()*4,ph:0})}
@@ -1400,10 +1400,10 @@ function askMayor(){const m=$('mbox');dashOpen=false;m.classList.remove('wide');
 /* ---------- troupes autour du feu de camp ---------- */
 const campFolk=new THREE.Group();scene.add(campFolk);let cfSig='',cfT=0;const cfUnits=[];
 function campFolkTick(dt){cfT-=dt;if(cfT<=0){cfT=1;const C=blds.filter(b=>b.t==='camp'&&b.l>=1&&b.state!=='build');const list=[];for(const t of TK)for(let k=0;k<Math.min(army[t]||0,40);k++)list.push(t);
-    const sig=C.map(b=>b.id+':'+b.i+':'+(b.rot||0)).join(',')+'|'+TK.map(t=>Math.min(army[t]||0,40)).join(',');if(sig!==cfSig){cfSig=sig;for(const u of cfUnits)campFolk.remove(u.g);cfUnits.length=0;
-      if(C.length){const per=Math.ceil(Math.min(list.length,C.length*10)/C.length);let idx=0;for(const b of C){const n=Math.min(per,list.length-idx,10);for(let k=0;k<n;k++){const t=list[idx++];if(t==='dragon'||t==='ballon'){if(k>0)continue}
+    const sig=C.map(b=>b.id+':'+b.i+':'+(b.rot||0)).join(',')+'|'+TK.map(t=>Math.min(army[t]||0,6)).join(',')+(settings.perf?'p':'');if(sig!==cfSig){cfSig=sig;for(const u of cfUnits)campFolk.remove(u.g);cfUnits.length=0;
+      if(C.length){const MAXT=settings.perf?0:Math.min(16,C.length*6),per=Math.ceil(Math.min(list.length,MAXT)/C.length);let idx=0;for(const b of C){const n=Math.min(per,list.length-idx,6);for(let k=0;k<n;k++){const t=list[idx++];if(t==='dragon'||t==='ballon'){if(k>0)continue}
         const g=troopModel(t);troopGear(g,t,tLvl(t));const w=new THREE.Group();w.add(g);const big=t==='dragon'||t==='ballon';w.scale.setScalar(big?.32:.62);const a=k/Math.max(1,n)*Math.PI*2+.3,r=big?1.15:.74+(k%2)*.12;
-        const x=wx(b.i)+Math.cos(a)*r,z=wz(b.i)+Math.sin(a)*r;w.position.set(x,tileH(b.i),z);w.rotation.y=Math.atan2(wx(b.i)-x,wz(b.i)-z);campFolk.add(w);cfUnits.push({g:w,ph:Math.random()*6,y:tileH(b.i),sit:t!=='geant'&&k%3===0})}}}}}
+        const x=wx(b.i)+Math.cos(a)*r,z=wz(b.i)+Math.sin(a)*r;w.position.set(x,tileH(b.i),z);w.rotation.y=Math.atan2(wx(b.i)-x,wz(b.i)-z);w.traverse(o=>{if(o.isMesh)o.castShadow=false});campFolk.add(w);cfUnits.push({g:w,ph:Math.random()*6,y:tileH(b.i),sit:t!=='geant'&&k%3===0})}}}}}
   const tt=performance.now()/1000;for(const u of cfUnits){u.g.position.y=u.y+(u.sit?-.04:Math.abs(Math.sin(tt*1.3+u.ph))*.008);u.g.children[0].rotation.x=u.sit?-.15:Math.sin(tt*.8+u.ph)*.04}}
 
 /* ---------- carte de la vallée ---------- */
@@ -2153,8 +2153,8 @@ async function openClan(){const m=$('mbox');m.classList.add('wide');dashOpen=fal
   m.innerHTML=head+'<p class="dnote">Chargement…</p>';m.innerHTML=head+await clanHTML();setTimeout(()=>{for(const id of['clanName','clanMsg']){const i=$(id);if(i)i.addEventListener('keydown',e=>e.stopPropagation())}},30);
   m.onclick=async e=>{if(e.target.closest('#dashX'))return closeModal();if(e.target.closest('button'))try{await clanAction(e.target,openClan)}catch(_){toast('Action impossible pour le moment',1)}}}
 function openOptions(){const T=(k,l)=>`<button class="btn ${settings[k]?'gold':'dark'}" data-o="${k}">${l} : ${settings[k]?'oui':'non'}</button>`;
-  $('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Options</h2><div class="tgl">${T('sound','Sons')}${T('music','Musique')}${T('weather','Météo')}${T('raids','Pillards')}${T('notif','Notifications')}</div><p style="font-size:13.5px;opacity:.8">Les pillards attaquent de temps en temps quand l'option est active : construis des tours d'archers et des remparts (catégorie « Défense »).</p><div class="tbtns"><button class="btn gold" data-o="ok">Fermer</button></div>`;$('modal').hidden=false;
-  $('mbox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;if(k==='ok')return closeModal();settings[k]=!settings[k];if(k==='notif'&&settings.notif&&'Notification'in window&&Notification.permission!=='granted'){Notification.requestPermission().then(p=>{if(p!=='granted'){settings.notif=false;saveSettings();toast('Notifications refusées par le navigateur',1)}})}saveSettings();applyAudio();if(k==='raids'){refreshCats();buildCards();updateCards();if(!settings.raids){for(const en of enemies.slice())killEnemy(en,true);raidActive=false}else raidT=Math.max(raidT,180)}openOptions()}}
+  $('mbox').classList.remove('wide');dashOpen=false;$('mbox').innerHTML=`<h2>Options</h2><div class="tgl">${T('sound','Sons')}${T('music','Musique')}${T('weather','Météo')}${T('raids','Pillards')}${T('notif','Notifications')+T('perf','Mode performance')}</div><p style="font-size:13.5px;opacity:.8">Les pillards attaquent de temps en temps quand l'option est active : construis des tours d'archers et des remparts (catégorie « Défense »).</p><div class="tbtns"><button class="btn gold" data-o="ok">Fermer</button></div>`;$('modal').hidden=false;
+  $('mbox').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const k=b.dataset.o;if(k==='ok')return closeModal();settings[k]=!settings[k];if(k==='perf')applyPerf();if(k==='notif'&&settings.notif&&'Notification'in window&&Notification.permission!=='granted'){Notification.requestPermission().then(p=>{if(p!=='granted'){settings.notif=false;saveSettings();toast('Notifications refusées par le navigateur',1)}})}saveSettings();applyAudio();if(k==='raids'){refreshCats();buildCards();updateCards();if(!settings.raids){for(const en of enemies.slice())killEnemy(en,true);raidActive=false}else raidT=Math.max(raidT,180)}openOptions()}}
 function confirmNew(){ask('Nouveau monde ?','Le village actuel sera effacé définitivement.',[['Créer un nouveau monde','red',()=>chooseTheme('Choisis le style de ton nouveau village',t=>{fresh=false;theme=t;newGame();setTheme(t);start()})],['Annuler','dark']])}
 
 const QUESTS=[
@@ -2878,8 +2878,9 @@ function jobTick(v,dt){const b=v.goal,J=JOBVIS[b.t];if(!J)return false;v.task=v.
 /* ---------- mini-carte ---------- */
 const BCOL={eau:'#2f6f9a',plage:'#d8c98a',plaine:'#6fa04a',foret:'#3f7a2e',desert:'#d8b46a',neige:'#e8eef2',montagne:'#8a8478',marais:'#5a6a3a',toundra:'#a8b098'};
 let mmT=0,mmOpen=!MOB;
+const BIOC=new Map();const bioCol=(k,x,z)=>{let c=BIOC.get(k);if(c===undefined){if(BIOC.size>60000)BIOC.clear();c=BCOL[bioAt(x,z)]||'#6fa04a';BIOC.set(k,c)}return c};
 function drawMini(){const c=$('mini');if(!c||$('miniWrap').classList.contains('closed'))return;const g=c.getContext('2d'),N=c.width,R0=32,s=N/(R0*2),cx=Math.floor(target.x),cz=Math.floor(target.z);
-  for(let x=-R0;x<R0;x++)for(let z=-R0;z<R0;z++){const k=key(cx+x,cz+z),b=occ.get(k);g.fillStyle=!explored(cx+x,cz+z)?'#8a9098':b?(b.t==='route'||b.t==='pont'?'#b8b0a0':b.t==='hall'?'#ffd35a':DEF[b.t].ds||['tour','canon','mortier','tourmage','baliste','rempart'].includes(b.t)?'#c84a3a':'#e8e0d0'):(BCOL[bioAt(cx+x,cz+z)]||'#6fa04a');g.fillRect((x+R0)*s,(z+R0)*s,Math.ceil(s),Math.ceil(s))}
+  for(let x=-R0;x<R0;x++)for(let z=-R0;z<R0;z++){const k=key(cx+x,cz+z),b=occ.get(k);g.fillStyle=!explored(cx+x,cz+z)?'#8a9098':b?(b.t==='route'||b.t==='pont'?'#b8b0a0':b.t==='hall'?'#ffd35a':DEF[b.t].ds||['tour','canon','mortier','tourmage','baliste','rempart'].includes(b.t)?'#c84a3a':'#e8e0d0'):bioCol(k,cx+x,cz+z);g.fillRect((x+R0)*s,(z+R0)*s,Math.ceil(s),Math.ceil(s))}
   for(const v of vill){if(!v.g.visible)continue;g.fillStyle='#3a8ad8';g.fillRect((v.x-cx+R0)*s-1,(v.z-cz+R0)*s-1,2,2)}
   g.strokeStyle='#fff';g.lineWidth=1.5;const vw=dist*1.1*s;g.strokeRect(N/2-vw/2,N/2-vw/2,vw,vw);
   const h=hall();if(h){const dx=wx(h.i)-target.x,dz=wz(h.i)-target.z;if(Math.max(Math.abs(dx),Math.abs(dz))>R0-2){const a=Math.atan2(dz,dx),k=(R0-4)/Math.max(Math.abs(dx),Math.abs(dz)),px=N/2+dx*k*s,pz=N/2+dz*k*s;
@@ -3019,7 +3020,7 @@ let upT=0;function updateSprites(t,dt){upT-=dt;const chk=upT<=0;if(chk)upT=.3;co
 /* ---------- save / load ---------- */
 function save(){if(!playing||EDIT)return;try{localStorage.setItem(KEY,JSON.stringify(snapshot()));lastSave=Date.now()}catch(_){}}
 function loadSave(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');return s&&s.v===3?s:null}catch(_){return null}}
-function clearWorld(){ovl.clear();if(EDIT){EDIT=null;document.body.classList.remove('editing');const e=$('editBar');if(e)e.hidden=true}FOG=null;fogSig='';fogMesh.count=0;for(const e of explorers)scene.remove(e.g);explorers.length=0;for(const[,p]of plaques)scene.remove(p.m);plaques.clear();for(const[,sh]of ships)scene.remove(sh.g);ships.clear();cfSig='x';if(visitor){scene.remove(visitor.g);visitor=null}festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
+function clearWorld(){ovl.clear();if(EDIT){EDIT=null;document.body.classList.remove('editing');const e=$('editBar');if(e)e.hidden=true}FOG=null;fogSig='';fogMesh.visible=false;for(const e of explorers)scene.remove(e.g);explorers.length=0;for(const[,p]of plaques)scene.remove(p.m);plaques.clear();for(const[,sh]of ships)scene.remove(sh.g);ships.clear();cfSig='x';if(visitor){scene.remove(visitor.g);visitor=null}festKey='';drought=0;for(const b of blds)if(b.fm){scene.remove(b.fm);b.fm=null}for(const h of horses)life.remove(h.g);horses.length=0;for(const c of cats)life.remove(c.g);cats.length=0;for(const f of fishes)life.remove(f.m);fishes.length=0;if(caravan){scene.remove(caravan.g);caravan=null}for(const f of flames)scene.remove(f.m);flames.length=0;feteT=0;$('evt').hidden=true;selV=null;follow=false;for(const b of blds.slice())removeBuilding(b);for(const v of vill)scene.remove(v.g);vill=[];for(const e of enemies)scene.remove(e.g);enemies=[];for(const a of arrows)scene.remove(a.m);arrows=[];raidActive=false;
   for(const ch of chunks.values())disposeChunk(ch);chunks.clear();dirtyCh.clear();bioCache.clear();dov=new Map();select(null);setMode('select')}
 function applyWorld(){const h=hall();if(h)target.set(wx(h.i),0,wz(h.i));updateChunks(true)}
 function newGame(){clearWorld();seed=1+Math.floor(Math.random()*99999);
@@ -3201,7 +3202,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=47;let updShown=false;
+const GAME_VERSION=48;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(_){}
@@ -3230,9 +3231,10 @@ makeThumbs();buildCards();cardsReady=true;
 updateHUD();
 
 let last=performance.now(),hudT=0;
-const DPR_MAX=Math.min(devicePixelRatio||1,MOB?1.5:2);let dpr=Math.min(DPR_MAX,MOB?1.25:1.5),fAcc=0,fN=0,frameN=0;renderer.setPixelRatio(dpr);
+let slowN=0,DPR_MAX=Math.min(devicePixelRatio||1,MOB?1.5:2);const DPR_HI=DPR_MAX;let dpr=Math.min(DPR_MAX,MOB?1.25:1.5),fAcc=0,fN=0,frameN=0;renderer.setPixelRatio(dpr);
 function adaptQuality(dt){fAcc+=dt;fN++;if(fAcc<2.5)return;const fps=fN/fAcc;fAcc=0;fN=0;
-  if(fps<42&&dpr>.75){dpr=Math.max(.75,dpr-.25);renderer.setPixelRatio(dpr);resize()}else if(fps>57&&dpr<DPR_MAX){dpr=Math.min(DPR_MAX,dpr+.25);renderer.setPixelRatio(dpr);resize()}}
+  if(fps<42&&dpr>.75){dpr=Math.max(.75,dpr-.25);renderer.setPixelRatio(dpr);resize();slowN=0}else if(fps<32&&!settings.perf&&!BAT){if(++slowN>=3){slowN=0;settings.perf=true;saveSettings();applyPerf();toast('Le jeu manquait de fluidité : le mode performance a été activé (Options pour le couper)')}}else slowN=0;
+  if(false){}else if(fps>57&&dpr<DPR_MAX){dpr=Math.min(DPR_MAX,dpr+.25);renderer.setPixelRatio(dpr);resize()}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000);last=now;adaptQuality(dt);if(document.hidden)return;
   if(BAT){battleTick(dt);batCam();if((frameN++&3)===0)renderer.shadowMap.needsUpdate=true;renderer.render(BAT.sc,BAT.cam);return}
   const gdt=dt*speed;if(playing&&!EDIT)gameTick(gdt);else if(!playing)yaw+=dt*.05;
@@ -3242,13 +3244,15 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   syncVillagers();updateVillagers(gdt);updateSprites(now/1000,dt);updateRotation(dt,now/1000);updateLife(gdt,now/1000);updateParts(dt);updateFloats(dt);
   if(follow&&selV&&vill.includes(selV)){target.x+=(selV.x-target.x)*Math.min(1,dt*3);target.z+=(selV.z-target.z)*Math.min(1,dt*3)}
   borderTick();evtTick(dt);audioTick(dt);batchTick();if(playing){lifeTick(dt,now/1000);festTick(dt,now/1000);miniTick(dt)}homeTick(dt);if(playing){shipTick(dt);fwTick(dt);zoneSound(dt);fogInit();fogTick(dt);monTick(dt);campFolkTick(dt)}
-  cullChunks();if((frameN++&1)===0)renderer.shadowMap.needsUpdate=true;
+  cullChunks();if((frameN++%3)===0)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);if(snapReq){snapReq=false;try{savePhoto(cv.toDataURL('image/jpeg',.92))}catch(_){toast('Impossible de prendre la photo',1)}}
   hudT-=dt;if(hudT<=0&&playing){hudT=.25;updateHUD();if(dashOpen&&!$('modal').hidden&&(dashT=(dashT||0)+1)%4===0){const m=$('mbox'),st=m.scrollTop;if(dashOpen==='q')openQuests();else m.innerHTML=dashOpen==='upg'?upgHTML():dashOpen==='adv'?advHTML(advSel):dashHTML();m.scrollTop=st}}}
 $('questBtn').addEventListener('click',openQuests);
 $('phNight').addEventListener('click',()=>{photoHour=photoHour==null?22.5:null;$('phNight').textContent=photoHour==null?'Nuit':'Jour'});
 $('phFw').addEventListener('click',()=>fireworks(7));
 function openPrestige(){ask(`Prestige ${presL()+1}`,`Ton royaume est achevé ! Le prestige te fait <b>recommencer un nouveau village</b> avec des bonus <b>permanents</b> :<br>• +10 % de production par niveau de prestige (actuellement +${presL()*10} %)<br>• constructions 4 % plus rapides par niveau<br>• le style <b>Royaume du prestige</b> débloqué<br>• ta <b>collection</b> est conservée.<br><br>Ton village actuel sera remplacé.`,[['Passer au prestige '+(presL()+1),'gold',()=>{PRES.p=Math.min(10,presL()+1);savePres();chooseTheme('Choisis le style de ton nouveau village',t=>{fresh=false;theme=t;newGame();setTheme(t);start();showEvt(`Prestige ${presL()}`,`Nouveau départ avec +${presL()*10} % de production.`,[],8)})}],['Annuler','dark']])}
+function applyPerf(){const on=!!settings.perf;DPR_MAX=on?Math.min(1,DPR_HI):DPR_HI;if(dpr>DPR_MAX){dpr=DPR_MAX;renderer.setPixelRatio(dpr);resize()}sun.castShadow=!on;renderer.shadowMap.needsUpdate=true;cfSig='';if(on)toast('Mode performance : moins d’ombres et de détails, plus de fluidité')}
+setTimeout(()=>{try{if(settings.perf)applyPerf()}catch(_){}},500);
 let dashT=0;
 requestAnimationFrame(loop);
 }
