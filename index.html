@@ -3071,10 +3071,9 @@ const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||matchMe
 const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),isAndroid=/Android/i.test(navigator.userAgent);
 const isMobile=matchMedia('(pointer:coarse)').matches||innerWidth<760;
 const SITE='https://ethanboilot-coder.github.io/mineclash/',onSite=location.href.startsWith(SITE);
-/* ---------- comptes (Firebase : connexion avec GitHub) ---------- */
+/* ---------- comptes (Firebase : e-mail et mot de passe) ---------- */
 // Configuration publique : l'accès aux données est protégé par firestore.rules
 const FB={apiKey:'AIzaSyCrFnaDhcFZLe3S7PxpWJzasWkr4KlAOe0',authDomain:'jeux-714a3.firebaseapp.com',projectId:'jeux-714a3',appId:'1:19745095853:web:c1c3de98311d8493c90624'};
-const FBP={github:true,google:false};   // google : à passer à true quand il est activé dans Firebase
 const fbOn=()=>!!FB.apiKey,inFrame=()=>!onSite&&window.top!==window.self;
 let fb=null,fbUser=null,fbLoading=null,cloudT=120,cloudN=0,lastCloud=0,syncAsked=false,cloudReady=false,cloudBusy=false;
 const loadScript=u=>new Promise((ok,ko)=>{const s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
@@ -3099,7 +3098,7 @@ async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=awai
   if(!local){seenSet(cloud.saved);cloudReady=true;return applySave(cloud,'Partie du compte chargée')}
   if(seenGet()===seenKey(cloud.saved)){cloudReady=true;if(playing)cloudSave(true);return}
   askCloud(cloud,local)}catch(e){syncAsked=false;toast('Impossible de lire la sauvegarde du compte',1)}}
-const AERR={'auth/popup-blocked':'Ton navigateur a bloqué la fenêtre de connexion : autorise-la, puis réessaie.','auth/popup-closed-by-user':'Connexion annulée.','auth/cancelled-popup-request':'Connexion annulée.','auth/user-cancelled':'Connexion annulée.','auth/account-exists-with-different-credential':'Cette adresse e-mail est déjà liée à une autre façon de te connecter : utilise celle de ta première connexion.','auth/operation-not-allowed':'Cette connexion n’est pas encore activée.','auth/unauthorized-domain':'La connexion fonctionne seulement sur le site du jeu.','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.'};
+const AERR={'auth/invalid-email':'Adresse e-mail invalide.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/invalid-login-credentials':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/password-does-not-meet-requirements':'Mot de passe trop simple : choisis-en un plus long.','auth/operation-not-allowed':'Cette connexion n’est pas encore activée.','auth/unauthorized-domain':'La connexion fonctionne seulement sur le site du jeu.','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.'};
 function openAccount(){const m=$('mbox');m.classList.remove('wide');dashOpen=false;$('modal').hidden=false;
   if(inFrame()){m.innerHTML=`<h2>Compte</h2><p>Les comptes fonctionnent sur le site du jeu. Ouvre-le pour te connecter et retrouver ta partie sur tous tes appareils :</p><p><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">${SITE}</a></p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
   if(!fbOn()){m.innerHTML=`<h2>Compte</h2><p>Les comptes ne sont pas encore activés sur ce jeu. En attendant, utilise <b>Sauvegardes → Copier le code</b> pour transférer ta partie.</p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
@@ -3112,14 +3111,23 @@ function acctForm(msg){const m=$('mbox');
       if(k==='push'){if(!playing)return toast('Lance d’abord une partie',1);closeModal();await cloudSave(false)}
       else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`« ${esc(c.name||'Mon village')} » remplacera la partie de cet appareil.`,[['Charger','gold',()=>{seenSet(c.saved);cloudReady=true;applySave(c,'Partie du compte chargée')}],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
       else if(k==='out'){await cloudSave(true);await fb.auth.signOut();syncAsked=false;cloudReady=false;fbUser=null;acctLabel();toast('Déconnecté');acctForm()}};return}
-  m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Connecte-toi pour retrouver ton village sur tous tes appareils (ordinateur, téléphone…). Tu peux aussi continuer à jouer sans compte.</p>
+  const IN='width:100%;box-sizing:border-box;font:700 16px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;margin:4px 0 8px';
+  m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Retrouve ton village sur tous tes appareils. Tu peux aussi continuer à jouer sans compte.</p>
+    <form id="acF" style="text-align:left"><label style="font-size:13px;font-weight:800">Adresse e-mail<input id="acE" type="email" autocomplete="email" required style="${IN}"></label>
+    <label style="font-size:13px;font-weight:800">Mot de passe (6 caractères minimum)<input id="acP" type="password" autocomplete="current-password" minlength="6" required style="${IN}"></label>
     <p id="acM" role="status" style="min-height:18px;font-size:13.5px;color:#ffb3a8;margin:0 0 8px">${msg||''}</p>
-    <div class="tbtns" style="margin-bottom:8px">${FBP.github?'<button class="btn gold" data-a="github">Se connecter avec GitHub</button>':''}${FBP.google?'<button class="btn blue" data-a="google">Se connecter avec Google</button>':''}</div>
-    <p class="dnote">Pas encore de compte GitHub ? Tu peux en créer un gratuitement dans la fenêtre qui s’ouvre. Le jeu n’a accès ni à ton mot de passe, ni à tes projets. Le nom de ton village et ton score sont visibles par les autres joueurs connectés.</p>
-    <div class="tbtns"><button class="btn dark" data-a="close">Fermer</button></div>`;
-  m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='close')return closeModal();
-    const P=k==='google'?new firebase.auth.GoogleAuthProvider():new firebase.auth.GithubAuthProvider();$('acM').textContent='Fenêtre de connexion ouverte…';
-    try{await fb.auth.signInWithPopup(P);fbUser=fb.auth.currentUser;acctLabel();if($('acM'))closeModal();toast('Connecté : '+acctName());syncOnLogin()}catch(e){if($('acM'))$('acM').textContent=AERR[e.code]||'Erreur : '+e.message}}}
+    <div class="tbtns" style="margin-bottom:8px"><button class="btn gold" data-a="in" type="submit">Se connecter</button><button class="btn blue" data-a="up" type="button">Créer un compte</button></div>
+    <p class="dnote">Le nom de ton village et ton score sont visibles par les autres joueurs connectés, jamais ton adresse e-mail.</p>
+    <div class="tbtns"><button class="btn dark" data-a="reset" type="button">Mot de passe oublié</button><button class="btn dark" data-a="close" type="button">Fermer</button></div></form>`;
+  const E=$('acE'),P=$('acP'),M=(t,ok)=>{const x=$('acM');if(x){x.style.color=ok?'#8ee06a':'#ffb3a8';x.textContent=t}};let occ=false;
+  for(const i of[E,P])i.addEventListener('keydown',e=>e.stopPropagation());
+  const run=async k=>{if(k==='close')return closeModal();if(occ)return;const em=E.value.trim(),pw=P.value;
+    if(!em)return M('Entre ton adresse e-mail.');if(k!=='reset'&&!pw)return M('Entre ton mot de passe.');occ=true;M('Un instant…',1);
+    try{if(k==='reset'){await fb.auth.sendPasswordResetEmail(em);M('Si un compte existe avec cette adresse, un e-mail vient de partir. Regarde aussi dans les indésirables.',1)}
+      else{if(k==='up')await fb.auth.createUserWithEmailAndPassword(em,pw);else await fb.auth.signInWithEmailAndPassword(em,pw);
+        fbUser=fb.auth.currentUser;acctLabel();if($('acM'))closeModal();toast(k==='up'?'Compte créé !':'Connecté');syncOnLogin()}}
+    catch(e){M(AERR[e.code]||'Erreur : '+e.message)}occ=false};
+  $('acF').onsubmit=e=>{e.preventDefault();run('in')};m.onclick=e=>{const a=e.target.closest('button[data-a]');if(a&&a.type==='button')run(a.dataset.a)}}
 addEventListener('visibilitychange',()=>{if(document.hidden&&fbUser)cloudSave(true)});
 if(fbOn()&&!inFrame()){try{if(localStorage.getItem('mc_acct'))fbInit().catch(()=>{})}catch(_){}}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.querySelectorAll('.installBtn').forEach(b=>b.hidden=false)});
@@ -3170,7 +3178,7 @@ const TUTO=[
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
   {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
-  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (connexion avec GitHub) pour retrouver ta partie sur tous tes appareils : si le compte et l’appareil ont deux parties différentes, le jeu te demande laquelle garder, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
+  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils : si le compte et l’appareil ont deux parties différentes, le jeu te demande laquelle garder, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
   {s:'#questBtn',t:'Quêtes du jour',x:'Ce bouton ouvre <b>3 quêtes chaque jour</b> (couper des arbres, récolter, construire, gagner une attaque…). Chaque quête réussie donne un coffre, et les trois ensemble ouvrent le <b>grand coffre du jour</b>, qui contient souvent un <b>objet de collection</b>.'},
   {t:'Habitants et visiteurs',x:'Touche un habitant pour lire sa fiche : <b>caractère</b>, ce qu’il <b>aime</b>, son <b>rêve</b> et ses <b>souvenirs</b>. Quand un <b>!</b> jaune flotte au-dessus de sa tête, il fait une <b>demande</b> (un banc, une fontaine, une école…) : construis-la à 5 cases de chez lui pour gagner de l’or et du bonheur. Les enfants grandissent, vont à l’école puis choisissent un métier. Des <b>visiteurs</b> passent aussi : le <b>marchand ambulant</b> (objets rares, bonnes affaires, coffre mystère), le <b>barde</b> (bonheur) et l’<b>espion</b> (retarde ou sabote le prochain raid).'},
@@ -3207,7 +3215,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=49;let updShown=false;
+const GAME_VERSION=50;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('mineclash-')).map(k=>caches.delete(k)))}catch(_){}

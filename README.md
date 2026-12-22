@@ -51,7 +51,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - **26 succès** récompensés, visibles dans le tableau de bord, avec le journal du village.
 - **Pillards en option** (Menu → Options), avec tours d'archers et remparts.
 - **Nourriture** : les habitants mangent (davantage dans les beaux logements), chaque naissance en coûte, plusieurs bâtiments en demandent pour leur construction, les banquets (Taverne, Place) donnent +15 % de bonheur, et un village bien nourri (réserves à plus de 50 %) produit +10 % et grandit plus vite.
-- **Compte** (connexion avec GitHub) pour retrouver sa partie sur tous ses appareils, et **liste des bâtiments** pour voir et lancer les améliorations.
+- **Compte** (e-mail et mot de passe) pour retrouver sa partie sur tous ses appareils, et **liste des bâtiments** pour voir et lancer les améliorations.
 - **Armée et campagne** : Caserne, Feu de camp et Armurerie ; 7 troupes (soldat, archère, géant, sapeur, cavalier, mage, dragon) ; 600 villages ennemis de plus en plus défendus à attaquer en temps réel pour gagner jusqu'à 3 étoiles.
 - **Défenses** : tours d'archers, canons, mortiers, tours de mage, balistes et remparts contre les pillards.
 - **Mode Aventure** : chaque merveille ouvre une région ; le héros part en expédition, gagne de l'expérience et rapporte des reliques qui renforcent le village.
@@ -161,7 +161,7 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Fluidité : brouillard en une seule couche, troupes du feu de camp allégées (sans ombres), ombres recalculées moins souvent, mini-carte mise en cache, recherche des explorateurs optimisée.
 - Option « Mode performance » (activée automatiquement si le jeu reste trop lent).
 
-## Version 49
-- Connexion avec GitHub (Menu → Compte) : la partie suit le joueur sur tous ses appareils ; en cas de parties différentes, le jeu demande laquelle garder.
+## Versions 49 et 50
+- Compte par e-mail et mot de passe (Menu → Compte) : la partie suit le joueur sur tous ses appareils ; en cas de parties différentes, le jeu demande laquelle garder.
 - Classement, clans et villages des autres joueurs activés pour les joueurs connectés.
 - `firestore.rules` : copie des règles de sécurité de la base Firebase, qui sont à publier dans la console Firebase.

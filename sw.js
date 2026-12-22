@@ -1,5 +1,5 @@
 // MineClash : fonctionne hors ligne une fois installé
-const CACHE='mineclash-v37';
+const CACHE='mineclash-v38';
 const CORE=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('mineclash-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
