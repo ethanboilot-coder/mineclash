@@ -165,3 +165,6 @@ Ou ouvre `index.html` dans un navigateur récent (Chrome, Edge, Firefox, Safari)
 - Compte par e-mail et mot de passe (Menu → Compte) : la partie suit le joueur sur tous ses appareils ; en cas de parties différentes, le jeu demande laquelle garder.
 - Classement, clans et villages des autres joueurs activés pour les joueurs connectés.
 - `firestore.rules` : copie des règles de sécurité de la base Firebase, qui sont à publier dans la console Firebase.
+
+## Version 51
+- Comptes : un village tout neuf ne remplace plus un village avancé, l'enregistrement se fait dès la connexion, et le village remplacé reste dans les sauvegardes. Le prestige et la collection suivent aussi le compte.

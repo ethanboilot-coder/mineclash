@@ -3051,7 +3051,7 @@ const toCode=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),fromCode=c
 function applySave(s,msg){loadGame(s);save();start();closeModal();toast(msg||'Partie chargée')}
 function confirmLoad(s){ask('Charger cette partie ?','La partie actuelle sera remplacée. Pense à la sauvegarder dans un emplacement si tu veux la garder.',[['Charger','gold',()=>applySave(s)],['Annuler','dark',openSaves]])}
 function openSaves(){dashOpen=false;const m=$('mbox');m.classList.add('wide');
-  const rows=[['auto','Sauvegarde automatique',readSlot(KEY)],...[1,2,3].map(n=>[n,'Emplacement '+n,readSlot(SLOTK(n))])];
+  const rows=[['auto','Sauvegarde automatique',readSlot(KEY)],...[1,2,3].map(n=>[n,'Emplacement '+n,readSlot(SLOTK(n))]),...(readSlot(SLOTK('secours'))?[['secours','Village remplacé (copie de secours)',readSlot(SLOTK('secours'))]]:[])];
   m.innerHTML=`<button class="x" data-a="close" aria-label="Fermer">×</button><h2>Sauvegardes</h2><p class="dsub">Ta partie est aussi enregistrée automatiquement toutes les 10 secondes dans ce navigateur.</p>
   <div class="slots">${rows.map(([n,l,s])=>`<div class="slotrow"><div><span class="sl">${l}</span><div>${slotInfo(s)}</div></div><div class="sb">${n==='auto'?'':`<button class="btn" data-a="save" data-n="${n}">${s?'Écraser':'Sauvegarder ici'}</button>`}${s?`<button class="btn blue" data-a="load" data-n="${n}">Charger</button>`:''}${s&&n!=='auto'?`<button class="btn red" data-a="del" data-n="${n}">Supprimer</button>`:''}</div></div>`).join('')}</div>
   <h3>Transférer ta partie</h3><p class="dnote">Pour la garder en sécurité ou la reprendre sur un autre appareil (téléphone, autre ordinateur).</p>
@@ -3085,19 +3085,29 @@ const acctName=()=>!fbUser?'':fbUser.displayName||((fbUser.providerData||[]).fin
 function acctLabel(){const b=$('acctTitle');if(b)b.textContent=fbUser?'Compte : '+acctName():'Se connecter'}
 // dernière partie du compte vue par cet appareil : si le compte en contient une autre, elle vient d'un autre appareil
 const seenGet=()=>{try{return localStorage.getItem('mc_seen')||''}catch(_){return''}},seenKey=t=>fbUser.uid+':'+t,seenSet=t=>{try{localStorage.setItem('mc_seen',seenKey(t))}catch(_){}};
-const saveDesc=c=>`« ${esc(c.name||'Mon village')} », ${new Date(c.saved||0).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}`;
-function askCloud(cloud,local){cloudReady=false;const t=cloud.saved||0;
-  ask('Deux parties différentes',`<b>Sur ton compte :</b> ${saveDesc(cloud)}<br><b>Sur cet appareil :</b> ${saveDesc(local)}<br><br>Laquelle veux-tu garder ? L’autre sera remplacée.`,
-    [['Celle du compte','gold',()=>{seenSet(t);cloudReady=true;applySave(cloud,'Partie du compte chargée')}],['Celle de cet appareil','blue',()=>{seenSet(t);cloudReady=true;if(playing)cloudSave(false)}],['Décider plus tard','dark',()=>toast('Rien n’est enregistré sur ton compte en attendant. Choisis dans Menu → Compte.')]])}
+const saveHall=s=>((s.blds||[]).find(b=>b.t==='hall')||{}).l||1,saveBlds=s=>(s.blds||[]).filter(b=>b.t!=='route').length,saveForce=s=>(s.blds||[]).reduce((a,b)=>a+(b.t==='route'?0:b.l||1)+(b.t==='hall'?20*(b.l||1):0),0);
+// village tout juste commencé : il ne doit jamais prendre la place d'un village avancé
+const saveNew=s=>saveHall(s)<=1&&saveBlds(s)<=3&&presL()<1;
+const saveDesc=c=>`« ${esc(c.name||'Mon village')} » : Hôtel de ville niveau ${saveHall(c)}, ${saveBlds(c)} bâtiments, ${Math.floor(c.pop||0)} habitants<br><small>jouée le ${new Date(c.saved||0).toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'})}</small>`;
+// la partie remplacée reste récupérable dans Menu → Sauvegardes
+const secours=s=>{if(s&&!saveNew(s))try{localStorage.setItem(SLOTK('secours'),JSON.stringify(s))}catch(_){}};
+function presMerge(d){try{const p=JSON.parse(d.pres||'null');if(!p)return;if((p.p||0)>presL())PRES.p=p.p;PRES.col=Object.assign({},p.col,PRES.col);savePres()}catch(_){}}
+async function cloudPut(s){const j=JSON.stringify(s);if(j.length>900000)throw{gros:1};await cloudDoc().set({save:j,saved:s.saved,name:s.name||'Mon village',pres:JSON.stringify(PRES)});seenSet(s.saved);const first=!lastCloud;lastCloud=Date.now();cloudErr=false;return first}
+function cloudFail(e,quiet){if(quiet&&cloudErr)return;cloudErr=true;toast(e&&e.gros?'Ton village est trop gros pour être enregistré sur le compte':'Ton village n’a pas pu être enregistré sur ton compte. Nouvel essai dans 2 minutes.',1)}
+let cloudErr=false;
+function takeCloud(c,local){secours(local);seenSet(c.saved);cloudReady=true;applySave(c,'Village de ton compte chargé')}
+async function keepLocal(c,local){secours(c);seenSet(c.saved);cloudReady=true;try{await cloudPut(playing?snapshot():local);toast('Le village de cet appareil est enregistré sur ton compte')}catch(e){cloudFail(e)}}
+// deux parties différentes : un village neuf s'efface devant un village avancé, sinon le joueur choisit
+function resolve2(c,local){cloudReady=false;if(!local||saveNew(local))return takeCloud(c,local);if(saveNew(c))return keepLocal(c,local);
+  const best=saveForce(c)>=saveForce(local),tag=' <b style="color:#8ee06a">(la plus avancée)</b>';
+  const B=[['Garder celle du compte',best?'gold':'dark',()=>takeCloud(c,playing?snapshot():local)],['Garder celle de cet appareil',best?'dark':'gold',()=>keepLocal(c,local)]];
+  ask('Deux villages différents',`<b>Sur ton compte</b>${best?tag:''}<br>${saveDesc(c)}<br><br><b>Sur cet appareil</b>${best?'':tag}<br>${saveDesc(local)}<br><br>Lequel veux-tu garder ? L’autre restera dans Menu → Sauvegardes.`,[...(best?B:B.reverse()),['Décider plus tard','dark',()=>toast('Rien n’est enregistré sur ton compte en attendant. Choisis dans Menu → Compte.')]])}
 async function cloudSave(quiet){if(!fbUser||!playing||BAT||cloudBusy)return;if(!cloudReady){if(!quiet){syncAsked=false;return syncOnLogin()}return}
-  cloudBusy=true;try{const s=snapshot(),j=JSON.stringify(s);if(j.length>900000){if(!quiet)toast('Sauvegarde trop grosse pour le compte',1);return}
-  const d=await cloudDoc().get();if(d.exists&&seenGet()!==seenKey(d.data().saved)){askCloud(JSON.parse(d.data().save),s);return}
-  await cloudDoc().set({save:j,saved:s.saved,name:vname});seenSet(s.saved);lastCloud=Date.now();if(!quiet||cloudN++%3===0){pushRank();pushVillage();syncClan()}if(!quiet)toast('Partie enregistrée sur ton compte')}catch(e){if(!quiet)toast('Échec de l’enregistrement sur le compte',1)}finally{cloudBusy=false}}
-async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=await cloudDoc().get(),cloud=d.exists?JSON.parse(d.data().save):null,local=playing?snapshot():loadSave();
-  if(!cloud){cloudReady=true;if(playing)cloudSave(true);return}
-  if(!local){seenSet(cloud.saved);cloudReady=true;return applySave(cloud,'Partie du compte chargée')}
-  if(seenGet()===seenKey(cloud.saved)){cloudReady=true;if(playing)cloudSave(true);return}
-  askCloud(cloud,local)}catch(e){syncAsked=false;toast('Impossible de lire la sauvegarde du compte',1)}}
+  cloudBusy=true;try{const s=snapshot(),d=await cloudDoc().get();if(d.exists&&seenGet()!==seenKey(d.data().saved)){presMerge(d.data());resolve2(JSON.parse(d.data().save),s);return}
+  const first=await cloudPut(s);if(!quiet||cloudN++%3===0){pushRank();pushVillage();syncClan()}if(!quiet||first)toast('Village enregistré sur ton compte')}catch(e){cloudFail(e,quiet)}finally{cloudBusy=false}}
+async function syncOnLogin(){if(syncAsked)return;syncAsked=true;try{const d=await cloudDoc().get(),c=d.exists?JSON.parse(d.data().save):null,local=playing?snapshot():loadSave();if(d.exists)presMerge(d.data());
+  if(!c||(local&&seenGet()===seenKey(c.saved))){cloudReady=true;if(playing)return cloudSave(true);if(local&&(!c||local.saved!==c.saved)){try{if(await cloudPut(local))toast('Village enregistré sur ton compte')}catch(e){cloudFail(e)}}return}
+  resolve2(c,local)}catch(e){syncAsked=false;toast('Impossible de lire la sauvegarde du compte',1)}}
 const AERR={'auth/invalid-email':'Adresse e-mail invalide.','auth/user-not-found':'E-mail ou mot de passe incorrect.','auth/wrong-password':'E-mail ou mot de passe incorrect.','auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/invalid-login-credentials':'E-mail ou mot de passe incorrect.','auth/email-already-in-use':'Un compte existe déjà avec cette adresse : connecte-toi.','auth/weak-password':'Mot de passe trop court (6 caractères minimum).','auth/password-does-not-meet-requirements':'Mot de passe trop simple : choisis-en un plus long.','auth/operation-not-allowed':'Cette connexion n’est pas encore activée.','auth/unauthorized-domain':'La connexion fonctionne seulement sur le site du jeu.','auth/too-many-requests':'Trop d’essais : réessaie dans quelques minutes.','auth/network-request-failed':'Pas de connexion Internet.'};
 function openAccount(){const m=$('mbox');m.classList.remove('wide');dashOpen=false;$('modal').hidden=false;
   if(inFrame()){m.innerHTML=`<h2>Compte</h2><p>Les comptes fonctionnent sur le site du jeu. Ouvre-le pour te connecter et retrouver ta partie sur tous tes appareils :</p><p><a href="${SITE}" target="_blank" rel="noopener" style="color:var(--gold);font-weight:800">${SITE}</a></p><div class="tbtns"><button class="btn gold" data-a="close">Fermer</button></div>`;m.onclick=e=>{if(e.target.closest('[data-a=close]'))closeModal()};return}
@@ -3109,7 +3119,7 @@ function acctForm(msg){const m=$('mbox');
     <div class="tbtns"><button class="btn gold" data-a="push">Enregistrer maintenant</button><button class="btn blue" data-a="pull">Charger la partie du compte</button><button class="btn dark" data-a="out">Se déconnecter</button><button class="btn dark" data-a="close">Fermer</button></div>`;
     m.onclick=async e=>{const a=e.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;if(k==='close')return closeModal();
       if(k==='push'){if(!playing)return toast('Lance d’abord une partie',1);closeModal();await cloudSave(false)}
-      else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`« ${esc(c.name||'Mon village')} » remplacera la partie de cet appareil.`,[['Charger','gold',()=>{seenSet(c.saved);cloudReady=true;applySave(c,'Partie du compte chargée')}],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
+      else if(k==='pull'){try{const d=await cloudDoc().get();if(!d.exists)return toast('Aucune partie sur ton compte pour le moment',1);const c=JSON.parse(d.data().save);ask('Charger la partie du compte ?',`${saveDesc(c)}<br><br>Elle remplacera la partie de cet appareil, qui restera dans Menu → Sauvegardes.`,[['Charger','gold',()=>takeCloud(c,playing?snapshot():loadSave())],['Annuler','dark']])}catch(_){toast('Impossible de lire la sauvegarde du compte',1)}}
       else if(k==='out'){await cloudSave(true);await fb.auth.signOut();syncAsked=false;cloudReady=false;fbUser=null;acctLabel();toast('Déconnecté');acctForm()}};return}
   const IN='width:100%;box-sizing:border-box;font:700 16px Nunito,sans-serif;padding:10px;border-radius:8px;border:2px solid #120c07;background:#fff8e6;color:#2a1a0e;margin:4px 0 8px';
   m.innerHTML=`<h2>Compte</h2><p style="font-size:14px">Retrouve ton village sur tous tes appareils. Tu peux aussi continuer à jouer sans compte.</p>
@@ -3178,7 +3188,7 @@ const TUTO=[
   {s:'#photoBtn',t:'Mode photo',x:'Cache toute l’interface pour admirer ton village, puis enregistre une photo.'},
   {s:'#dashBtn',t:'Le tableau de bord',x:'Population, emplois, nourriture, bonheur détaillé et <b>conseils</b>. Tu y trouves aussi la saison, le <b>journal du village</b> et tes <b>succès</b> (récompensés en or).'},
   {s:'#miniT',t:'Mini-carte et plans',x:'La <b>mini-carte</b> (bouton Carte) montre les alentours : touche-la pour t’y rendre. Si tu t’éloignes, une <b>flèche</b> au bord de l’écran (et sur la mini-carte) indique la direction et la distance de ton village : touche-la pour y revenir. Dans le menu, les <b>Plans de quartier</b> enregistrent un groupe de bâtiments, routes et décorations pour le reconstruire d’un coup ailleurs (R pour tourner le plan). Le tableau de bord montre aussi des <b>graphiques</b> de ta population et de tes ressources.'},
-  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils : si le compte et l’appareil ont deux parties différentes, le jeu te demande laquelle garder, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
+  {s:'#menuBtn',t:'Menu, compte et options',x:'La partie se sauvegarde toute seule. Dans le menu : les sauvegardes, le <b>classement</b> (ton score de village), ton <b>compte</b> (e-mail et mot de passe) pour retrouver ta partie sur tous tes appareils : si le compte et l’appareil ont deux villages différents, le jeu te demande lequel garder et l’autre reste dans les sauvegardes, les <b>clans</b> et les attaques contre d’autres joueurs (avec un compte), et les <b>options</b> : sons, musique, météo, <b>notifications</b> (chantiers, troupes et recherches terminés) et <b>pillards</b> (désactivés au départ, à défendre avec des tours et des remparts).'},
   {t:'À toi de jouer !',x:'Tu peux relancer ce tutoriel à tout moment depuis le menu. Bonne construction !'},
   {s:'#questBtn',t:'Quêtes du jour',x:'Ce bouton ouvre <b>3 quêtes chaque jour</b> (couper des arbres, récolter, construire, gagner une attaque…). Chaque quête réussie donne un coffre, et les trois ensemble ouvrent le <b>grand coffre du jour</b>, qui contient souvent un <b>objet de collection</b>.'},
   {t:'Habitants et visiteurs',x:'Touche un habitant pour lire sa fiche : <b>caractère</b>, ce qu’il <b>aime</b>, son <b>rêve</b> et ses <b>souvenirs</b>. Quand un <b>!</b> jaune flotte au-dessus de sa tête, il fait une <b>demande</b> (un banc, une fontaine, une école…) : construis-la à 5 cases de chez lui pour gagner de l’or et du bonheur. Les enfants grandissent, vont à l’école puis choisissent un métier. Des <b>visiteurs</b> passent aussi : le <b>marchand ambulant</b> (objets rares, bonnes affaires, coffre mystère), le <b>barde</b> (bonheur) et l’<b>espion</b> (retarde ou sabote le prochain raid).'},
@@ -3215,7 +3225,7 @@ function makeThumbs(){const ts=new THREE.Scene();ts.add(new THREE.HemisphereLigh
   resize()}
 
 /* ---------- mises à jour obligatoires (progression conservée) ---------- */
-const GAME_VERSION=50;let updShown=false;
+const GAME_VERSION=51;let updShown=false;
 async function checkUpdate(){if(!onSite||updShown)return;try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json();if(+j.version>GAME_VERSION)showUpdate(j)}catch(_){}}
 function showUpdate(j){updShown=true;save();const el=$('update');el.innerHTML=`<div class="tcard pnl"><h2>Nouvelle version de MineClash</h2><p>${j.notes?esc(j.notes):'Des nouveautés et des corrections sont disponibles.'}</p><p class="dnote">Ta partie est sauvegardée : tu retrouveras ton village exactement comme tu l’as laissé.</p><div class="tbtns"><button class="btn gold" id="updGo">Mettre à jour maintenant</button></div></div>`;el.hidden=false;
   $('updGo').onclick=async()=>{$('updGo').disabled=true;$('updGo').textContent='Mise à jour…';save();try{const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)await r.update().catch(()=>{});const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('mineclash-')).map(k=>caches.delete(k)))}catch(_){}
@@ -3235,7 +3245,7 @@ function chooseTheme(title,cb){const m=$('mbox');dashOpen=false;m.classList.add(
   $('modal').hidden=false;m.onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;closeModal();cb(b.dataset.th)}}
 
 /* ---------- start ---------- */
-function start(){refreshCats();buildCards();updateCards();if(!playing)maybeProposeInstall();playing=true;$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
+function start(){refreshCats();buildCards();updateCards();if(!playing)maybeProposeInstall();playing=true;cloudT=Math.min(cloudT,8);$('title').hidden=true;$('vname').textContent=vname;setSpeed(1);updateHUD()}
 $('acctTitle').addEventListener('click',openAccount);$('playBtn').addEventListener('click',()=>{if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);start()});else start()});$('loadBtn').addEventListener('click',openSaves);$('tutoBtn').addEventListener('click',()=>{const go=()=>{start();setTimeout(startTuto,300)};if(fresh)chooseTheme('Choisis le style de ton village',t=>{fresh=false;setTheme(t);go()});else go()});$('instBtn').addEventListener('click',installGame);if(isStandalone())$('instBtn').hidden=true;$('instBtn').textContent=isMobile?'Ajouter au téléphone':'Raccourci sur le bureau';
 $('newBtn').addEventListener('click',()=>{if(loadSave())confirmNew();else chooseTheme('Choisis le style de ton village',t=>{fresh=false;theme=t;newGame();setTheme(t);start()})});
 const saved=loadSave();
